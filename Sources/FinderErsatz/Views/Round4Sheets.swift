@@ -137,7 +137,7 @@ struct AttributesSheet: View {
             }
         }
         .padding(18)
-        .frame(width: 520, minHeight: 680)
+        .frame(minWidth: 520, maxWidth: 520, minHeight: 680)
         .onAppear(perform: loadFromFirst)
     }
 
