@@ -361,7 +361,9 @@ struct NativeFileTable: NSViewRepresentable {
                 tableView?.window?.makeFirstResponder(tableView)
                 return true
             }
-            if commandSelector == #selector(NSResponder.insertNewline(_:)) {
+            if commandSelector == #selector(NSResponder.insertNewline(_:))
+                || commandSelector == #selector(NSResponder.insertLineBreak(_:))
+                || commandSelector == #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)) {
                 tableView?.window?.makeFirstResponder(tableView)
                 return true
             }
@@ -370,7 +372,9 @@ struct NativeFileTable: NSViewRepresentable {
 
         func controlTextDidEndEditing(_ obj: Notification) {
             guard let item = editingItem else { return }
-            let newName = editingCell?.editedName.trimmingCharacters(in: .whitespacesAndNewlines) ?? item.name
+            let newName = (editingCell?.editedName ?? item.name)
+                .replacingOccurrences(of: "\n", with: " ")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             editingCell?.endEditing(restoring: item.name)
             editingItem = nil
             editingCell = nil
@@ -573,38 +577,31 @@ final class NameCellView: NSTableCellView {
         return rect.insetBy(dx: 0, dy: -2)
     }
 
-    var editedName: String { nameLabel.stringValue }
+    var editedName: String { renameField?.stringValue ?? nameLabel.stringValue }
 
     private var isEditingName = false
+    /// Eigenes Eingabefeld über der Tabelle (wie im Finder): bricht lange Namen um und darf
+    /// nach unten über die Nachbarzeilen wachsen.
+    private var renameField: RenameField?
 
     /// Macht den Namen bearbeitbar und markiert ihn ohne Endung (wie im Finder)
-    private var colorBeforeEditing: NSColor?
-
     func beginEditing(delegate: any NSTextFieldDelegate) {
-        colorBeforeEditing = nameLabel.textColor
-        nameLabel.isEditable = true
-        nameLabel.isSelectable = true
-        // Kein isBordered: der Rahmen verschiebt den Text im Feld nach unten und schneidet ihn ab.
-        // Stattdessen dünner Rahmen über die Ebene, Text bleibt exakt an seiner Stelle.
+        guard renameField == nil, let host = enclosingTableView else { return }
         isEditingName = true
-        nameLabel.isBezeled = false
-        nameLabel.isBordered = false
-        nameLabel.wantsLayer = true
-        nameLabel.layer?.borderWidth = 1
-        nameLabel.layer?.borderColor = NSColor.keyboardFocusIndicatorColor.cgColor
-        nameLabel.layer?.cornerRadius = 2
-        nameLabel.drawsBackground = true
-        nameLabel.backgroundColor = .textBackgroundColor
-        nameLabel.textColor = .labelColor
-        nameLabel.lineBreakMode = .byClipping
-        nameLabel.cell?.isScrollable = true
-        nameLabel.cell?.wraps = false
-        nameLabel.delegate = delegate
-        // Beim Bearbeiten die ganze verfügbare Breite nutzen (auch wenn Tags daneben stehen)
-        let available = max(nameLabel.frame.width, bounds.width - nameLabel.frame.minX - 4)
-        nameLabel.frame.size.width = available
-        guard window?.makeFirstResponder(nameLabel) == true, let editor = nameLabel.currentEditor() else { return }
-        let name = nameLabel.stringValue as NSString
+        let field = RenameField(name: nameLabel.stringValue)
+        field.font = nameLabel.font
+        field.delegate = delegate
+        // Links bündig mit dem Namen, rechts bis zum Ende der Namensspalte
+        let start = convert(nameLabel.frame, to: host)
+        let end = convert(bounds, to: host)
+        field.anchor = NSRect(x: start.minX, y: start.minY,
+                              width: max(start.width, end.maxX - start.minX - 4), height: start.height)
+        host.addSubview(field)
+        field.fitHeight()
+        renameField = field
+        nameLabel.alphaValue = 0
+        guard window?.makeFirstResponder(field) == true, let editor = field.currentEditor() else { return }
+        let name = field.stringValue as NSString
         let base = name.deletingPathExtension as NSString
         let length = name.pathExtension.isEmpty || base.length == 0 ? name.length : base.length
         editor.selectedRange = NSRange(location: 0, length: length)
@@ -612,18 +609,19 @@ final class NameCellView: NSTableCellView {
 
     func endEditing(restoring name: String) {
         isEditingName = false
-        nameLabel.delegate = nil
-        nameLabel.isEditable = false
-        nameLabel.isSelectable = false
-        nameLabel.isBordered = false
-        nameLabel.layer?.borderWidth = 0
-        nameLabel.drawsBackground = false
-        nameLabel.lineBreakMode = .byTruncatingTail
-        nameLabel.cell?.isScrollable = false
+        renameField?.delegate = nil
+        renameField?.removeFromSuperview()
+        renameField = nil
+        nameLabel.alphaValue = 1
         nameLabel.stringValue = name
-        if let colorBeforeEditing { nameLabel.textColor = colorBeforeEditing }
         contentChanged = true
         needsLayout = true
+    }
+
+    private var enclosingTableView: NSTableView? {
+        var view = superview
+        while let current = view, !(current is NSTableView) { view = current.superview }
+        return view as? NSTableView
     }
     private var laidOutSize = NSSize.zero
     private var contentChanged = true
@@ -775,5 +773,54 @@ struct FileColumn {
         case .medium: NSFont.preferredFont(forTextStyle: .body)
         case .large: NSFont.preferredFont(forTextStyle: .title3)
         }
+    }
+}
+
+
+/// Eingabefeld fürs Umbenennen in der Liste: mehrzeilig mit Wortumbruch, wächst mit dem Text nach unten.
+final class RenameField: NSTextField {
+    /// Oberkante, linker Rand und Breite (Koordinaten der Tabelle); die Höhe passt sich dem Text an
+    var anchor = NSRect.zero
+
+    convenience init(name: String) {
+        self.init(frame: .zero)
+        stringValue = name
+        isEditable = true
+        isSelectable = true
+        isBezeled = false
+        isBordered = false
+        drawsBackground = true
+        backgroundColor = .textBackgroundColor
+        textColor = .labelColor
+        focusRingType = .none
+        usesSingleLineMode = false
+        maximumNumberOfLines = 0
+        lineBreakMode = .byWordWrapping
+        cell?.wraps = true
+        cell?.isScrollable = false
+        wantsLayer = true
+        layer?.borderWidth = 1
+        layer?.borderColor = NSColor.keyboardFocusIndicatorColor.cgColor
+        layer?.cornerRadius = 3
+    }
+
+    func fitHeight() {
+        guard let cell else { return }
+        // Während der Eingabe steht der aktuelle Text im Feldeditor
+        let text = currentEditor()?.string ?? stringValue
+        let measuring = cell.copy() as? NSCell ?? cell
+        measuring.stringValue = text
+        let needed = ceil(measuring.cellSize(forBounds: NSRect(x: 0, y: 0, width: anchor.width, height: 10_000)).height)
+        let height = max(anchor.height, needed)
+        // Die Tabelle ist gespiegelt (y nach unten): Oberkante bleibt, das Feld wächst nach unten
+        let rect = (superview?.isFlipped ?? true)
+            ? NSRect(x: anchor.minX, y: anchor.minY, width: anchor.width, height: height)
+            : NSRect(x: anchor.minX, y: anchor.maxY - height, width: anchor.width, height: height)
+        if frame != rect { frame = rect }
+    }
+
+    override func textDidChange(_ notification: Notification) {
+        super.textDidChange(notification)
+        fitHeight()
     }
 }
