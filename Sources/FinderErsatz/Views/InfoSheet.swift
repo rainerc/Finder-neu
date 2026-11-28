@@ -62,6 +62,9 @@ struct InfoSheet: View {
                 if !item.tags.isEmpty { LabeledContent("Tags", value: tags.joined(separator: ", ")) }
                 LabeledContent("Rechte", value: item.permissions)
                 LabeledContent("Eigentümer", value: item.owner)
+                if let group = (try? FileManager.default.attributesOfItem(atPath: item.url.path))?[.groupOwnerAccountName] as? String {
+                    LabeledContent("Gruppe", value: group)
+                }
                 if !item.isBrowsableFolder, let app = NSWorkspace.shared.urlForApplication(toOpen: item.url) {
                     LabeledContent("Öffnen mit", value: FileManager.default.displayName(atPath: app.path))
                 }
@@ -74,13 +77,22 @@ struct InfoSheet: View {
                     let script = "tell application \"Finder\" to open information window of (POSIX file \"\(item.url.path)\" as alias)"
                     NSAppleScript(source: script)?.executeAndReturnError(nil)
                 }
+                Button("Rechte und Eigentümer ändern …") {
+                    let urls = [item.url]
+                    dismiss()
+                    // Zweites Sheet erst nach dem Schließen öffnen (SwiftUI verwirft es sonst)
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(450))
+                        browser.attributesRequest = AttributesRequest(urls: urls)
+                    }
+                }
                 Spacer()
                 Button("Fertig") { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
-        .frame(width: 460)
+        .frame(width: 560)
         .task {
             guard item.isDirectory else { return }
             let url = item.url

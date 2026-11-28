@@ -124,6 +124,25 @@ enum FileService {
         return error[NSAppleScript.errorMessage] as? String ?? String(localized: "Tags konnten nicht gesetzt werden.")
     }
 
+    /// Eigentümer/Gruppe per `chown` mit Administrator-Passwort setzen (Path Finder P5).
+    /// Liefert eine Fehlermeldung oder nil bei Erfolg.
+    @MainActor
+    static func changeOwnerAsAdministrator(_ urls: [URL], owner: String?, group: String?, recursive: Bool) -> String? {
+        func shellQuote(_ text: String) -> String { "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+        guard owner != nil || group != nil, !urls.isEmpty else { return nil }
+        let spec = (owner ?? "") + (group.map { ":" + $0 } ?? "")
+        let paths = urls.map { shellQuote($0.path) }.joined(separator: " ")
+        let shell = "/usr/sbin/chown \(recursive ? "-R " : "")\(shellQuote(spec)) \(paths)"
+        let escaped = shell.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        var error: NSDictionary?
+        _ = NSAppleScript(source: "do shell script \"\(escaped)\" with administrator privileges")?.executeAndReturnError(&error)
+        guard let error else { return nil }
+        if (error[NSAppleScript.errorNumber] as? Int) == -128 {
+            return String(localized: "Eigentümer/Gruppe nicht geändert: Passwortabfrage abgebrochen.")
+        }
+        return error[NSAppleScript.errorMessage] as? String ?? String(localized: "Eigentümer/Gruppe ließen sich nicht ändern.")
+    }
+
     @discardableResult
     static func createFolder(in directory: URL) throws -> URL {
         let url = uniqueURL(for: "Neuer Ordner", in: directory)

@@ -29,16 +29,22 @@ struct AttributeChanges: Sendable {
     var locked: Bool?
     var hidden: Bool?
     var hideExtension: Bool?
+    /// Eigentümer/Gruppe (Path Finder P5), Kurznamen wie „rainer“, „staff“
+    var owner: String?
+    var group: String?
     var recursive = false
 
     var isEmpty: Bool {
         modified == nil && created == nil && permissions == nil && locked == nil && hidden == nil && hideExtension == nil
+            && owner == nil && group == nil
     }
 
-    /// Wendet die Änderungen an; liefert die Anzahl geänderter Objekte und die Fehler
-    func apply(to urls: [URL]) -> (count: Int, errors: [String]) {
+    /// Wendet die Änderungen an; liefert die Anzahl geänderter Objekte, die Fehler und ob Eigentümer/Gruppe
+    /// irgendwo nur mit Administrator-Rechten zu ändern sind (fremder Eigentümer, Gruppe ohne Mitgliedschaft)
+    func apply(to urls: [URL]) -> (count: Int, errors: [String], ownerNeedsAdmin: Bool) {
         var count = 0
         var errors: [String] = []
+        var ownerNeedsAdmin = false
         let fm = FileManager.default
         var all: [URL] = []
         for url in urls {
@@ -69,13 +75,24 @@ struct AttributeChanges: Sendable {
                 if !attributes.isEmpty { try fm.setAttributes(attributes, ofItemAtPath: url.path) }
                 if let hidden { try setValues(url) { $0.isHidden = hidden } }
                 if let hideExtension { try setValues(url) { $0.hasHiddenExtension = hideExtension } }
+                if owner != nil || group != nil {
+                    var ownership: [FileAttributeKey: Any] = [:]
+                    if let owner { ownership[.ownerAccountName] = owner }
+                    if let group { ownership[.groupOwnerAccountName] = group }
+                    do {
+                        try fm.setAttributes(ownership, ofItemAtPath: url.path)
+                    } catch {
+                        // Ohne Rechte: später gesammelt per Administrator-Passwort (chown)
+                        ownerNeedsAdmin = true
+                    }
+                }
                 if locked == true { try setValues(url) { $0.isUserImmutable = true } }
                 count += 1
             } catch {
                 errors.append("\(url.lastPathComponent): \(error.localizedDescription)")
             }
         }
-        return (count, errors)
+        return (count, errors, ownerNeedsAdmin)
     }
 
     private func setValues(_ url: URL, _ change: (inout URLResourceValues) -> Void) throws {
@@ -119,6 +136,19 @@ extension BrowserState {
                 ActionLog.shared.add("Attribute geändert (\(result.count))",
                                      details: urls.prefix(50).map { ActionLog.short($0) } + result.errors,
                                      isError: !result.errors.isEmpty)
+            }
+            if result.ownerNeedsAdmin {
+                // Fragt nach dem Administrator-Passwort (macOS-Dialog); läuft auf dem Haupt-Thread wie NSAppleScript es braucht
+                let failure = await MainActor.run {
+                    FileService.changeOwnerAsAdministrator(urls, owner: changes.owner, group: changes.group,
+                                                           recursive: changes.recursive)
+                }
+                if let failure {
+                    await MainActor.run {
+                        ActionLog.shared.add(String(localized: "Eigentümer/Gruppe nicht geändert"), details: [failure], isError: true)
+                    }
+                    throw CocoaError(.fileWriteNoPermission, userInfo: [NSLocalizedDescriptionKey: failure])
+                }
             }
             if !result.errors.isEmpty {
                 throw CocoaError(.fileWriteNoPermission, userInfo: [

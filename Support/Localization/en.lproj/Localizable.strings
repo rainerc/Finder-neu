@@ -263,3 +263,12 @@
 "Ordner zuerst anzeigen" = "Show Folders First";
 "Ordner vor den Dateien anzeigen (sonst gemischt einsortiert)" = "Show folders before files (otherwise sorted together)";
 "„%@“ lässt sich nicht aufklappen: %@" = "“%@” can’t be expanded: %@";
+
+/* Path Finder P5: Eigentümer/Gruppe */
+"Eigentümer und Gruppe" = "Owner and Group";
+"Systemkonten anzeigen" = "Show system accounts";
+"Einen anderen Eigentümer oder eine Gruppe, in der du nicht Mitglied bist, setzt macOS nur nach Eingabe eines Administrator-Passworts." = "macOS only sets another owner, or a group you are not a member of, after you enter an administrator password.";
+"Eigentümer/Gruppe nicht geändert" = "Owner/group not changed";
+"Eigentümer/Gruppe nicht geändert: Passwortabfrage abgebrochen." = "Owner/group not changed: password prompt cancelled.";
+"Eigentümer/Gruppe ließen sich nicht ändern." = "Owner/group could not be changed.";
+"Rechte und Eigentümer ändern …" = "Change Permissions and Owner …";

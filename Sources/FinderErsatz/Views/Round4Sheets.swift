@@ -21,6 +21,22 @@ struct AttributesSheet: View {
     @State private var hidden = TriState.keep
     @State private var hideExtension = TriState.keep
     @State private var recursive = false
+    @State private var setOwner = false
+    @State private var owner = ""
+    @State private var setGroup = false
+    @State private var group = ""
+    @State private var showSystemAccounts = false
+    @State private var users: [Accounts.Entry] = []
+    @State private var groups: [Accounts.Entry] = []
+
+    /// Liste für den Picker: ohne Systemkonten (außer dem gerade gewählten)
+    private func visible(_ entries: [Accounts.Entry], selected: String) -> [Accounts.Entry] {
+        var list = showSystemAccounts ? entries : entries.filter { !$0.isSystem || $0.name == selected }
+        if !selected.isEmpty, !list.contains(where: { $0.name == selected }) {
+            list.insert(Accounts.Entry(name: selected, number: 0), at: 0)
+        }
+        return list
+    }
 
     private var containsFolders: Bool {
         request.urls.contains { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
@@ -68,6 +84,35 @@ struct AttributesSheet: View {
                     }
                     .disabled(!setPermissions)
                 }
+                Section("Eigentümer und Gruppe") {
+                    HStack {
+                        Toggle("Eigentümer", isOn: $setOwner)
+                        Spacer()
+                        Picker("", selection: $owner) {
+                            ForEach(visible(users, selected: owner)) { Text(verbatim: $0.name).tag($0.name) }
+                        }
+                        .labelsHidden()
+                        .frame(maxWidth: 220)
+                        .disabled(!setOwner)
+                    }
+                    HStack {
+                        Toggle("Gruppe", isOn: $setGroup)
+                        Spacer()
+                        Picker("", selection: $group) {
+                            ForEach(visible(groups, selected: group)) { Text(verbatim: $0.name).tag($0.name) }
+                        }
+                        .labelsHidden()
+                        .frame(maxWidth: 220)
+                        .disabled(!setGroup)
+                    }
+                    Toggle("Systemkonten anzeigen", isOn: $showSystemAccounts)
+                    if setOwner || setGroup {
+                        Text("Einen anderen Eigentümer oder eine Gruppe, in der du nicht Mitglied bist, setzt macOS nur nach Eingabe eines Administrator-Passworts.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Section("Eigenschaften") {
                     triPicker("Gesperrt (Finder-Schloss)", $locked)
                     triPicker("Unsichtbar", $hidden)
@@ -92,7 +137,7 @@ struct AttributesSheet: View {
             }
         }
         .padding(18)
-        .frame(width: 520)
+        .frame(width: 520, minHeight: 680)
         .onAppear(perform: loadFromFirst)
     }
 
@@ -112,6 +157,8 @@ struct AttributesSheet: View {
         result.locked = locked == .keep ? nil : locked == .on
         result.hidden = hidden == .keep ? nil : hidden == .on
         result.hideExtension = hideExtension == .keep ? nil : hideExtension == .on
+        if setOwner, !owner.isEmpty { result.owner = owner }
+        if setGroup, !group.isEmpty { result.group = group }
         result.recursive = recursive
         return result
     }
@@ -125,6 +172,10 @@ struct AttributesSheet: View {
         let attributes = (try? FileManager.default.attributesOfItem(atPath: first.path)) ?? [:]
         let mode = (attributes[.posixPermissions] as? NSNumber)?.intValue ?? 0o644
         bits = (0..<9).map { mode & (1 << (8 - $0)) != 0 }
+        owner = attributes[.ownerAccountName] as? String ?? ""
+        group = attributes[.groupOwnerAccountName] as? String ?? ""
+        users = Accounts.users()
+        groups = Accounts.groups()
     }
 }
 
