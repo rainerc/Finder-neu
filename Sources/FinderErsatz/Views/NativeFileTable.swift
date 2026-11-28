@@ -107,7 +107,7 @@ struct NativeFileTable: NSViewRepresentable {
         private weak var editingCell: NameCellView?
         private var editCancelled = false
         private var pendingReload = false
-        private var pendingEdit: DispatchWorkItem?
+        private var pendingEdit: Task<Void, Never>?
         private var items: [FileItem] = []
         private var style: Style?
         private var searching = false
@@ -327,11 +327,12 @@ struct NativeFileTable: NSViewRepresentable {
             cancelPendingEdit()
             guard parent.onRename != nil, row < items.count else { return }
             let item = items[row]
-            let work = DispatchWorkItem { [weak self] in
-                MainActor.assumeIsolated { self?.beginEditing(item) }
+            let delay = NSEvent.doubleClickInterval + 0.05
+            pendingEdit = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(delay))
+                guard !Task.isCancelled else { return }
+                self?.beginEditing(item)
             }
-            pendingEdit = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + NSEvent.doubleClickInterval + 0.05, execute: work)
         }
 
         func cancelPendingEdit() {
@@ -497,56 +498,6 @@ final class TextCellView: NSTableCellView {
         needsLayout = true
     }
 
-    /// Bereich des Namenstexts (für „Klick in den Namen = umbenennen“)
-    var nameTextRect: NSRect {
-        let textWidth = ceil(nameLabel.attributedStringValue.size().width) + 6
-        var rect = nameLabel.frame
-        rect.size.width = min(rect.width, textWidth)
-        return rect.insetBy(dx: 0, dy: -2)
-    }
-
-    var editedName: String { nameLabel.stringValue }
-
-    /// Macht den Namen bearbeitbar und markiert ihn ohne Endung (wie im Finder)
-    private var colorBeforeEditing: NSColor?
-
-    func beginEditing(delegate: NSTextFieldDelegate) {
-        colorBeforeEditing = nameLabel.textColor
-        nameLabel.isEditable = true
-        nameLabel.isSelectable = true
-        nameLabel.isBezeled = false
-        nameLabel.isBordered = true
-        nameLabel.drawsBackground = true
-        nameLabel.backgroundColor = .textBackgroundColor
-        nameLabel.textColor = .labelColor
-        nameLabel.lineBreakMode = .byClipping
-        nameLabel.cell?.isScrollable = true
-        nameLabel.cell?.wraps = false
-        nameLabel.delegate = delegate
-        // Beim Bearbeiten die ganze verfügbare Breite nutzen (auch wenn Tags daneben stehen)
-        let available = max(nameLabel.frame.width, bounds.width - nameLabel.frame.minX - 4)
-        nameLabel.frame.size.width = available
-        guard window?.makeFirstResponder(nameLabel) == true, let editor = nameLabel.currentEditor() else { return }
-        let name = nameLabel.stringValue as NSString
-        let base = name.deletingPathExtension as NSString
-        let length = name.pathExtension.isEmpty || base.length == 0 ? name.length : base.length
-        editor.selectedRange = NSRange(location: 0, length: length)
-    }
-
-    func endEditing(restoring name: String) {
-        nameLabel.delegate = nil
-        nameLabel.isEditable = false
-        nameLabel.isSelectable = false
-        nameLabel.isBordered = false
-        nameLabel.drawsBackground = false
-        nameLabel.lineBreakMode = .byTruncatingTail
-        nameLabel.cell?.isScrollable = false
-        nameLabel.stringValue = name
-        if let colorBeforeEditing { nameLabel.textColor = colorBeforeEditing }
-        contentChanged = true
-        needsLayout = true
-    }
-
     private var laidOutSize = NSSize.zero
     private var contentChanged = true
 
@@ -614,6 +565,55 @@ final class NameCellView: NSTableCellView {
         needsLayout = true
     }
 
+    /// Bereich des Namenstexts (für „Klick in den Namen = umbenennen“)
+    var nameTextRect: NSRect {
+        let textWidth = ceil(nameLabel.attributedStringValue.size().width) + 6
+        var rect = nameLabel.frame
+        rect.size.width = min(rect.width, textWidth)
+        return rect.insetBy(dx: 0, dy: -2)
+    }
+
+    var editedName: String { nameLabel.stringValue }
+
+    /// Macht den Namen bearbeitbar und markiert ihn ohne Endung (wie im Finder)
+    private var colorBeforeEditing: NSColor?
+
+    func beginEditing(delegate: any NSTextFieldDelegate) {
+        colorBeforeEditing = nameLabel.textColor
+        nameLabel.isEditable = true
+        nameLabel.isSelectable = true
+        nameLabel.isBezeled = false
+        nameLabel.isBordered = true
+        nameLabel.drawsBackground = true
+        nameLabel.backgroundColor = .textBackgroundColor
+        nameLabel.textColor = .labelColor
+        nameLabel.lineBreakMode = .byClipping
+        nameLabel.cell?.isScrollable = true
+        nameLabel.cell?.wraps = false
+        nameLabel.delegate = delegate
+        // Beim Bearbeiten die ganze verfügbare Breite nutzen (auch wenn Tags daneben stehen)
+        let available = max(nameLabel.frame.width, bounds.width - nameLabel.frame.minX - 4)
+        nameLabel.frame.size.width = available
+        guard window?.makeFirstResponder(nameLabel) == true, let editor = nameLabel.currentEditor() else { return }
+        let name = nameLabel.stringValue as NSString
+        let base = name.deletingPathExtension as NSString
+        let length = name.pathExtension.isEmpty || base.length == 0 ? name.length : base.length
+        editor.selectedRange = NSRange(location: 0, length: length)
+    }
+
+    func endEditing(restoring name: String) {
+        nameLabel.delegate = nil
+        nameLabel.isEditable = false
+        nameLabel.isSelectable = false
+        nameLabel.isBordered = false
+        nameLabel.drawsBackground = false
+        nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.cell?.isScrollable = false
+        nameLabel.stringValue = name
+        if let colorBeforeEditing { nameLabel.textColor = colorBeforeEditing }
+        contentChanged = true
+        needsLayout = true
+    }
     private var laidOutSize = NSSize.zero
     private var contentChanged = true
 
