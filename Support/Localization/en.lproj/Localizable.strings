@@ -252,3 +252,8 @@
 "%lld Tabs" = "%lld tabs";
 "Gesichert %@" = "Saved %@";
 "Beim Start Fenster und Tabs wie beim Beenden wiederherstellen" = "Restore panes and tabs from the last session at launch";
+"„%@“ gehört dem System" = "“%@” belongs to the system";
+"%lld Objekte gehören dem System" = "%lld items belong to the system";
+"Tags lassen sich hier nur mit einem Administrator-Passwort ändern." = "Tags can only be changed here with an administrator password.";
+"Mit Passwort ändern …" = "Change with Password …";
+"Tags konnten nicht gesetzt werden." = "Tags could not be set.";

@@ -74,6 +74,56 @@ enum FileService {
         try (url as NSURL).setResourceValue(tags, forKey: .tagNamesKey)
     }
 
+    /// Fehlende Schreibrechte (auch OSStatus -5000 „Zugriff verweigert“, z. B. bei /Users)?
+    static func isPermissionError(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == NSOSStatusErrorDomain, nsError.code == -5000 { return true }
+        if nsError.domain == NSCocoaErrorDomain, [NSFileWriteNoPermissionError, NSFileReadNoPermissionError].contains(nsError.code) {
+            return true
+        }
+        let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError
+        if nsError.domain == NSPOSIXErrorDomain, [Int(EPERM), Int(EACCES)].contains(nsError.code) { return true }
+        if let underlying { return isPermissionError(underlying) }
+        return false
+    }
+
+    /// Farbnummern der Finder-Tags im gespeicherten Format „Name\nNummer“
+    private static let tagColorNumbers: [FinderTag: Int] = [
+        .gray: 1, .green: 2, .purple: 3, .blue: 4, .yellow: 5, .red: 6, .orange: 7,
+    ]
+
+    /// Schreibt Tags mit Administrator-Rechten (macOS fragt nach dem Passwort) direkt als erweitertes Attribut.
+    /// Liefert eine Fehlermeldung oder nil.
+    @MainActor
+    static func setTagsAsAdministrator(_ changes: [(url: URL, tags: [String])]) -> String? {
+        func shellQuote(_ text: String) -> String { "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+        var commands: [String] = []
+        for change in changes {
+            let path = shellQuote(change.url.path)
+            if change.tags.isEmpty {
+                commands.append("/usr/bin/xattr -d com.apple.metadata:_kMDItemUserTags \(path) 2>/dev/null; true")
+                continue
+            }
+            let stored = change.tags.map { name -> String in
+                let tag = FinderTag(rawValue: name) ?? FinderTag.allCases.first { $0.englishName == name }
+                guard let tag, let number = tagColorNumbers[tag] else { return name }
+                return "\(name)\n\(number)"
+            }
+            guard let data = try? PropertyListSerialization.data(fromPropertyList: stored, format: .binary, options: 0) else { continue }
+            let hex = data.map { String(format: "%02x", $0) }.joined()
+            commands.append("/usr/bin/xattr -wx com.apple.metadata:_kMDItemUserTags \(hex) \(path)")
+        }
+        guard !commands.isEmpty else { return nil }
+        let shell = commands.joined(separator: " && ")
+        let escaped = shell.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        var error: NSDictionary?
+        _ = NSAppleScript(source: "do shell script \"\(escaped)\" with administrator privileges")?.executeAndReturnError(&error)
+        guard let error else { return nil }
+        // -128 = vom Benutzer abgebrochen
+        if (error[NSAppleScript.errorNumber] as? Int) == -128 { return nil }
+        return error[NSAppleScript.errorMessage] as? String ?? String(localized: "Tags konnten nicht gesetzt werden.")
+    }
+
     @discardableResult
     static func createFolder(in directory: URL) throws -> URL {
         let url = uniqueURL(for: "Neuer Ordner", in: directory)

@@ -749,17 +749,50 @@ final class BrowserState {
     func toggleTag(_ tag: FinderTag, for items: [FileItem]) {
         guard !items.isEmpty else { return }
         let add = !items.allSatisfy { tag.isContained(in: $0.tagList) }
-        run {
-            for item in items {
-                var tags = item.tagList.filter { !tag.isContained(in: [$0]) }
-                if add { tags.append(tag.rawValue) }
-                try FileService.setTags(tags, for: item.url)
-            }
-        }
+        applyTags(items.map { item in
+            var tags = item.tagList.filter { !tag.isContained(in: [$0]) }
+            if add { tags.append(tag.rawValue) }
+            return (item.url, tags)
+        })
     }
 
     func removeAllTags(for items: [FileItem]) {
-        run { for item in items { try FileService.setTags([], for: item.url) } }
+        applyTags(items.map { ($0.url, []) })
+    }
+
+    /// Setzt Tags. Objekte, die dem System gehören (z. B. /Users), gehen nur mit Administrator-Passwort –
+    /// dann wird einmal nachgefragt (wie im Finder).
+    private func applyTags(_ changes: [(url: URL, tags: [String])]) {
+        var denied: [(url: URL, tags: [String])] = []
+        var errors: [String] = []
+        for change in changes {
+            do {
+                try FileService.setTags(change.tags, for: change.url)
+            } catch {
+                if FileService.isPermissionError(error) {
+                    denied.append(change)
+                } else {
+                    errors.append("\(change.url.lastPathComponent): \(error.localizedDescription)")
+                }
+            }
+        }
+        if !denied.isEmpty {
+            let alert = NSAlert()
+            alert.messageText = denied.count == 1
+                ? String(localized: "„\(denied[0].url.lastPathComponent)“ gehört dem System")
+                : String(localized: "\(denied.count) Objekte gehören dem System")
+            alert.informativeText = String(localized: "Tags lassen sich hier nur mit einem Administrator-Passwort ändern.")
+            alert.addButton(withTitle: String(localized: "Mit Passwort ändern …"))
+            alert.addButton(withTitle: String(localized: "Abbrechen"))
+            if alert.runModal() == .alertFirstButtonReturn {
+                if let message = FileService.setTagsAsAdministrator(denied) { errors.append(message) }
+            }
+        }
+        if !errors.isEmpty {
+            alertMessage = errors.joined(separator: "\n")
+            ActionLog.shared.add("Fehler", details: errors, isError: true)
+        }
+        reloadAll()
     }
 
     // MARK: Weitere Dateioperationen
