@@ -575,6 +575,8 @@ final class NameCellView: NSTableCellView {
 
     var editedName: String { nameLabel.stringValue }
 
+    private var isEditingName = false
+
     /// Macht den Namen bearbeitbar und markiert ihn ohne Endung (wie im Finder)
     private var colorBeforeEditing: NSColor?
 
@@ -582,8 +584,15 @@ final class NameCellView: NSTableCellView {
         colorBeforeEditing = nameLabel.textColor
         nameLabel.isEditable = true
         nameLabel.isSelectable = true
+        // Kein isBordered: der Rahmen verschiebt den Text im Feld nach unten und schneidet ihn ab.
+        // Stattdessen dünner Rahmen über die Ebene, Text bleibt exakt an seiner Stelle.
+        isEditingName = true
         nameLabel.isBezeled = false
-        nameLabel.isBordered = true
+        nameLabel.isBordered = false
+        nameLabel.wantsLayer = true
+        nameLabel.layer?.borderWidth = 1
+        nameLabel.layer?.borderColor = NSColor.keyboardFocusIndicatorColor.cgColor
+        nameLabel.layer?.cornerRadius = 2
         nameLabel.drawsBackground = true
         nameLabel.backgroundColor = .textBackgroundColor
         nameLabel.textColor = .labelColor
@@ -602,10 +611,12 @@ final class NameCellView: NSTableCellView {
     }
 
     func endEditing(restoring name: String) {
+        isEditingName = false
         nameLabel.delegate = nil
         nameLabel.isEditable = false
         nameLabel.isSelectable = false
         nameLabel.isBordered = false
+        nameLabel.layer?.borderWidth = 0
         nameLabel.drawsBackground = false
         nameLabel.lineBreakMode = .byTruncatingTail
         nameLabel.cell?.isScrollable = false
@@ -639,7 +650,7 @@ final class NameCellView: NSTableCellView {
         // Ohne Tags: volle Breite. Mit Tags: so breit wie der Text (gemessen am Text selbst – intrinsicContentSize
         // eines kürzenden Labels hängt von seinem alten Rahmen ab und schnitt Namen fälschlich ab).
         var nameWidth = available
-        if dotsWidth > 0 {
+        if dotsWidth > 0, !isEditingName {
             let textWidth = ceil(nameLabel.attributedStringValue.size().width) + 6
             nameWidth = min(textWidth, max(0, available - dotsWidth - 4))
         }
