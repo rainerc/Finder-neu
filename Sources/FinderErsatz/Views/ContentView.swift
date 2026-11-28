@@ -147,6 +147,9 @@ struct ContentView: View {
         .sheet(isPresented: $browser.showActionLog) {
             ActionLogSheet().environment(browser)
         }
+        .sheet(isPresented: $browser.showTemplates) {
+            TemplatesSheet().environment(browser)
+        }
         .sheet(item: $browser.attributesRequest) { request in
             AttributesSheet(request: request).environment(browser)
         }
@@ -203,9 +206,11 @@ struct ActionBar: View {
             Button("⇧⌘N Neuer Ordner") { browser.newFolder() }
             // Klick legt eine Textdatei an, der Pfeil bietet die anderen Typen
             Menu("⌃⇧⌘N Neue Datei") {
-                ForEach(NewFileType.allCases, id: \.self) { type in
-                    Button(type.title) { browser.newFile(type) }
+                ForEach(TemplateStore.shared.templates) { template in
+                    Button(template.name) { browser.newFile(from: template) }
                 }
+                Divider()
+                Button("Vorlagen verwalten …") { browser.showTemplates = true }
             } primaryAction: {
                 browser.newFile()
             }

@@ -88,6 +88,23 @@ enum FileService {
         return url
     }
 
+    /// Neue Datei bzw. neuen Ordner als Kopie einer Vorlage anlegen. Rechte und Inhalt bleiben erhalten,
+    /// Erstellungs- und Änderungsdatum werden (auch für alles in Ordnervorlagen) auf jetzt gesetzt.
+    static func createFromTemplate(_ template: URL, in directory: URL) throws -> URL {
+        let fm = FileManager.default
+        let url = uniqueURL(for: template.lastPathComponent, in: directory)
+        try fm.copyItem(at: template, to: url)
+        let now = Date()
+        var targets = [url]
+        if let enumerator = fm.enumerator(at: url, includingPropertiesForKeys: nil) {
+            for case let inner as URL in enumerator { targets.append(inner) }
+        }
+        for target in targets {
+            try? fm.setAttributes([.creationDate: now, .modificationDate: now], ofItemAtPath: target.path)
+        }
+        return url
+    }
+
     static func rename(_ url: URL, to newName: String) throws -> URL {
         let target = url.deletingLastPathComponent().appending(path: newName)
         try FileManager.default.moveItem(at: url, to: target)

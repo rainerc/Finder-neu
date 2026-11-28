@@ -597,6 +597,8 @@ final class BrowserState {
     /// Hochzählen, damit die Befehlszeile den Tastaturfokus bekommt (⌃⌘X)
     var commandLineFocusRequest = 0
     var showActionLog = false
+    /// Vorlagen für „Neue Datei“ verwalten
+    var showTemplates = false
     var renameEditorRequest: RenameEditorRequest?
     var buttonEditorRequest: ButtonEditorRequest?
     // Runde 4 (BrowserRound4.swift)
@@ -778,16 +780,39 @@ final class BrowserState {
         }
     }
 
-    /// Neue Datei im aktiven Fenster anlegen, auswählen und gleich zum Umbenennen anbieten.
-    func newFile(_ type: NewFileType = .text) {
+    /// Neue Datei aus einer Vorlage (ohne Angabe: Standardvorlage) im aktiven Fenster anlegen,
+    /// auswählen und gleich zum Umbenennen anbieten.
+    func newFile(from template: FileTemplate? = nil) {
+        if activePane.remote != nil {
+            flash(String(localized: "Neue Dateien aus Vorlagen gehen nur in Ordnern auf dem Mac"))
+            return
+        }
+        let store = TemplateStore.shared
+        store.reload()
+        guard let template = template ?? store.defaultTemplate else {
+            showTemplates = true
+            return
+        }
         let pane = activePane
         run {
-            let url = try FileService.createFile(type, in: pane.currentURL)
+            let url = try FileService.createFromTemplate(template.url, in: pane.currentURL)
             recordUndo(.created([url]))
             pane.reload()
             pane.selection = [url.normalizedFileURL]
         }
         if activePane.selectedItems.count == 1 { beginRename() }
+    }
+
+    /// Ausgewählte Objekte des aktiven Fensters als Vorlagen übernehmen
+    func saveSelectionAsTemplates() {
+        let urls = activePane.selectedItems.map(\.url)
+        guard !urls.isEmpty else { return }
+        run {
+            let added = try TemplateStore.shared.importItems(urls)
+            flash(added.count == 1
+                  ? String(localized: "„\(added[0].name)“ ist jetzt eine Vorlage")
+                  : String(localized: "\(added.count) Vorlagen hinzugefügt"))
+        }
     }
 
     func beginRename() {

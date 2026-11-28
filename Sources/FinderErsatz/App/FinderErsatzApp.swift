@@ -103,12 +103,19 @@ struct BrowserCommands: Commands {
             Button("Tab schließen (⌘W)") { _ = browser.closeTab() }
             Divider()
             item(.newFolder) { browser.newFolder() }
-            item(.newFile) { browser.newFile(.text) }
-            Menu("Neue Datei") {
-                ForEach(NewFileType.allCases) { type in
-                    Button(type.title) { browser.newFile(type) }
+            item(.newFile) { browser.newFile() }
+            Menu("Neu aus Vorlage") {
+                ForEach(TemplateStore.shared.templates) { template in
+                    Button {
+                        browser.newFile(from: template)
+                    } label: {
+                        Label { Text(verbatim: template.name) } icon: { Image(nsImage: MenuEntry.icon(forFile: template.url.path)) }
+                    }
                 }
+                Divider()
+                item(.manageTemplates) { browser.showTemplates = true }
             }
+            item(.saveAsTemplate) { browser.saveSelectionAsTemplates() }
         }
         // Bearbeiten-Menü: in Textfeldern normales Text-Verhalten, sonst Dateien (wie im Finder).
         CommandGroup(replacing: .undoRedo) {

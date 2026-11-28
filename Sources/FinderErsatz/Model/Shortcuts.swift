@@ -12,7 +12,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
     case favoritesMenu, restoreSelection, syncBrowsing, checksums, viewer, packageContents
     case commandLine, toggleButtonBar, actionLog, renameInEditor, viewTree
     case showOnlySelected, changeAttributes, splitFile, joinFiles, packArchive, listArchive, connectRemote
-    case addToDropStack, toggleDropStack, toggleDropShelf
+    case addToDropStack, toggleDropStack, toggleDropShelf, manageTemplates, saveAsTemplate
     case viewList, viewBrief, viewIcons, viewColumns, viewGallery, toggleSidebar, toggleInspector, togglePanePreview, toggleHidden, reload
 
     var id: String { rawValue }
@@ -21,7 +21,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .newTab: String(localized: "Neuer Tab")
         case .newFolder: String(localized: "Neuer Ordner")
-        case .newFile: String(localized: "Neue Textdatei")
+        case .newFile: String(localized: "Neue Datei (Standardvorlage)")
         case .copy: String(localized: "In anderes Fenster kopieren")
         case .move: String(localized: "In anderes Fenster verschieben")
         case .rename: String(localized: "Umbenennen")
@@ -89,6 +89,8 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .addToDropStack: String(localized: "Zur Sammelablage hinzufügen")
         case .toggleDropStack: String(localized: "Sammelablage ein-/ausblenden")
         case .toggleDropShelf: String(localized: "Schwebende Ablage zeigen/ausblenden")
+        case .manageTemplates: String(localized: "Vorlagen verwalten …")
+        case .saveAsTemplate: String(localized: "Als Vorlage sichern")
         case .addFavorite: String(localized: "Zu Favoriten hinzufügen")
         case .connectServer: String(localized: "Mit Server verbinden")
         case .viewList: String(localized: "Ansicht: Liste")
@@ -176,6 +178,8 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .addToDropStack: Shortcut("j", [.command, .control])
         case .toggleDropStack: Shortcut("j", [.command, .control, .shift])
         case .toggleDropShelf: nil
+        case .manageTemplates: nil
+        case .saveAsTemplate: nil
         case .addFavorite: Shortcut("t", [.control, .command])
         case .connectServer: Shortcut("k", .command)
         case .viewList: Shortcut("1", .command)

@@ -292,12 +292,12 @@ struct PaneView: View {
                     browser.activeSide = side
                     browser.newFolder()
                 },
-                .submenu("Neue Datei", NewFileType.allCases.map { type in
-                    .action(type.title) {
+                .submenu("Neue Datei", TemplateStore.shared.templates.map { template -> MenuEntry in
+                    .action(template.name, image: MenuEntry.icon(forFile: template.url.path)) {
                         browser.activeSide = side
-                        browser.newFile(type)
+                        browser.newFile(from: template)
                     }
-                }),
+                } + [.divider, .action("Vorlagen verwalten …") { browser.showTemplates = true }]),
                 .action("Einsetzen") {
                     browser.activeSide = side
                     browser.pasteFromPasteboard(move: false)
@@ -470,6 +470,10 @@ struct PaneView: View {
         entries.append(.action("Zur Sammelablage hinzufügen") {
             activate(pane, ids)
             browser.addSelectionToDropStack()
+        })
+        entries.append(.action("Als Vorlage sichern") {
+            activate(pane, ids)
+            browser.saveSelectionAsTemplates()
         })
         if !folderURLs.isEmpty {
             entries.append(.action("Zu Favoriten hinzufügen") { browser.favorites.add(folderURLs) })
