@@ -248,7 +248,11 @@ struct PaneView: View {
             onOpen: { open($0, in: pane) },
             menu: { fileMenuEntries($0, pane: pane) },
             onKey: { key, modifiers in handleTableKey(key, modifiers: modifiers, pane: pane) },
-            onRename: { item, name in browser.renameItem(item, to: name, in: pane) }
+            onRename: { item, name in browser.renameItem(item, to: name, in: pane) },
+            outline: pane.canExpandFolders,
+            expandedFolders: pane.expandedFolders,
+            onToggleExpand: { item, recursive in pane.toggleExpanded(item.url, recursive: recursive) },
+            onSetExpanded: { item, expand, recursive in pane.setExpanded(item.url, expand, recursive: recursive) }
         )
     }
 
@@ -277,6 +281,8 @@ struct PaneView: View {
         case .numStar:
             browser.invertSelection()
             return true
+        case .left, .right:
+            return false   // Auf-/Zuklappen erledigt die Tabelle selbst
         }
     }
 

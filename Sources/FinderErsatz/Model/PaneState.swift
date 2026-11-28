@@ -48,7 +48,10 @@ final class PaneState: Identifiable {
     private(set) var items: [FileItem] = []
     var selection = Set<FileItem.ID>()
     var sortOrder: [KeyPathComparator<FileItem>] = [KeyPathComparator(\.name, comparator: .localizedStandard)] {
-        didSet { applySort() }
+        didSet {
+            applySort()
+            if !expandedFolders.isEmpty { applyQuickFilter() }   // aufgeklappte Unterordner neu sortieren
+        }
     }
     private(set) var showHidden = false
     private(set) var errorMessage: String?
@@ -56,7 +59,10 @@ final class PaneState: Identifiable {
     var remote: RemoteBrowser?
     /// Fehler kommt vom macOS-Datenschutz (nicht vom Dateisystem) – dann Knopf zu den Systemeinstellungen zeigen.
     private(set) var errorIsPermission = false
-    var viewMode: ViewMode = .list
+    var viewMode: ViewMode = .list {
+        // Aufgeklappte Ordner gibt es nur in der Liste – andere Ansichten zeigen die oberste Ebene
+        didSet { if viewMode != oldValue, !expandedFolders.isEmpty { applyQuickFilter() } }
+    }
 
     // Suche
     var isSearchBarVisible = false
@@ -92,7 +98,10 @@ final class PaneState: Identifiable {
     var canGoForward: Bool { !forwardStack.isEmpty }
     var canGoUp: Bool { currentURL.path != "/" }
 
-    var selectedItems: [FileItem] { allItems.filter { selection.contains($0.id) } }
+    /// Ausgewählte Objekte – auch solche in aufgeklappten Unterordnern
+    var selectedItems: [FileItem] {
+        expandedFolders.isEmpty ? allItems.filter { selection.contains($0.id) } : items.filter { selection.contains($0.id) }
+    }
 
     init(url: URL) {
         self.currentURL = url.normalizedFileURL
@@ -111,7 +120,7 @@ final class PaneState: Identifiable {
     /// Stellt die gemerkte Auswahl wieder her (nur Objekte, die es hier noch gibt). Liefert deren Anzahl.
     @discardableResult
     func restoreSelection() -> Int {
-        let available = savedSelection.intersection(allItems.map(\.id))
+        let available = savedSelection.intersection(allItems.map(\.id) + items.map(\.id))
         if !available.isEmpty { selection = available }
         return available.count
     }
@@ -130,6 +139,7 @@ final class PaneState: Identifiable {
         leaveBranchView()
         closeQuickFilter()
         onlySelectedIDs = nil
+        collapseAll()
         backStack.append(currentURL)
         forwardStack.removeAll()
         rememberSelection()
@@ -145,6 +155,7 @@ final class PaneState: Identifiable {
         leaveBranchView()
         closeQuickFilter()
         onlySelectedIDs = nil
+        collapseAll()
         forwardStack.append(currentURL)
         currentURL = previous
         selection.removeAll()
@@ -157,6 +168,7 @@ final class PaneState: Identifiable {
         leaveBranchView()
         closeQuickFilter()
         onlySelectedIDs = nil
+        collapseAll()
         backStack.append(currentURL)
         currentURL = next
         selection.removeAll()
@@ -201,7 +213,12 @@ final class PaneState: Identifiable {
 
     private func applyQuickFilter() {
         let text = quickFilter.trimmingCharacters(in: .whitespaces)
-        let base = onlySelectedIDs.map { ids in allItems.filter { ids.contains($0.id) } } ?? allItems
+        var base = onlySelectedIDs.map { ids in allItems.filter { ids.contains($0.id) } } ?? allItems
+        if !expandedFolders.isEmpty, canExpandFolders {
+            base = flattened(base, depth: 0)
+            let visible = Set(base.map(\.id))
+            if !selection.isSubset(of: visible) { selection.formIntersection(visible) }
+        }
         guard !text.isEmpty else {
             items = base
             return
@@ -218,6 +235,92 @@ final class PaneState: Identifiable {
         if !selection.isSubset(of: visible) { selection.formIntersection(visible) }
     }
 
+    // MARK: Aufklappen wie im Finder (Ordner in der Liste auf-/zuklappen)
+
+    /// Aufgeklappte Ordner (auch verschachtelt). Die Liste zeigt ihren Inhalt eingerückt darunter.
+    private(set) var expandedFolders: Set<URL> = []
+    @ObservationIgnored private var childCache: [URL: [FileItem]] = [:]
+    @ObservationIgnored private var childWatchers: [URL: DirectoryWatcher] = [:]
+
+    /// Aufklappen geht nur in der normalen Ordneransicht (nicht bei Suche, Zweigansicht, Server)
+    var canExpandFolders: Bool { activeSearch == nil && !isBranchView && remote == nil && viewMode == .list }
+
+    func isExpanded(_ url: URL) -> Bool { expandedFolders.contains(url) }
+
+    /// Auf-/zuklappen; `recursive` (⌥-Klick) klappt auch alle Unterordner auf bzw. zu
+    func toggleExpanded(_ url: URL, recursive: Bool = false) {
+        setExpanded(url, !expandedFolders.contains(url), recursive: recursive)
+    }
+
+    func setExpanded(_ url: URL, _ expand: Bool, recursive: Bool = false) {
+        guard canExpandFolders else { return }
+        if expand {
+            expandedFolders.insert(url)
+            if recursive {
+                // Breitensuche, begrenzt, damit ⌥-Klick auf einen riesigen Ordner nicht hängt
+                var queue = [url], count = 0
+                while !queue.isEmpty, count < 300 {
+                    let folder = queue.removeFirst()
+                    for child in children(of: folder) where child.isBrowsableFolder {
+                        expandedFolders.insert(child.url)
+                        queue.append(child.url)
+                        count += 1
+                    }
+                }
+            }
+        } else {
+            if recursive {
+                expandedFolders = expandedFolders.filter { $0 != url && !$0.path.hasPrefix(url.path + "/") }
+            } else {
+                expandedFolders.remove(url)
+            }
+        }
+        updateChildWatchers()
+        applyQuickFilter()
+    }
+
+    /// Alles zuklappen (beim Ordnerwechsel, Suche, Zweigansicht)
+    func collapseAll() {
+        guard !expandedFolders.isEmpty else { return }
+        expandedFolders = []
+        childCache = [:]
+        childWatchers = [:]
+    }
+
+    /// Inhalt eines aufgeklappten Ordners (zwischengespeichert, sortiert wie die Liste, Ordner zuerst)
+    private func children(of folder: URL) -> [FileItem] {
+        if let cached = childCache[folder] { return cached }
+        let loaded = (try? FileService.contents(of: folder, includeHidden: showHidden)) ?? []
+        let sorted = loaded.filter(\.isBrowsableFolder).sorted(using: sortOrder)
+            + loaded.filter { !$0.isBrowsableFolder }.sorted(using: sortOrder)
+        childCache[folder] = sorted
+        return sorted
+    }
+
+    private func flattened(_ list: [FileItem], depth: Int) -> [FileItem] {
+        var result: [FileItem] = []
+        result.reserveCapacity(list.count)
+        for item in list {
+            var entry = item
+            entry.depth = depth
+            result.append(entry)
+            if item.isBrowsableFolder, expandedFolders.contains(item.url), depth < 30 {
+                result += flattened(children(of: item.url), depth: depth + 1)
+            }
+        }
+        return result
+    }
+
+    /// Aufgeklappte Ordner beobachten, damit Änderungen darin sofort erscheinen
+    private func updateChildWatchers() {
+        for url in Array(childWatchers.keys) where !expandedFolders.contains(url) { childWatchers.removeValue(forKey: url) }
+        for url in expandedFolders where childWatchers[url] == nil {
+            childWatchers[url] = DirectoryWatcher(url: url) { [weak self] in
+                Task { @MainActor in self?.scheduleReload() }
+            }
+        }
+    }
+
     // MARK: Zweigansicht (wie Total Commander, Strg+B)
 
     /// Alle Dateien aus dem Ordner und seinen Unterordnern in einer flachen Liste
@@ -228,6 +331,7 @@ final class PaneState: Identifiable {
 
     func toggleBranchView() {
         guard activeSearch == nil else { return }
+        collapseAll()
         isBranchView.toggle()
         selection.removeAll()
         if !isBranchView {
@@ -289,7 +393,15 @@ final class PaneState: Identifiable {
             let loaded = try FileService.contents(of: currentURL, includeHidden: showHidden)
             // Nichts Sichtbares geändert (z. B. nur unsichtbare Dateien im Benutzerordner wie .zsh_history):
             // Liste nicht neu setzen – sonst baut die Tabelle neu auf und die Markierung kann unter dem Mauszeiger springen.
+            if !expandedFolders.isEmpty {
+                // Inhalt aufgeklappter Ordner neu lesen; nicht mehr vorhandene Ordner zuklappen
+                childCache = [:]
+                let existing = expandedFolders.filter { FileManager.default.fileExists(atPath: $0.path) }
+                if existing != expandedFolders { expandedFolders = existing }
+                updateChildWatchers()
+            }
             if errorMessage == nil, isUnchanged(loaded) {
+                if !expandedFolders.isEmpty { applyQuickFilter() }
                 watchCurrentFolder()
                 applyGitStatus()
                 return
@@ -299,7 +411,7 @@ final class PaneState: Identifiable {
             errorIsPermission = false
             applyFolderSizes()
             applySort()
-            selection.formIntersection(Set(allItems.map(\.id)))
+            selection.formIntersection(Set(items.map(\.id)))
             applyGitStatus()
         } catch {
             allItems = []
@@ -457,6 +569,7 @@ final class PaneState: Identifiable {
             return
         }
         logSearch("startSearch „\(query.title ?? query.term)“")
+        collapseAll()
         cancelSearchTask()
         sizeTask?.cancel()
         if let customSort {

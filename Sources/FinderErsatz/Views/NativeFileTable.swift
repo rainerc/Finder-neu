@@ -6,7 +6,7 @@ import AppKit
 /// Grund: SwiftUIs `Table` baut bei jeder Breitenänderung jede sichtbare Zelle neu auf (bei Rainer ~2 ms pro Zeile,
 /// Fenster-Verkleinern ruckelte mit ~100 ms pro Schritt). AppKit-Zellen sind dagegen sehr billig.
 struct NativeFileTable: NSViewRepresentable {
-    enum Key { case tab, space, returnKey, backspace, numPlus, numMinus, numStar }
+    enum Key { case tab, space, returnKey, backspace, numPlus, numMinus, numStar, left, right }
 
     struct Style: Equatable {
         var listSize: AppSettings.ListSize
@@ -31,6 +31,12 @@ struct NativeFileTable: NSViewRepresentable {
     let onKey: (Key, NSEvent.ModifierFlags) -> Bool
     /// Umbenennen direkt in der Liste (Klick in den Namen eines schon ausgewählten Objekts, wie im Finder)
     var onRename: ((FileItem, String) -> Void)? = nil
+    /// Aufklappen wie im Finder: Dreiecke vor Ordnern (nur in der normalen Ordneransicht)
+    var outline = false
+    var expandedFolders: Set<URL> = []
+    /// Ordner auf-/zuklappen; Bool = mit Unterordnern (⌥)
+    var onToggleExpand: ((FileItem, Bool) -> Void)? = nil
+    var onSetExpanded: ((FileItem, Bool, Bool) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
@@ -112,6 +118,8 @@ struct NativeFileTable: NSViewRepresentable {
         private var style: Style?
         private var searching = false
         private var contentKey = ""
+        private var outline = false
+        private var expandedFolders: Set<URL> = []
         private var wasActive = false
         private var isSyncing = false
 
@@ -141,6 +149,11 @@ struct NativeFileTable: NSViewRepresentable {
             }
             if parent.items != items {
                 items = parent.items
+                needsReload = true
+            }
+            if parent.outline != outline || parent.expandedFolders != expandedFolders {
+                outline = parent.outline
+                expandedFolders = parent.expandedFolders
                 needsReload = true
             }
             if needsReload {
@@ -210,6 +223,11 @@ struct NativeFileTable: NSViewRepresentable {
                 cell.configure(item: item, font: font, iconSize: style.listSize.iconSize,
                                folderColor: style.folderColor,
                                subtitle: searching ? parent.relativeFolder(item) : nil)
+                cell.configureOutline(enabled: outline,
+                                      depth: item.depth,
+                                      expandable: outline && item.isBrowsableFolder,
+                                      expanded: expandedFolders.contains(item.url))
+                cell.onToggle = { [weak self] recursive in self?.parent.onToggleExpand?(item, recursive) }
                 cell.alphaValue = item.isHidden && style.dimHidden ? 0.55 : 1
                 return cell
             }
@@ -249,7 +267,8 @@ struct NativeFileTable: NSViewRepresentable {
                         let subtitle = parent.relativeFolder(item) as NSString
                         itemWidth = max(itemWidth, subtitle.size(withAttributes: [.font: subtitleFont]).width + 6)
                     }
-                    width = max(width, style.listSize.iconSize + 8 + itemWidth)
+                    width = max(width, style.listSize.iconSize + 8 + itemWidth
+                                + (outline ? NameCellView.disclosureWidth + CGFloat(item.depth) * NameCellView.indentPerLevel : 0))
                 }
             } else if let fileColumn = FileColumn.byID[id] {
                 for item in items {
@@ -306,7 +325,37 @@ struct NativeFileTable: NSViewRepresentable {
         }
 
         func handleKey(_ key: Key, modifiers: NSEvent.ModifierFlags) -> Bool {
-            parent.onKey(key, modifiers)
+            if key == .left || key == .right { return handleDisclosureKey(right: key == .right, modifiers: modifiers) }
+            return parent.onKey(key, modifiers)
+        }
+
+        /// → klappt ausgewählte Ordner auf, ← zu (⌥ mit Unterordnern); ← auf einem Objekt in einem
+        /// aufgeklappten Ordner springt zu diesem Ordner – wie im Finder
+        private func handleDisclosureKey(right: Bool, modifiers: NSEvent.ModifierFlags) -> Bool {
+            guard outline, let tableView, let setExpanded = parent.onSetExpanded else { return false }
+            let rows = tableView.selectedRowIndexes.filter { $0 < items.count }
+            guard !rows.isEmpty else { return false }
+            let recursive = modifiers.contains(.option)
+            let folders = rows.map { items[$0] }.filter(\.isBrowsableFolder)
+            if right {
+                guard !folders.isEmpty else { return false }
+                for folder in folders { setExpanded(folder, true, recursive) }
+                return true
+            }
+            let open = folders.filter { expandedFolders.contains($0.url) }
+            if !open.isEmpty {
+                for folder in open { setExpanded(folder, false, recursive) }
+                return true
+            }
+            // Zum übergeordneten (aufgeklappten) Ordner springen
+            if rows.count == 1, let row = rows.first, items[row].depth > 0 {
+                let depth = items[row].depth
+                if let parentRow = (0..<row).reversed().first(where: { items[$0].depth == depth - 1 }) {
+                    parent.selection = [items[parentRow].id]
+                    return true
+                }
+            }
+            return false
         }
 
         // MARK: Umbenennen in der Liste
@@ -461,6 +510,9 @@ final class FileTableView: NSTableView {
         case 69 where modifiers.isEmpty: key = .numPlus
         case 78 where modifiers.isEmpty: key = .numMinus
         case 67 where modifiers.isEmpty: key = .numStar
+        // Pfeile links/rechts: Ordner zu-/aufklappen (auch mit ⌘ oder ⌥ wie im Finder)
+        case 123 where modifiers.subtracting([.command, .option]).isEmpty: key = .left
+        case 124 where modifiers.subtracting([.command, .option]).isEmpty: key = .right
         default: key = nil
         }
         if let key, coordinator?.handleKey(key, modifiers: modifiers) == true { return }
@@ -526,6 +578,13 @@ final class NameCellView: NSTableCellView {
     /// Git-Status als Buchstabe rechts in der Zelle (M, U, A …)
     private let gitLabel = NSTextField(labelWithString: "")
     private var iconSize: CGFloat = 16
+    /// Aufklapp-Dreieck (Listenansicht wie im Finder)
+    private let disclosure = NSButton()
+    private var outlineEnabled = false
+    private var depth = 0
+    var onToggle: ((Bool) -> Void)?
+    static let disclosureWidth: CGFloat = 16
+    static let indentPerLevel: CGFloat = 16
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -538,7 +597,14 @@ final class NameCellView: NSTableCellView {
         gitLabel.font = .monospacedSystemFont(ofSize: 10, weight: .bold)
         gitLabel.alignment = .center
         gitLabel.isHidden = true
-        for view in [icon, nameLabel, subtitleLabel, dots, gitLabel] as [NSView] { addSubview(view) }
+        disclosure.bezelStyle = .disclosure
+        disclosure.setButtonType(.pushOnPushOff)
+        disclosure.title = ""
+        disclosure.isHidden = true
+        disclosure.target = self
+        disclosure.action = #selector(disclosureClicked(_:))
+        disclosure.refusesFirstResponder = true
+        for view in [disclosure, icon, nameLabel, subtitleLabel, dots, gitLabel] as [NSView] { addSubview(view) }
         imageView = icon
         textField = nameLabel
     }
@@ -567,6 +633,22 @@ final class NameCellView: NSTableCellView {
         subtitleLabel.stringValue = subtitle ?? ""
         contentChanged = true
         needsLayout = true
+    }
+
+    /// Einrückung und Dreieck. `enabled` = Platz für Dreiecke reservieren (normale Ordneransicht).
+    func configureOutline(enabled: Bool, depth: Int, expandable: Bool, expanded: Bool) {
+        if outlineEnabled != enabled || self.depth != depth { contentChanged = true; needsLayout = true }
+        outlineEnabled = enabled
+        self.depth = enabled ? depth : 0
+        disclosure.isHidden = !expandable
+        disclosure.state = expanded ? .on : .off
+        disclosure.toolTip = expanded ? String(localized: "Zuklappen (⌥ mit Unterordnern)")
+                                      : String(localized: "Aufklappen (⌥ mit Unterordnern)")
+    }
+
+    @objc private func disclosureClicked(_ sender: NSButton) {
+        let recursive = NSApp.currentEvent?.modifierFlags.contains(.option) ?? false
+        onToggle?(recursive)
     }
 
     /// Bereich des Namenstexts (für „Klick in den Namen = umbenennen“)
@@ -635,8 +717,13 @@ final class NameCellView: NSTableCellView {
     }
 
     private func arrange() {
-        icon.frame = NSRect(x: 2, y: floor((bounds.height - iconSize) / 2), width: iconSize, height: iconSize)
-        let textX = iconSize + 8
+        let indent = outlineEnabled ? CGFloat(depth) * Self.indentPerLevel : 0
+        let iconX = outlineEnabled ? indent + Self.disclosureWidth + 2 : 2
+        if outlineEnabled {
+            disclosure.frame = NSRect(x: indent, y: floor((bounds.height - 14) / 2), width: Self.disclosureWidth, height: 14)
+        }
+        icon.frame = NSRect(x: iconX, y: floor((bounds.height - iconSize) / 2), width: iconSize, height: iconSize)
+        let textX = iconX + iconSize + 6
         let gitWidth: CGFloat = gitLabel.isHidden ? 0 : 16
         let available = max(0, bounds.width - textX - gitWidth)
         if !gitLabel.isHidden {
