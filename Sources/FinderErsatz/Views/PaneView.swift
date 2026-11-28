@@ -243,7 +243,8 @@ struct PaneView: View {
             onActivate: { if browser.activeSide != side { browser.activeSide = side } },
             onOpen: { open($0, in: pane) },
             menu: { fileMenuEntries($0, pane: pane) },
-            onKey: { key, modifiers in handleTableKey(key, modifiers: modifiers, pane: pane) }
+            onKey: { key, modifiers in handleTableKey(key, modifiers: modifiers, pane: pane) },
+            onRename: { item, name in browser.renameItem(item, to: name, in: pane) }
         )
     }
 

@@ -29,6 +29,8 @@ struct NativeFileTable: NSViewRepresentable {
     let menu: (Set<FileItem.ID>) -> [MenuEntry]
     /// Liefert true, wenn die Taste verarbeitet wurde
     let onKey: (Key, NSEvent.ModifierFlags) -> Bool
+    /// Umbenennen direkt in der Liste (Klick in den Namen eines schon ausgewählten Objekts, wie im Finder)
+    var onRename: ((FileItem, String) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
@@ -97,9 +99,15 @@ struct NativeFileTable: NSViewRepresentable {
     // MARK: Coordinator
 
     @MainActor
-    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
+    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate, NSTextFieldDelegate {
         var parent: NativeFileTable
         weak var tableView: FileTableView?
+        /// Umbenennen in der Liste: Objekt, Zelle, Abbruch per Esc, verzögerter Start nach dem Klick
+        private var editingItem: FileItem?
+        private weak var editingCell: NameCellView?
+        private var editCancelled = false
+        private var pendingReload = false
+        private var pendingEdit: DispatchWorkItem?
         private var items: [FileItem] = []
         private var style: Style?
         private var searching = false
@@ -135,7 +143,10 @@ struct NativeFileTable: NSViewRepresentable {
                 items = parent.items
                 needsReload = true
             }
-            if needsReload { tableView.reloadData() }
+            if needsReload {
+                // Während des Umbenennens nicht neu laden (würde das Textfeld schließen) – danach nachholen
+                if editingItem != nil { pendingReload = true } else { tableView.reloadData() }
+            }
 
             if parent.contentKey != contentKey {
                 contentKey = parent.contentKey
@@ -276,6 +287,7 @@ struct NativeFileTable: NSViewRepresentable {
         // MARK: Aktionen
 
         @objc func doubleClicked(_ sender: Any?) {
+            cancelPendingEdit()
             guard let tableView, tableView.clickedRow >= 0 else { return }
             parent.onOpen(selectedIDs)
         }
@@ -295,6 +307,83 @@ struct NativeFileTable: NSViewRepresentable {
 
         func handleKey(_ key: Key, modifiers: NSEvent.ModifierFlags) -> Bool {
             parent.onKey(key, modifiers)
+        }
+
+        // MARK: Umbenennen in der Liste
+
+        var isEditingName: Bool { editingItem != nil }
+
+        /// Name-Zelle in Zeile `row`, wenn `point` (Tabellenkoordinaten) auf dem Namenstext liegt
+        func nameCell(at point: NSPoint, row: Int) -> NameCellView? {
+            guard let tableView, row >= 0, row < items.count,
+                  let column = tableView.tableColumns.firstIndex(where: { $0.identifier.rawValue == "name" }),
+                  let cell = tableView.view(atColumn: column, row: row, makeIfNecessary: false) as? NameCellView else { return nil }
+            return cell.nameTextRect.contains(cell.convert(point, from: tableView)) ? cell : nil
+        }
+
+        /// Nach einem einfachen Klick in den Namen eines bereits allein ausgewählten Objekts: kurz warten
+        /// (es könnte ein Doppelklick werden), dann das Namensfeld zum Bearbeiten öffnen.
+        func scheduleEdit(row: Int) {
+            cancelPendingEdit()
+            guard parent.onRename != nil, row < items.count else { return }
+            let item = items[row]
+            let work = DispatchWorkItem { [weak self] in
+                MainActor.assumeIsolated { self?.beginEditing(item) }
+            }
+            pendingEdit = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + NSEvent.doubleClickInterval + 0.05, execute: work)
+        }
+
+        func cancelPendingEdit() {
+            pendingEdit?.cancel()
+            pendingEdit = nil
+        }
+
+        /// Startet das Umbenennen in der Zeile des Objekts (auch per Befehl, z. B. Return in Zukunft)
+        func beginEditing(_ item: FileItem) {
+            pendingEdit = nil
+            guard let tableView, editingItem == nil,
+                  let row = items.firstIndex(where: { $0.id == item.id }),
+                  tableView.selectedRowIndexes == IndexSet(integer: row),
+                  let column = tableView.tableColumns.firstIndex(where: { $0.identifier.rawValue == "name" }),
+                  let cell = tableView.view(atColumn: column, row: row, makeIfNecessary: false) as? NameCellView else { return }
+            editingItem = item
+            editingCell = cell
+            editCancelled = false
+            cell.beginEditing(delegate: self)
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+            guard editingItem != nil else { return false }
+            if commandSelector == #selector(NSResponder.cancelOperation(_:)) {
+                editCancelled = true
+                tableView?.window?.makeFirstResponder(tableView)
+                return true
+            }
+            if commandSelector == #selector(NSResponder.insertNewline(_:)) {
+                tableView?.window?.makeFirstResponder(tableView)
+                return true
+            }
+            return false
+        }
+
+        func controlTextDidEndEditing(_ obj: Notification) {
+            guard let item = editingItem else { return }
+            let newName = editingCell?.editedName.trimmingCharacters(in: .whitespacesAndNewlines) ?? item.name
+            editingCell?.endEditing(restoring: item.name)
+            editingItem = nil
+            editingCell = nil
+            if let tableView, tableView.window?.firstResponder !== tableView {
+                tableView.window?.makeFirstResponder(tableView)
+            }
+            if pendingReload {
+                pendingReload = false
+                tableView?.reloadData()
+                apply(parent, initial: false)
+            }
+            if !editCancelled, !newName.isEmpty, newName != item.name, !newName.contains("/") {
+                parent.onRename?(item, newName)
+            }
         }
 
         // MARK: Spaltenkopf-Menü (Spalten ein-/ausblenden)
@@ -328,12 +417,34 @@ final class FileTableView: NSTableView {
         return accepted
     }
 
+    private var didStartDrag = false
+
     override func mouseDown(with event: NSEvent) {
+        coordinator?.cancelPendingEdit()
         coordinator?.parent.onActivate()
-        super.mouseDown(with: event)
+        // Wie im Finder: Klick in den Namen eines schon allein ausgewählten Objekts → umbenennen
+        let point = convert(event.locationInWindow, from: nil)
+        let clicked = self.row(at: point)
+        let plainClick = event.clickCount == 1
+            && event.modifierFlags.intersection([.command, .shift, .option, .control]).isEmpty
+        let wasOnlySelection = clicked >= 0 && selectedRowIndexes == IndexSet(integer: clicked)
+            && window?.isKeyWindow == true && window?.firstResponder === self
+        let onName = wasOnlySelection && plainClick && coordinator?.nameCell(at: point, row: clicked) != nil
+        didStartDrag = false
+        super.mouseDown(with: event)   // läuft bis zum Loslassen (oder bis ein Ziehen beginnt)
+        if onName, !didStartDrag, selectedRowIndexes == IndexSet(integer: clicked) {
+            coordinator?.scheduleEdit(row: clicked)
+        }
+    }
+
+    override func draggingSession(_ session: NSDraggingSession, willBeginAt screenPoint: NSPoint) {
+        didStartDrag = true
+        coordinator?.cancelPendingEdit()
+        super.draggingSession(session, willBeginAt: screenPoint)
     }
 
     override func keyDown(with event: NSEvent) {
+        coordinator?.cancelPendingEdit()
         let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
         let key: NativeFileTable.Key?
         switch event.keyCode {
@@ -382,6 +493,56 @@ final class TextCellView: NSTableCellView {
         if label.stringValue != text { label.stringValue = text }
         if label.font != font { label.font = font }
         label.alignment = alignRight ? .right : .left
+        contentChanged = true
+        needsLayout = true
+    }
+
+    /// Bereich des Namenstexts (für „Klick in den Namen = umbenennen“)
+    var nameTextRect: NSRect {
+        let textWidth = ceil(nameLabel.attributedStringValue.size().width) + 6
+        var rect = nameLabel.frame
+        rect.size.width = min(rect.width, textWidth)
+        return rect.insetBy(dx: 0, dy: -2)
+    }
+
+    var editedName: String { nameLabel.stringValue }
+
+    /// Macht den Namen bearbeitbar und markiert ihn ohne Endung (wie im Finder)
+    private var colorBeforeEditing: NSColor?
+
+    func beginEditing(delegate: NSTextFieldDelegate) {
+        colorBeforeEditing = nameLabel.textColor
+        nameLabel.isEditable = true
+        nameLabel.isSelectable = true
+        nameLabel.isBezeled = false
+        nameLabel.isBordered = true
+        nameLabel.drawsBackground = true
+        nameLabel.backgroundColor = .textBackgroundColor
+        nameLabel.textColor = .labelColor
+        nameLabel.lineBreakMode = .byClipping
+        nameLabel.cell?.isScrollable = true
+        nameLabel.cell?.wraps = false
+        nameLabel.delegate = delegate
+        // Beim Bearbeiten die ganze verfügbare Breite nutzen (auch wenn Tags daneben stehen)
+        let available = max(nameLabel.frame.width, bounds.width - nameLabel.frame.minX - 4)
+        nameLabel.frame.size.width = available
+        guard window?.makeFirstResponder(nameLabel) == true, let editor = nameLabel.currentEditor() else { return }
+        let name = nameLabel.stringValue as NSString
+        let base = name.deletingPathExtension as NSString
+        let length = name.pathExtension.isEmpty || base.length == 0 ? name.length : base.length
+        editor.selectedRange = NSRange(location: 0, length: length)
+    }
+
+    func endEditing(restoring name: String) {
+        nameLabel.delegate = nil
+        nameLabel.isEditable = false
+        nameLabel.isSelectable = false
+        nameLabel.isBordered = false
+        nameLabel.drawsBackground = false
+        nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.cell?.isScrollable = false
+        nameLabel.stringValue = name
+        if let colorBeforeEditing { nameLabel.textColor = colorBeforeEditing }
         contentChanged = true
         needsLayout = true
     }

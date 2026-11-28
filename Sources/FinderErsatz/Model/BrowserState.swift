@@ -858,9 +858,13 @@ final class BrowserState {
         guard let item = renameTarget else { return }
         renameTarget = nil
         freshlyCreatedURL = nil
-        let newName = renameText.trimmingCharacters(in: .whitespaces)
+        renameItem(item, to: renameText, in: activePane)
+    }
+
+    /// Umbenennen (Dialog oder direkt in der Liste), widerrufbar
+    func renameItem(_ item: FileItem, to name: String, in pane: PaneState) {
+        let newName = name.trimmingCharacters(in: .whitespaces)
         guard !newName.isEmpty, newName != item.name else { return }
-        let pane = activePane
         run {
             let url = try FileService.rename(item.url, to: newName)
             recordUndo(.rename(from: item.url, to: url))
