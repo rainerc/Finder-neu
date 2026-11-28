@@ -71,6 +71,8 @@ final class BrowserState {
 
     /// Umbenennen-Dialog
     var renameTarget: FileItem?
+    /// Gerade per „Neue Datei“ angelegt und im Umbenennen-Dialog: „Abbrechen“ entfernt sie wieder
+    @ObservationIgnored var freshlyCreatedURL: URL?
     var renameText = ""
 
         /// Stapel-Umbenennen (mehrere Objekte)
@@ -794,13 +796,37 @@ final class BrowserState {
             return
         }
         let pane = activePane
+        var created: URL?
         run {
             let url = try FileService.createFromTemplate(template.url, in: pane.currentURL)
             recordUndo(.created([url]))
             pane.reload()
             pane.selection = [url.normalizedFileURL]
+            created = url
         }
-        if activePane.selectedItems.count == 1 { beginRename() }
+        guard let created, activePane.selectedItems.count == 1 else { return }
+        beginRename()
+        if renameTarget?.url.normalizedFileURL == created.normalizedFileURL {
+            freshlyCreatedURL = created
+        }
+    }
+
+    /// „Abbrechen“ im Umbenennen-Dialog. War die Datei eben erst per „Neue Datei“ entstanden,
+    /// wird sie wieder entfernt (samt Widerrufen-Eintrag) – Abbrechen lässt dann nichts zurück.
+    func cancelRename() {
+        let item = renameTarget
+        renameTarget = nil
+        guard let fresh = freshlyCreatedURL else { return }
+        freshlyCreatedURL = nil
+        guard let item, item.url.normalizedFileURL == fresh.normalizedFileURL else { return }
+        let pane = activePane
+        run {
+            try FileManager.default.removeItem(at: fresh)
+            if case .created(let urls)? = undoStack.last, urls.map(\.normalizedFileURL) == [fresh.normalizedFileURL] {
+                undoStack.removeLast()
+            }
+            pane.reload()
+        }
     }
 
     /// Ausgewählte Objekte des aktiven Fensters als Vorlagen übernehmen
@@ -816,6 +842,7 @@ final class BrowserState {
     }
 
     func beginRename() {
+        freshlyCreatedURL = nil
         if let remote = activePane.remote { remoteRename(remote); return }
         let selected = activePane.selectedItems
         if selected.count > 1 {
@@ -830,6 +857,7 @@ final class BrowserState {
     func commitRename() {
         guard let item = renameTarget else { return }
         renameTarget = nil
+        freshlyCreatedURL = nil
         let newName = renameText.trimmingCharacters(in: .whitespaces)
         guard !newName.isEmpty, newName != item.name else { return }
         let pane = activePane
@@ -848,6 +876,7 @@ final class BrowserState {
         let selected = activePane.selectedItems
         guard !selected.isEmpty else { NSSound.beep(); return }
         renameTarget = nil
+        freshlyCreatedURL = nil
         batchRenameRequest = BatchRenameRequest(items: selected, startWithRegex: regex)
     }
 

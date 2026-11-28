@@ -90,7 +90,7 @@ struct RenameSheet: View {
                 }
                 Spacer()
                 Button("Abbrechen", role: .cancel) {
-                    browser.renameTarget = nil
+                    browser.cancelRename()
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
