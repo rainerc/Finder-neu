@@ -88,6 +88,10 @@ struct PaneView: View {
                 BranchViewBanner(pane: pane)
                 Divider()
             }
+            if TrashService.isTrash(pane.currentURL), pane.activeSearch == nil {
+                TrashBanner(pane: pane, onActivate: { browser.activeSide = side })
+                Divider()
+            }
             if pane.isQuickFilterVisible {
                 QuickFilterBar(pane: pane)
                 Divider()
@@ -312,9 +316,20 @@ struct PaneView: View {
                     browser.showSearch()
                 },
                 .action("Ordner zu Favoriten hinzufügen") { browser.favorites.add([pane.currentURL]) },
+                .action("Größen-Browser …") {
+                    browser.activeSide = side
+                    browser.showSizeBrowser(for: pane.currentURL)
+                },
                 .action("Terminal hier öffnen") { AppLauncher.openTerminal(at: pane.currentURL) },
                 .divider,
             ]
+            if TrashService.isTrash(pane.currentURL) {
+                entries.append(.action("Papierkorb entleeren …", destructive: true) {
+                    browser.activeSide = side
+                    browser.emptyTrash()
+                })
+                entries.append(.divider)
+            }
             entries += previewToggleEntries
             return entries
         }
@@ -479,6 +494,12 @@ struct PaneView: View {
         if !folderURLs.isEmpty {
             entries.append(.action("Zu Favoriten hinzufügen") { browser.favorites.add(folderURLs) })
         }
+        if selected.count == 1, selected[0].isDirectory {
+            entries.append(.action("Größen-Browser …") {
+                activate(pane, ids)
+                browser.showSizeBrowser(for: selected[0].url)
+            })
+        }
         entries += [
             .action("Pfad kopieren") {
                 activate(pane, ids)
@@ -501,11 +522,28 @@ struct PaneView: View {
                 browser.revealInFinder()
             },
             .divider,
-            .action("In den Papierkorb", destructive: true) {
+        ]
+        if TrashService.isTrash(pane.currentURL) {
+            entries += [
+                .action("Zurücklegen") {
+                    activate(pane, ids)
+                    browser.putBackSelection()
+                },
+                .action("Papierkorb entleeren …", destructive: true) {
+                    activate(pane, ids)
+                    browser.emptyTrash()
+                },
+            ]
+        } else {
+            entries.append(.action("In den Papierkorb", destructive: true) {
                 activate(pane, ids)
                 browser.trashSelection()
-            },
-        ]
+            })
+        }
+        entries.append(.action("Endgültig löschen …", destructive: true) {
+            activate(pane, ids)
+            browser.deleteSelectionImmediately()
+        })
         return entries
     }
 
@@ -818,6 +856,59 @@ struct BranchViewBanner: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .background(Color.purple.opacity(0.10))
+    }
+}
+
+/// Leiste über der Liste, wenn ein Fenster den Papierkorb zeigt: ursprünglicher Ort, Zurücklegen, Entleeren.
+struct TrashBanner: View {
+    @Environment(BrowserState.self) private var browser
+    let pane: PaneState
+    let onActivate: () -> Void
+
+    private var originText: String? {
+        let selected = pane.selectedItems
+        guard selected.count == 1 else { return nil }
+        guard let origin = TrashService.originalLocation(of: selected[0].url) else {
+            return String(localized: "Ursprünglicher Ort unbekannt")
+        }
+        let folder = (origin.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath
+        return String(localized: "Ursprünglich in: \(folder)")
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: pane.allItems.isEmpty ? "trash" : "trash.fill")
+            if let originText {
+                Text(originText)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(originText)
+            } else {
+                if pane.allItems.isEmpty {
+                    Text("Der Papierkorb ist leer")
+                } else {
+                    Text("Papierkorb: \(pane.allItems.count) Objekte").lineLimit(1)
+                }
+            }
+            Spacer(minLength: 4)
+            Button("Zurücklegen", systemImage: "arrow.uturn.backward") {
+                onActivate()
+                browser.putBackSelection()
+            }
+            .disabled(pane.selection.isEmpty)
+            .help("Ausgewählte Objekte an ihren ursprünglichen Ort zurücklegen (⌘⌫)")
+            Button("Entleeren …", systemImage: "trash.slash") {
+                onActivate()
+                browser.emptyTrash()
+            }
+            .disabled(pane.allItems.isEmpty && TrashService.allTrashes.count == 1)
+            .help("Alle Papierkörbe endgültig entleeren (⇧⌘⌫)")
+        }
+        .buttonStyle(.borderless)
+        .font(.caption)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(Color.gray.opacity(0.12))
     }
 }
 

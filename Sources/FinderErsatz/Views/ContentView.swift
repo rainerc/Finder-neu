@@ -168,6 +168,19 @@ struct ContentView: View {
         .sheet(item: $browser.duplicatesRequest) { request in
             DuplicatesSheet(request: request).environment(browser)
         }
+        .sheet(item: $browser.sizeBrowserRequest) { request in
+            SizeBrowserSheet(request: request).environment(browser)
+        }
+        .sheet(isPresented: $browser.showWorkspaces) {
+            WorkspacesSheet().environment(browser)
+        }
+        .alert("Arbeitsbereich sichern", isPresented: $browser.saveWorkspaceVisible) {
+            TextField("Name", text: $browser.saveWorkspaceName)
+            Button("Sichern") { browser.commitSaveWorkspace() }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Merkt sich beide Fenster mit allen Tabs, Ordnern und Ansichten. Gleicher Name ersetzt den alten Stand.")
+        }
         .sheet(item: $browser.compareRequest) { request in
             CompareSheet(request: request).environment(browser)
         }
@@ -216,7 +229,7 @@ struct ActionBar: View {
             }
             .menuStyle(.button)
             .fixedSize()
-            Button("⌘⌫ Papierkorb") { browser.trashSelection() }
+            Button(browser.activePaneIsTrash ? "⌘⌫ Zurücklegen" : "⌘⌫ Papierkorb") { browser.trashOrPutBack() }
             Spacer()
             if let message = browser.flashMessage {
                 Label(message, systemImage: "checkmark.circle.fill")

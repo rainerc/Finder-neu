@@ -25,7 +25,10 @@ enum UndoableAction {
         case let .moved(pairs):
             for pair in pairs.reversed() { try fm.moveItem(at: pair.to, to: pair.from) }
         case let .trashed(pairs):
-            for pair in pairs.reversed() { try fm.moveItem(at: pair.inTrash, to: pair.original) }
+            for pair in pairs.reversed() {
+                try fm.moveItem(at: pair.inTrash, to: pair.original)
+                TrashService.forgetOrigin(of: pair.inTrash)
+            }
         case let .created(urls):
             // Erstelltes nicht endgültig löschen, sondern in den Papierkorb.
             for url in urls where fm.fileExists(atPath: url.path) { try FileService.trash(url) }

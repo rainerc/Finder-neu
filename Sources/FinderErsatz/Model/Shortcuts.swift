@@ -13,6 +13,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
     case commandLine, toggleButtonBar, actionLog, renameInEditor, viewTree
     case showOnlySelected, changeAttributes, splitFile, joinFiles, packArchive, listArchive, connectRemote
     case addToDropStack, toggleDropStack, toggleDropShelf, manageTemplates, saveAsTemplate
+    case showTrash, putBack, deleteImmediately, emptyTrash, sizeBrowser, saveWorkspace, manageWorkspaces
     case viewList, viewBrief, viewIcons, viewColumns, viewGallery, toggleSidebar, toggleInspector, togglePanePreview, toggleHidden, reload
 
     var id: String { rawValue }
@@ -91,6 +92,13 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .toggleDropShelf: String(localized: "Schwebende Ablage zeigen/ausblenden")
         case .manageTemplates: String(localized: "Vorlagen verwalten …")
         case .saveAsTemplate: String(localized: "Als Vorlage sichern")
+        case .showTrash: String(localized: "Papierkorb")
+        case .putBack: String(localized: "Zurücklegen")
+        case .deleteImmediately: String(localized: "Sofort löschen …")
+        case .emptyTrash: String(localized: "Papierkorb entleeren …")
+        case .sizeBrowser: String(localized: "Größen-Browser …")
+        case .saveWorkspace: String(localized: "Arbeitsbereich sichern …")
+        case .manageWorkspaces: String(localized: "Arbeitsbereiche verwalten …")
         case .addFavorite: String(localized: "Zu Favoriten hinzufügen")
         case .connectServer: String(localized: "Mit Server verbinden")
         case .viewList: String(localized: "Ansicht: Liste")
@@ -180,6 +188,13 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .toggleDropShelf: nil
         case .manageTemplates: nil
         case .saveAsTemplate: nil
+        case .showTrash: nil
+        case .putBack: nil
+        case .deleteImmediately: Shortcut(Shortcut.deleteKey, [.command, .option])
+        case .emptyTrash: Shortcut(Shortcut.deleteKey, [.command, .shift])
+        case .sizeBrowser: Shortcut("s", [.command, .control, .shift])
+        case .saveWorkspace: nil
+        case .manageWorkspaces: nil
         case .addFavorite: Shortcut("t", [.control, .command])
         case .connectServer: Shortcut("k", .command)
         case .viewList: Shortcut("1", .command)

@@ -40,6 +40,15 @@ final class PaneGroup {
         return true
     }
 
+    /// Alle Tabs ersetzen (Arbeitsbereich laden). Leere Liste wird ignoriert.
+    func replaceTabs(_ newTabs: [PaneState], selectedIndex: Int) {
+        guard !newTabs.isEmpty else { return }
+        tabs = newTabs
+        selectedID = newTabs[min(max(0, selectedIndex), newTabs.count - 1)].id
+    }
+
+    var selectedIndex: Int { currentIndex }
+
     func select(_ id: PaneState.ID) {
         if tabs.contains(where: { $0.id == id }) { selectedID = id }
     }

@@ -77,6 +77,7 @@ final class PaneState: Identifiable {
     var title: String {
         if let remote { return remote.connection.label }
         if let title = activeSearch?.title { return title }
+        if TrashService.isTrash(currentURL) { return String(localized: "Papierkorb") }
         return currentURL.path == "/" ? "Macintosh HD" : FileManager.default.displayName(atPath: currentURL.path)
     }
 

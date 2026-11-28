@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // Fenster und Tabs für den nächsten Start merken
+        browser?.saveLastSession()
         // Temporär entpackte Archive aufräumen.
         try? FileManager.default.removeItem(at: ArchiveService.browseRoot)
     }
@@ -177,7 +179,10 @@ struct BrowserCommands: Commands {
             item(.packageContents) { browser.showSelectedPackageContents() }
             item(.viewer) { browser.showViewer() }
             item(.checksums) { browser.showChecksums() }
-            item(.trash) { browser.trashSelection() }
+            item(.trash) { browser.trashOrPutBack() }
+            item(.deleteImmediately) { browser.deleteSelectionImmediately() }
+            item(.putBack) { browser.putBackSelection() }
+            item(.emptyTrash) { browser.emptyTrash() }
             Divider()
             item(.compress) { browser.compressSelection() }
             item(.packArchive) { browser.showPack() }
@@ -190,6 +195,7 @@ struct BrowserCommands: Commands {
         }
         CommandMenu("Gehe zu") {
             item(.recents) { browser.showRecents() }
+            item(.showTrash) { browser.showTrash() }
             item(.goToFolder) { browser.showGoToFolder() }
             item(.connectServer) {
                 NotificationCenter.default.post(name: .connectToServer, object: nil)
@@ -211,6 +217,7 @@ struct BrowserCommands: Commands {
             item(.markDifferences) { browser.markDifferences() }
             item(.compareFiles) { browser.showFileCompare() }
             item(.findDuplicates) { browser.showDuplicates() }
+            item(.sizeBrowser) { browser.showSizeBrowser() }
             item(.actionLog) { browser.showActionLog = true }
             Divider()
             item(.favoritesMenu) { browser.showFavoritesMenu() }
@@ -248,6 +255,23 @@ struct BrowserCommands: Commands {
             item(.addToDropStack) { browser.addSelectionToDropStack() }
             item(.commandLine) { browser.focusCommandLine() }
             item(.reload) { browser.reloadAll() }
+        }
+        // Fenster-Menü: Arbeitsbereiche (beide Fenster mit Tabs sichern und laden), die ersten neun mit ⌃⌘1–9
+        CommandGroup(after: .windowArrangement) {
+            Divider()
+            Menu("Arbeitsbereiche") {
+                ForEach(Array(WorkspaceStore.shared.items.enumerated()), id: \.element.id) { index, workspace in
+                    if index < 9 {
+                        Button(workspace.name) { browser.loadWorkspace(workspace) }
+                            .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.control, .command])
+                    } else {
+                        Button(workspace.name) { browser.loadWorkspace(workspace) }
+                    }
+                }
+                if !WorkspaceStore.shared.items.isEmpty { Divider() }
+                item(.saveWorkspace) { browser.requestSaveWorkspace() }
+                item(.manageWorkspaces) { browser.showWorkspaces = true }
+            }
         }
         CommandGroup(after: .help) {
             Menu("Layout-Test (Teile abschalten)") {

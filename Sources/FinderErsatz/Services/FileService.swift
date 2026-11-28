@@ -46,6 +46,8 @@ enum FileService {
     static func trash(_ url: URL) throws -> URL? {
         var result: NSURL?
         try FileManager.default.trashItem(at: url, resultingItemURL: &result)
+        // Für „Zurücklegen“ im Papierkorb der App merken, woher das Objekt kam
+        if let inTrash = result as URL? { TrashService.recordOrigin(original: url, inTrash: inTrash) }
         return result as URL?
     }
 

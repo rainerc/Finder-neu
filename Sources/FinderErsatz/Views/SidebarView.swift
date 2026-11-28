@@ -22,6 +22,7 @@ struct SidebarView: View {
     @AppStorage("sidebar.network") private var showNetwork = true
     @AppStorage("sidebar.places") private var showPlaces = true
     @AppStorage("sidebar.remote") private var showRemote = true
+    @AppStorage("sidebar.workspaces") private var showWorkspaces = true
     /// Gespeicherte FTP/SFTP-Server (gleiche Daten wie im FTP/SFTP-Fenster)
     @AppStorage("remoteConnections") private var remoteData = Data()
     private var remoteConnections: [RemoteConnection] {
@@ -169,6 +170,29 @@ struct SidebarView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if !WorkspaceStore.shared.items.isEmpty {
+                Section("Arbeitsbereiche", isExpanded: $showWorkspaces) {
+                    ForEach(WorkspaceStore.shared.items) { workspace in
+                        Button {
+                            browser.loadWorkspace(workspace)
+                        } label: {
+                            Label(workspace.name, systemImage: "rectangle.split.2x1")
+                        }
+                        .buttonStyle(.plain)
+                        .help(workspace.summary)
+                        .contextMenu {
+                            Button("Laden") { browser.loadWorkspace(workspace) }
+                            Button("Mit aktuellem Stand ersetzen") {
+                                WorkspaceStore.shared.update(workspace.id, with: browser.captureWorkspace(name: workspace.name))
+                                browser.flash(String(localized: "Arbeitsbereich „\(workspace.name)“ aktualisiert"))
+                            }
+                            Divider()
+                            Button("Arbeitsbereiche verwalten …") { browser.showWorkspaces = true }
+                        }
+                    }
+                }
+            }
+
             Section("FTP/SFTP", isExpanded: $showRemote) {
                 ForEach(remoteConnections) { connection in
                     let isOpen = browser.activePane.remote?.connection.id == connection.id
@@ -209,6 +233,16 @@ struct SidebarView: View {
                             }
                         }
                 }
+                // Papierkorb (volles/leeres Symbol wie im Dock)
+                Label("Papierkorb", systemImage: TrashMonitor.shared.count > 0 ? "trash.fill" : "trash")
+                    .tag(TrashService.userTrash)
+                    .contextMenu {
+                        Button("Im anderen Fenster öffnen") {
+                            browser.showTrash(side: browser.activeSide == .left ? .right : .left)
+                        }
+                        Divider()
+                        Button("Papierkorb entleeren …") { browser.emptyTrash() }
+                    }
             }
         }
         .listStyle(.sidebar)

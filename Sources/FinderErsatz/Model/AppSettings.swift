@@ -82,6 +82,9 @@ final class AppSettings {
     var showButtonBar: Bool { didSet { defaults.set(showButtonBar, forKey: "showButtonBar") } }
     /// Sammelablage (Ablage zum Sammeln von Dateien) unter den Fenstern
     var showDropStack: Bool { didSet { defaults.set(showDropStack, forKey: "showDropStack") } }
+    /// Beim Start beide Fenster mit allen Tabs so wiederherstellen, wie sie beim Beenden waren
+    var restoreLastSession: Bool { didSet { defaults.set(restoreLastSession, forKey: Self.restoreLastSessionKey) } }
+    static let restoreLastSessionKey = "restoreLastSession"
     /// Ordnergrößen in den Listen im Hintergrund berechnen (nur lokale Laufwerke).
     var calculateFolderSizes: Bool {
         didSet {
@@ -111,6 +114,7 @@ final class AppSettings {
         showButtonBar = defaults.object(forKey: "showButtonBar") as? Bool ?? true
         showDropStack = defaults.object(forKey: "showDropStack") as? Bool ?? true
         folderPreviewUsesQuickLook = defaults.bool(forKey: "folderPreviewUsesQuickLook")
+        restoreLastSession = defaults.object(forKey: Self.restoreLastSessionKey) as? Bool ?? true
         if let data = defaults.data(forKey: "customShortcuts"),
            let stored = try? JSONDecoder().decode([String: Shortcut?].self, from: data) {
             for (key, value) in stored {

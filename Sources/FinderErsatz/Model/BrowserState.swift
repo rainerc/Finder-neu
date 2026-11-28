@@ -147,6 +147,8 @@ final class BrowserState {
             if let error { self?.alertMessage = error }
             self?.reloadAll()
         }
+        // Fenster und Tabs vom letzten Beenden (Einstellung, Standard an)
+        restoreLastSessionIfWanted()
     }
 
     func group(_ side: PaneSide) -> PaneGroup { side == .left ? left : right }
@@ -609,6 +611,11 @@ final class BrowserState {
     var packRequest: PackRequest?
     var showRemoteConnections = false
     var viewerRequest: ViewerRequest?
+    // Path-Finder-Runde (BrowserTrash.swift, BrowserWorkspaces.swift)
+    var sizeBrowserRequest: SizeBrowserRequest?
+    var showWorkspaces = false
+    var saveWorkspaceName = ""
+    var saveWorkspaceVisible = false
 
     func showSelectPattern(select: Bool) {
         if let ext = activePane.selectedItems.first?.fileExtension, !ext.isEmpty {
