@@ -637,9 +637,16 @@ final class NameCellView: NSTableCellView {
 
     /// Einrückung und Dreieck. `enabled` = Platz für Dreiecke reservieren (normale Ordneransicht).
     func configureOutline(enabled: Bool, depth: Int, expandable: Bool, expanded: Bool) {
-        if outlineEnabled != enabled || self.depth != depth { contentChanged = true; needsLayout = true }
+        let changed = outlineEnabled != enabled || self.depth != (enabled ? depth : 0)
         outlineEnabled = enabled
         self.depth = enabled ? depth : 0
+        if changed {
+            contentChanged = true
+            needsLayout = true
+            // Wiederverwendete Zellen behalten ihre Größe – AppKit ruft layout() dann nicht zuverlässig auf
+            // und die Einrückung bliebe die der vorigen Zeile. Deshalb sofort neu anordnen.
+            if bounds.width > 0 { arrange(); laidOutSize = bounds.size }
+        }
         disclosure.isHidden = !expandable
         disclosure.state = expanded ? .on : .off
         disclosure.toolTip = expanded ? String(localized: "Zuklappen (⌥ mit Unterordnern)")
