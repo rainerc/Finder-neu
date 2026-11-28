@@ -86,8 +86,7 @@ struct FolderPreviewSheet: View {
             do {
                 let order = KeyPathComparator(\FileItem.name, comparator: .localizedStandard)
                 let loaded = try FileService.contents(of: url, includeHidden: browser.activePane.showHidden)
-                items = loaded.filter(\.isBrowsableFolder).sorted(using: order)
-                    + loaded.filter { !$0.isBrowsableFolder }.sorted(using: order)
+                items = loaded.sortedForDisplay(using: [order])
             } catch {
                 self.error = error.localizedDescription
             }

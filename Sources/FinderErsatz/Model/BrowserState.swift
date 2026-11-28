@@ -141,6 +141,10 @@ final class BrowserState {
         left = PaneGroup(url: home)
         right = PaneGroup(url: home.appending(path: "Downloads"))
         settings.onFolderSizeSettingChanged = { [weak self] in self?.reloadAll() }
+        settings.onSortSettingChanged = { [weak self] in
+            guard let self else { return }
+            for pane in left.tabs + right.tabs { pane.resort() }
+        }
         operations.onFinish = { [weak self] error in
             TransferLog.shared.add("Auftrag beendet: \(error ?? "ohne Fehler")")
             if let error { ActionLog.shared.add("Fehler", details: [error], isError: true) }

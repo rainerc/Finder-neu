@@ -13,7 +13,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
     case commandLine, toggleButtonBar, actionLog, renameInEditor, viewTree
     case showOnlySelected, changeAttributes, splitFile, joinFiles, packArchive, listArchive, connectRemote
     case addToDropStack, toggleDropStack, toggleDropShelf, manageTemplates, saveAsTemplate
-    case showTrash, putBack, deleteImmediately, emptyTrash, sizeBrowser, saveWorkspace, manageWorkspaces
+    case showTrash, putBack, deleteImmediately, emptyTrash, sizeBrowser, saveWorkspace, manageWorkspaces, foldersFirst
     case viewList, viewBrief, viewIcons, viewColumns, viewGallery, toggleSidebar, toggleInspector, togglePanePreview, toggleHidden, reload
 
     var id: String { rawValue }
@@ -99,6 +99,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .sizeBrowser: String(localized: "Größen-Browser …")
         case .saveWorkspace: String(localized: "Arbeitsbereich sichern …")
         case .manageWorkspaces: String(localized: "Arbeitsbereiche verwalten …")
+        case .foldersFirst: String(localized: "Ordner zuerst anzeigen")
         case .addFavorite: String(localized: "Zu Favoriten hinzufügen")
         case .connectServer: String(localized: "Mit Server verbinden")
         case .viewList: String(localized: "Ansicht: Liste")
@@ -195,6 +196,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .sizeBrowser: Shortcut("s", [.command, .control, .shift])
         case .saveWorkspace: nil
         case .manageWorkspaces: nil
+        case .foldersFirst: nil
         case .addFavorite: Shortcut("t", [.control, .command])
         case .connectServer: Shortcut("k", .command)
         case .viewList: Shortcut("1", .command)

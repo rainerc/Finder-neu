@@ -52,6 +52,7 @@ private struct AppearanceSettings: View {
             Toggle("Unsichtbare Dateien abgeblendet zeigen", isOn: $settings.showHiddenDimmed)
             Toggle("Leertaste auf Ordnern: Quick Look/XRay statt schneller Vorschau", isOn: $settings.folderPreviewUsesQuickLook)
                 .help("XRay & Co. durchsuchen den ganzen Ordnerbaum – bei großen Ordnern dauert das. ⇧-Leertaste oder ⌘Y öffnen Quick Look immer.")
+            Toggle("Ordner vor den Dateien anzeigen (sonst gemischt einsortiert)", isOn: $settings.foldersFirst)
             Toggle("Beim Start Fenster und Tabs wie beim Beenden wiederherstellen", isOn: $settings.restoreLastSession)
             Toggle("Ordnergrößen berechnen", isOn: $settings.calculateFolderSizes)
                 .help("Größe von Ordnern in der Liste anzeigen (im Hintergrund, nur auf lokalen Laufwerken)")

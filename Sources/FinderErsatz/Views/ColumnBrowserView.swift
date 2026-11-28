@@ -164,8 +164,7 @@ private struct FolderColumn: View {
         do {
             let loaded = try FileService.contents(of: folder, includeHidden: showHidden)
             let order = KeyPathComparator(\FileItem.name, comparator: .localizedStandard)
-            items = loaded.filter(\.isBrowsableFolder).sorted(using: order)
-                + loaded.filter { !$0.isBrowsableFolder }.sorted(using: order)
+            items = loaded.sortedForDisplay(using: [order])
             failed = false
         } catch {
             items = []

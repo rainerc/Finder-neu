@@ -236,6 +236,7 @@ struct BrowserCommands: Commands {
             toggle(.togglePanePreview, isOn: Bindable(browser).showPanePreview)
             Divider()
             item(.toggleHidden) { browser.activePane.toggleHidden() }
+            toggle(.foldersFirst, isOn: Bindable(browser.settings).foldersFirst)
             item(.quickFilter) {
                 let pane = browser.activePane
                 if pane.isQuickFilterVisible { pane.closeQuickFilter() } else { pane.isQuickFilterVisible = true }

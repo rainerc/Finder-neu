@@ -279,6 +279,13 @@ final class PaneState: Identifiable {
         applyQuickFilter()
     }
 
+    /// Neu sortieren (z. B. nach Umschalten von „Ordner zuerst“), auch aufgeklappte Ordner
+    func resort() {
+        childCache = [:]
+        applySort()
+        applyQuickFilter()
+    }
+
     /// Alles zuklappen (beim Ordnerwechsel, Suche, Zweigansicht)
     func collapseAll() {
         guard !expandedFolders.isEmpty else { return }
@@ -291,8 +298,7 @@ final class PaneState: Identifiable {
     private func children(of folder: URL) -> [FileItem] {
         if let cached = childCache[folder] { return cached }
         let loaded = (try? FileService.contents(of: folder, includeHidden: showHidden)) ?? []
-        let sorted = loaded.filter(\.isBrowsableFolder).sorted(using: sortOrder)
-            + loaded.filter { !$0.isBrowsableFolder }.sorted(using: sortOrder)
+        let sorted = loaded.sortedForDisplay(using: sortOrder)
         childCache[folder] = sorted
         return sorted
     }
@@ -681,10 +687,8 @@ final class PaneState: Identifiable {
     }
 
     private func applySort() {
-        // Ordner immer zuerst, danach nach gewählter Spalte.
-        let folders = allItems.filter(\.isBrowsableFolder).sorted(using: sortOrder)
-        let files = allItems.filter { !$0.isBrowsableFolder }.sorted(using: sortOrder)
-        let sorted = folders + files
+        // Ordner zuerst (Einstellung, Standard) oder gemischt, danach nach gewählter Spalte.
+        let sorted = allItems.sortedForDisplay(using: sortOrder)
         // Nur neu setzen, wenn sich die Reihenfolge ändert (jede Zuweisung lässt die Tabelle neu aufbauen).
         if sorted.map(\.id) != allItems.map(\.id) || sorted.count != allItems.count {
             allItems = sorted

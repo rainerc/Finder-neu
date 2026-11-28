@@ -94,6 +94,15 @@ final class AppSettings {
     }
     static let calculateFolderSizesKey = "calculateFolderSizes"
     @ObservationIgnored var onFolderSizeSettingChanged: (() -> Void)?
+    /// Ordner vor den Dateien anzeigen (wie im Finder: „Ordner oben behalten“) – sonst gemischt einsortiert
+    var foldersFirst: Bool {
+        didSet {
+            defaults.set(foldersFirst, forKey: Self.foldersFirstKey)
+            onSortSettingChanged?()
+        }
+    }
+    static let foldersFirstKey = "foldersFirst"
+    @ObservationIgnored var onSortSettingChanged: (() -> Void)?
     /// Eigene Tastenkürzel; fehlt ein Eintrag, gilt der Standard. `nil`-Wert = bewusst ohne Kürzel.
     private(set) var customShortcuts: [ShortcutAction: Shortcut?] = [:]
 
@@ -114,6 +123,7 @@ final class AppSettings {
         showButtonBar = defaults.object(forKey: "showButtonBar") as? Bool ?? true
         showDropStack = defaults.object(forKey: "showDropStack") as? Bool ?? true
         folderPreviewUsesQuickLook = defaults.bool(forKey: "folderPreviewUsesQuickLook")
+        foldersFirst = defaults.object(forKey: Self.foldersFirstKey) as? Bool ?? true
         restoreLastSession = defaults.object(forKey: Self.restoreLastSessionKey) as? Bool ?? true
         if let data = defaults.data(forKey: "customShortcuts"),
            let stored = try? JSONDecoder().decode([String: Shortcut?].self, from: data) {

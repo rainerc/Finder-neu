@@ -76,3 +76,14 @@ extension URL {
         URL(filePath: standardizedFileURL.path, directoryHint: .notDirectory)
     }
 }
+
+extension Array where Element == FileItem {
+    /// Sortiert für die Anzeige: mit Einstellung „Ordner zuerst“ (Standard) Ordner vor Dateien,
+    /// sonst Ordner und Dateien gemischt wie alle anderen Objekte
+    func sortedForDisplay(using order: [KeyPathComparator<FileItem>]) -> [FileItem] {
+        guard UserDefaults.standard.object(forKey: "foldersFirst") as? Bool ?? true else {
+            return sorted(using: order)
+        }
+        return filter(\.isBrowsableFolder).sorted(using: order) + filter { !$0.isBrowsableFolder }.sorted(using: order)
+    }
+}
