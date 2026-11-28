@@ -262,3 +262,4 @@
 "Aufklappen (⌥ mit Unterordnern)" = "Expand (⌥ with subfolders)";
 "Ordner zuerst anzeigen" = "Show Folders First";
 "Ordner vor den Dateien anzeigen (sonst gemischt einsortiert)" = "Show folders before files (otherwise sorted together)";
+"„%@“ lässt sich nicht aufklappen: %@" = "“%@” can’t be expanded: %@";

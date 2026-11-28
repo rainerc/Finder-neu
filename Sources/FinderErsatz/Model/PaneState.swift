@@ -297,7 +297,15 @@ final class PaneState: Identifiable {
     /// Inhalt eines aufgeklappten Ordners (zwischengespeichert, sortiert wie die Liste, Ordner zuerst)
     private func children(of folder: URL) -> [FileItem] {
         if let cached = childCache[folder] { return cached }
-        let loaded = (try? FileService.contents(of: folder, includeHidden: showHidden)) ?? []
+        let loaded: [FileItem]
+        do {
+            loaded = try FileService.contents(of: folder, includeHidden: showHidden)
+        } catch {
+            // Nicht still leer bleiben: Grund melden (z. B. fehlende Leserechte)
+            loaded = []
+            let message = String(localized: "„\(folder.lastPathComponent)“ lässt sich nicht aufklappen: \(error.localizedDescription)")
+            Task { @MainActor in BrowserState.current?.flash(message) }
+        }
         let sorted = loaded.sortedForDisplay(using: sortOrder)
         childCache[folder] = sorted
         return sorted
