@@ -16,6 +16,7 @@ struct SettingsView: View {
 
 private struct AppearanceSettings: View {
     @AppStorage(DropShelfController.enabledKey) private var shelfEnabled = false
+    @AppStorage(MenuBarController.enabledKey) private var menuBarEnabled = true
     @AppStorage(DropShelfController.triggerKey) private var shelfTrigger = DropShelfController.Trigger.shake.rawValue
     @Environment(AppSettings.self) private var settings
 
@@ -39,7 +40,10 @@ private struct AppearanceSettings: View {
             Toggle("Knopfleiste für Programme und Skripte zeigen", isOn: $settings.showButtonBar)
             Toggle("Befehlszeile unter den Fenstern zeigen", isOn: $settings.showCommandLine)
             Toggle("Sammelablage unter den Fenstern zeigen", isOn: $settings.showDropStack)
-            Toggle("Schwebende Ablage + Symbol in der Menüleiste (wie Yoink, auch ohne App-Fenster)", isOn: $shelfEnabled)
+            Toggle("Twinfold-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)", isOn: $menuBarEnabled)
+                .onChange(of: menuBarEnabled) { MenuBarController.shared.apply() }
+                .help("Menü mit Twinfold zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht.")
+            Toggle("Schwebende Ablage (wie Yoink, auch ohne App-Fenster)", isOn: $shelfEnabled)
                 .onChange(of: shelfEnabled) { DropShelfController.shared.apply() }
             Picker("Ablage automatisch zeigen:", selection: $shelfTrigger) {
                 ForEach(DropShelfController.Trigger.allCases, id: \.self) { trigger in

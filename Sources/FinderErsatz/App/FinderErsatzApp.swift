@@ -38,13 +38,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
         // Eigene Tabs statt macOS-Fenster-Tabs (sonst Konflikt mit ⌘T).
         NSWindow.allowsAutomaticWindowTabbing = false
-        // Schwebende Ablage (Sammelablage wie Yoink) mit Menüleisten-Symbol
-        DropShelfController.shared.apply()
+        // Twinfold-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
+        MenuBarController.shared.appDelegate = self
+        MenuBarController.shared.apply()
     }
 
-    /// Mit schwebender Ablage läuft die App ohne Fenster weiter (die Ablage soll erreichbar bleiben)
+    /// Mit Menüleisten-Symbol oder schwebender Ablage läuft die App ohne Fenster weiter (soll erreichbar bleiben)
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !DropShelfController.isEnabled
+        !DropShelfController.isEnabled && !MenuBarController.isEnabled
     }
 
     func applicationWillTerminate(_ notification: Notification) {

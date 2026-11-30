@@ -47,7 +47,12 @@ final class DropShelfController: NSObject {
     }
 
     private func install() {
-        if statusItem == nil {
+        // Ist das Twinfold-Symbol in der Menüleiste an, stehen die Ablage-Befehle dort – kein zweites Symbol
+        if MenuBarController.isEnabled, let statusItem {
+            NSStatusBar.system.removeStatusItem(statusItem)
+            self.statusItem = nil
+        }
+        if statusItem == nil, !MenuBarController.isEnabled {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             item.button?.image = NSImage(systemSymbolName: "tray.full", accessibilityDescription: "Sammelablage")
             item.button?.target = self
@@ -207,10 +212,27 @@ final class DropShelfController: NSObject {
 
     private func showStatusMenu() {
         let menu = NSMenu()
-        let count = DropStack.shared.items.count
-        menu.addItem(withTitle: count == 1 ? "1 Datei in der Sammelablage" : "\(count) Dateien in der Sammelablage", action: nil, keyEquivalent: "")
+        for entry in menuItems() { menu.addItem(entry) }
         menu.addItem(.separator())
-        menu.addItem(item(isVisible ? "Ablage ausblenden" : "Ablage zeigen") { DropShelfController.shared.toggle() })
+        menu.addItem(item(String(localized: "Twinfold öffnen")) { DropShelfController.openMainWindow() })
+        menu.addItem(item(String(localized: "Twinfold beenden")) { NSApp.terminate(nil) })
+        statusItem?.menu = menu
+        statusItem?.button?.performClick(nil)
+        statusItem?.menu = nil
+    }
+
+    /// Ablage-Befehle (Anzahl, zeigen/ausblenden, automatisch zeigen, leeren) – auch fürs Twinfold-Menüleisten-Symbol
+    func menuItems() -> [NSMenuItem] {
+        var items: [NSMenuItem] = []
+        let count = DropStack.shared.items.count
+        let header = NSMenuItem(title: count == 1 ? String(localized: "1 Datei in der Sammelablage")
+                                    : String(localized: "\(count) Dateien in der Sammelablage"),
+                                action: nil, keyEquivalent: "")
+        header.isEnabled = false
+        items.append(header)
+        items.append(item(isVisible ? String(localized: "Ablage ausblenden") : String(localized: "Ablage zeigen")) {
+            DropShelfController.shared.toggle()
+        })
         let triggerMenu = NSMenu()
         for trigger in Trigger.allCases {
             let entry = item(trigger.title) {
@@ -219,16 +241,11 @@ final class DropShelfController: NSObject {
             entry.state = Self.trigger == trigger ? .on : .off
             triggerMenu.addItem(entry)
         }
-        let triggerItem = NSMenuItem(title: "Automatisch zeigen", action: nil, keyEquivalent: "")
+        let triggerItem = NSMenuItem(title: String(localized: "Automatisch zeigen"), action: nil, keyEquivalent: "")
         triggerItem.submenu = triggerMenu
-        menu.addItem(triggerItem)
-        menu.addItem(item("Sammelablage leeren") { DropStack.shared.clear() })
-        menu.addItem(.separator())
-        menu.addItem(item("Twinfold öffnen") { DropShelfController.openMainWindow() })
-        menu.addItem(item("Twinfold beenden") { NSApp.terminate(nil) })
-        statusItem?.menu = menu
-        statusItem?.button?.performClick(nil)
-        statusItem?.menu = nil
+        items.append(triggerItem)
+        items.append(item(String(localized: "Sammelablage leeren")) { DropStack.shared.clear() })
+        return items
     }
 
     private func item(_ title: String, _ action: @escaping @MainActor () -> Void) -> NSMenuItem {

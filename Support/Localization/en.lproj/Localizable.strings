@@ -278,3 +278,17 @@
 "Schreibtisch" = "Desktop";
 "Dokumente" = "Documents";
 "Zuletzt besucht" = "Recently Visited";
+
+/* Menüleisten-Symbol (MenuBarController) und Sammelablage-Menü */
+"Twinfold zeigen" = "Show Twinfold";
+"Twinfold öffnen" = "Open Twinfold";
+"Twinfold beenden" = "Quit Twinfold";
+"1 Datei in der Sammelablage" = "1 file in the Stash";
+"%lld Dateien in der Sammelablage" = "%lld files in the Stash";
+"Ablage zeigen" = "Show Stash";
+"Ablage ausblenden" = "Hide Stash";
+"Automatisch zeigen" = "Show Automatically";
+"Sammelablage leeren" = "Clear Stash";
+"Twinfold-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)" = "Twinfold icon in the menu bar (app stays reachable without a window)";
+"Schwebende Ablage (wie Yoink, auch ohne App-Fenster)" = "Floating Stash (like Yoink, even without an app window)";
+"Menü mit Twinfold zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht." = "Menu with Show Twinfold, New Tab, Downloads, favorites and recently visited folders. Closing the last window then does not quit the app.";

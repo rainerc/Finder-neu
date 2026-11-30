@@ -38,8 +38,17 @@ extension AppDelegate {
     // MARK: Dock-Menü
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
-        guard let browser else { return nil }
+        guard browser != nil else { return nil }
         let menu = NSMenu()
+        for item in placesMenuItems() { menu.addItem(item) }
+        return menu
+    }
+
+    /// Downloads/Schreibtisch/Dokumente, Favoriten der Seitenleiste und „Zuletzt besucht“ als Menüeinträge.
+    /// Gemeinsam für das Dock-Menü und das Menüleisten-Symbol (`MenuBarController`); Klick öffnet im aktiven Fenster.
+    func placesMenuItems() -> [NSMenuItem] {
+        guard let browser else { return [] }
+        var items: [NSMenuItem] = []
         let fileManager = FileManager.default
 
         func entry(_ title: String, _ url: URL) -> NSMenuItem {
@@ -60,16 +69,16 @@ extension AppDelegate {
         ]
         for (title, directory) in fixed {
             guard let url = fileManager.urls(for: directory, in: .userDomainMask).first?.normalizedFileURL else { continue }
-            menu.addItem(entry(title, url))
+            items.append(entry(title, url))
             shown.insert(url)
         }
 
         // Favoriten der Seitenleiste
         let favorites = browser.favorites.items.filter { !shown.contains($0.url.normalizedFileURL) }
         if !favorites.isEmpty {
-            menu.addItem(.separator())
+            items.append(.separator())
             for favorite in favorites {
-                menu.addItem(entry(favorite.name, favorite.url))
+                items.append(entry(favorite.name, favorite.url))
                 shown.insert(favorite.url.normalizedFileURL)
             }
         }
@@ -77,13 +86,13 @@ extension AppDelegate {
         // Zuletzt besucht
         let recents = RecentFolders.shared.urls.filter { !shown.contains($0) }.prefix(12)
         if !recents.isEmpty {
-            menu.addItem(.separator())
+            items.append(.separator())
             let recentItem = NSMenuItem(title: String(localized: "Zuletzt besucht"), action: nil, keyEquivalent: "")
             let submenu = NSMenu()
             for url in recents { submenu.addItem(entry(RecentFolders.displayPath(url), url)) }
             recentItem.submenu = submenu
-            menu.addItem(recentItem)
+            items.append(recentItem)
         }
-        return menu
+        return items
     }
 }
