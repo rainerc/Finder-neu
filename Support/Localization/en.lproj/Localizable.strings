@@ -319,3 +319,24 @@
 "Leisten und Ablagen" = "Bars and Shelves";
 "Weitere" = "More";
 "Sonstige" = "Other";
+
+/* App-Store-Version (Sandbox): Freigaben, ausgeblendete Funktionen */
+"Diese Funktion gibt es nur in der direkt geladenen Version von TwinFolders (nicht im App Store)." = "This feature is only available in the version of TwinFolders downloaded from the website (not in the App Store version).";
+"Zugriff erlauben" = "Allow Access";
+"Zugriff erlauben …" = "Allow Access …";
+"Wähle „Macintosh HD“ (oder einen anderen Ordner bzw. ein Laufwerk), damit TwinFolders darin Dateien zeigen und bearbeiten darf. Ohne Auswahl wird der angezeigte Ordner freigegeben." = "Choose “Macintosh HD” (or another folder or drive) so TwinFolders may show and edit files in it. Without a selection, the folder shown is granted.";
+"Keine Berechtigung, die Tags zu ändern. Administrator-Rechte gibt es in der App-Store-Version nicht." = "No permission to change the tags. Administrator privileges are not available in the App Store version.";
+"Eigentümer oder Gruppe lassen sich nur mit Administrator-Rechten ändern. Die gibt es in der App-Store-Version nicht – dafür die direkt geladene Version verwenden." = "Owner or group can only be changed with administrator privileges, which are not available in the App Store version. Use the version downloaded from the website for this.";
+"TwinFolders darf diesen Ort noch nicht öffnen. Mit „Zugriff erlauben …“ das Startvolume (Macintosh HD), das Laufwerk oder diesen Ordner freigeben." = "TwinFolders may not open this location yet. Use “Allow Access …” to grant the startup disk (Macintosh HD), the drive or this folder.";
+"Willkommen bei TwinFolders" = "Welcome to TwinFolders";
+"Apps aus dem App Store dürfen nur Ordner öffnen, die du ihnen freigibst. Damit TwinFolders als Dateimanager überall arbeiten kann, wähle im nächsten Fenster „Macintosh HD“ und klicke auf „Zugriff erlauben“." = "Apps from the App Store may only open folders you grant them. So that TwinFolders can work everywhere as a file manager, choose “Macintosh HD” in the next window and click “Allow Access”.";
+"Externe Laufwerke und Netzwerkfreigaben gibst du beim ersten Öffnen genauso frei. Alle Freigaben findest du unter Einstellungen → Zugriff." = "You grant external drives and network shares the same way when you first open them. All grants are listed under Settings → Access.";
+"Geschützte Ordner wie Mail, Nachrichten oder der Papierkorb brauchen zusätzlich den Festplattenvollzugriff in den Systemeinstellungen." = "Protected folders such as Mail, Messages or the Trash also need Full Disk Access in System Settings.";
+"Später" = "Later";
+"Festplatte freigeben …" = "Grant Disk Access …";
+"TwinFolders darf diese Orte öffnen und bearbeiten. „Macintosh HD“ (/) deckt die ganze Startfestplatte ab; externe Laufwerke und Netzwerkfreigaben brauchen eine eigene Freigabe." = "TwinFolders may open and edit these locations. “Macintosh HD” (/) covers the whole startup disk; external drives and network shares need their own grant.";
+"Hinzufügen …" = "Add …";
+"Entfernen" = "Remove";
+"Festplattenvollzugriff …" = "Full Disk Access …";
+"Für geschützte Ordner wie Mail, Nachrichten oder den Papierkorb" = "For protected folders such as Mail, Messages or the Trash";
+"Zugriff" = "Access";

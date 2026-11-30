@@ -72,10 +72,13 @@ struct InfoSheet: View {
             .formStyle(.columns)
 
             HStack {
-                Button("Im Finder-Informationsfenster") {
-                    // Finder-Fenster für Dinge, die wir (noch) nicht bearbeiten, z. B. Rechte ändern
-                    let script = "tell application \"Finder\" to open information window of (POSIX file \"\(item.url.path)\" as alias)"
-                    NSAppleScript(source: script)?.executeAndReturnError(nil)
+                // Finder-Steuerung per Apple Events gibt es in der Store-Version (Sandbox) nicht
+                if !Distribution.isAppStore {
+                    Button("Im Finder-Informationsfenster") {
+                        // Finder-Fenster für Dinge, die wir (noch) nicht bearbeiten, z. B. Rechte ändern
+                        let script = "tell application \"Finder\" to open information window of (POSIX file \"\(item.url.path)\" as alias)"
+                        NSAppleScript(source: script)?.executeAndReturnError(nil)
+                    }
                 }
                 Button("Rechte und Eigentümer ändern …") {
                     let urls = [item.url]

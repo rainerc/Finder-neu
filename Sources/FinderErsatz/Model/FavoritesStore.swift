@@ -16,7 +16,7 @@ struct Favorite: Identifiable, Codable, Hashable {
 
     /// SF-Symbol passend zu bekannten Ordnern, sonst Ordnersymbol.
     var symbolName: String {
-        let home = FileManager.default.homeDirectoryForCurrentUser.normalizedFileURL
+        let home = UserHome.url
         switch url {
         case home: return "house"
         case home.appending(path: "Desktop"): return "menubar.dock.rectangle"
@@ -100,7 +100,7 @@ final class FavoritesStore {
     }
 
     private static func defaultFavorites() -> [Favorite] {
-        let home = FileManager.default.homeDirectoryForCurrentUser
+        let home = UserHome.url
         return [
             home,
             home.appending(path: "Desktop"),

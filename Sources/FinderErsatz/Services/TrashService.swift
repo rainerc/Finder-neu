@@ -5,8 +5,10 @@ import Observation
 enum TrashService {
     /// Papierkorb des Benutzers (~/.Trash)
     static let userTrash: URL = {
+        // In der Sandbox zeigt `.trashDirectory` in den Container – dort den echten ~/.Trash nehmen
+        if Distribution.isSandboxed { return UserHome.folder(".Trash") }
         let url = (try? FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
-            ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: ".Trash")
+            ?? UserHome.folder(".Trash")
         return url.normalizedFileURL
     }()
 

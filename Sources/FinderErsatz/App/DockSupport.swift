@@ -62,13 +62,15 @@ extension AppDelegate {
 
         // Feste Orte zuerst (Downloads ist der Grund für dieses Menü)
         var shown = Set<URL>()
-        let fixed: [(String, FileManager.SearchPathDirectory)] = [
-            (String(localized: "Downloads"), .downloadsDirectory),
-            (String(localized: "Schreibtisch"), .desktopDirectory),
-            (String(localized: "Dokumente"), .documentDirectory),
+        // Echter Benutzerordner (`urls(for:)` zeigte in der Sandbox in den Container)
+        let fixed: [(String, String)] = [
+            (String(localized: "Downloads"), "Downloads"),
+            (String(localized: "Schreibtisch"), "Desktop"),
+            (String(localized: "Dokumente"), "Documents"),
         ]
-        for (title, directory) in fixed {
-            guard let url = fileManager.urls(for: directory, in: .userDomainMask).first?.normalizedFileURL else { continue }
+        for (title, folder) in fixed {
+            let url = UserHome.folder(folder)
+            guard fileManager.fileExists(atPath: url.path) else { continue }
             items.append(entry(title, url))
             shown.insert(url)
         }

@@ -30,6 +30,11 @@ final class ButtonBarStore {
         didSet { save() }
     }
 
+    /// Angezeigte Knöpfe: in der Store-Version ohne Shell-Befehle
+    var visibleButtons: [ToolButton] {
+        Distribution.isAppStore ? buttons.filter { $0.kind == .app } : buttons
+    }
+
     private init() {
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let stored = try? JSONDecoder().decode([ToolButton].self, from: data) {
@@ -80,6 +85,8 @@ final class ButtonBarStore {
         if let textEdit = workspace.urlForApplication(withBundleIdentifier: "com.apple.TextEdit") {
             result.append(ToolButton(title: "TextEdit", kind: .app, appPath: textEdit.path))
         }
+        // Store-Version (Sandbox): nur Programm-Knöpfe
+        guard !Distribution.isAppStore else { return result }
         result.append(ToolButton(title: "Größe", kind: .command, command: "du -sh %s", symbol: "scalemass"))
         result.append(ToolButton(title: "Git-Status", kind: .command, command: "git status", symbol: "arrow.triangle.branch"))
         return result

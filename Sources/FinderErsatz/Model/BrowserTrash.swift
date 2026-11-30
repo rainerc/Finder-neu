@@ -44,7 +44,7 @@ extension BrowserState {
         TrashMonitor.shared.refresh()
         if moved.count == 1 {
             let target = moved[0].to
-            flash(String(localized: "„\(target.lastPathComponent)“ zurückgelegt nach \((target.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)"))
+            flash(String(localized: "„\(target.lastPathComponent)“ zurückgelegt nach \(UserHome.abbreviate(target.deletingLastPathComponent().path))"))
         } else if moved.count > 1 {
             flash(String(localized: "\(moved.count) Objekte zurückgelegt"))
         }

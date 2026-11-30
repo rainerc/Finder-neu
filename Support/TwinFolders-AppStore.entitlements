@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac-App-Store-Version: Sandbox ist Pflicht (Richtlinie 2.4.5(i)). -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Ordner/Volumes, die der Nutzer im Öffnen-Dialog freigibt (VolumeAccess) -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- Freigaben über Neustarts behalten (Security-Scoped Bookmarks) -->
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<!-- Bonjour-Suche nach Servern, SFTP/FTP, Netzwerk einhängen -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- Bewusst NICHT: com.apple.security.automation.apple-events (Terminal/Finder steuern) –
+	     wird im Review fast immer abgelehnt; die Funktionen sind in der Store-Version ausgeblendet. -->
+</dict>
+</plist>

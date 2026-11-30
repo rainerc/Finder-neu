@@ -153,7 +153,7 @@ extension BrowserState {
             if fm.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue { return url }
             url = url.deletingLastPathComponent().normalizedFileURL
         }
-        return fm.homeDirectoryForCurrentUser.normalizedFileURL
+        return UserHome.url.normalizedFileURL
     }
 
     func loadWorkspace(_ workspace: Workspace) {

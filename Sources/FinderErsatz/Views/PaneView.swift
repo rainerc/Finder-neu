@@ -131,7 +131,16 @@ struct PaneView: View {
                 } description: {
                     Text(error)
                 } actions: {
-                    if pane.errorIsPermission {
+                    if pane.errorIsPermission, Distribution.isSandboxed, !VolumeAccess.shared.covers(pane.currentURL) {
+                        // Store-Version: Ordner/Laufwerk per Öffnen-Dialog freigeben (Security-Scoped Bookmark)
+                        Button("Zugriff erlauben …") {
+                            if VolumeAccess.shared.requestAccess(suggesting: pane.currentURL) != nil {
+                                pane.reload()
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        Button("Erneut versuchen") { pane.reload() }
+                    } else if pane.errorIsPermission {
                         Button("Festplattenvollzugriff öffnen") {
                             SystemSettings.open(.fullDiskAccess)
                         }
@@ -877,7 +886,7 @@ struct TrashBanner: View {
         guard let origin = TrashService.originalLocation(of: selected[0].url) else {
             return String(localized: "Ursprünglicher Ort unbekannt")
         }
-        let folder = (origin.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath
+        let folder = UserHome.abbreviate(origin.deletingLastPathComponent().path)
         return String(localized: "Ursprünglich in: \(folder)")
     }
 

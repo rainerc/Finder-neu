@@ -62,6 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct FinderErsatzApp: App {
     /// Muss die erste Eigenschaft bleiben: übernimmt alte Einstellungen, bevor irgendetwas UserDefaults liest.
     private let defaultsMigration: Void = DefaultsMigration.run()
+    /// Store-Version (Sandbox): gespeicherte Freigaben öffnen, bevor die Fenster Ordner laden
+    private let volumeAccess: Void = VolumeAccess.shared.restore()
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var browser = BrowserState()
 
@@ -276,7 +278,9 @@ struct BrowserCommands: Commands {
                 DropShelfController.shared.toggle()
             }
             item(.addToDropStack) { browser.addSelectionToDropStack() }
-            item(.commandLine) { browser.focusCommandLine() }
+            if !Distribution.isAppStore {
+                item(.commandLine) { browser.focusCommandLine() }
+            }
             item(.reload) { browser.reloadAll() }
         }
         // Fenster-Menü: Arbeitsbereiche (beide Fenster mit Tabs sichern und laden), die ersten neun mit ⌃⌘1–9

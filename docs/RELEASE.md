@@ -1,9 +1,8 @@
 # TwinFolders weitergeben (Developer ID + Notarisierung)
 
-Der Mac App Store kommt nicht infrage: er verlangt die App-Sandbox, und damit gingen
-Festplattenvollzugriff, Befehlszeile, Terminal-Steuerung, SFTP/FTP über die Systemwerkzeuge,
-Netzwerk-Einhängen und die Knopfleiste verloren. Stattdessen wird TwinFolders wie Path Finder
-als signierte, von Apple notarisierte DMG verteilt.
+Hauptweg ist die direkt verteilte Vollversion: wie Path Finder als signierte, von Apple notarisierte DMG.
+Zusätzlich gibt es eine abgespeckte Mac-App-Store-Version mit Sandbox (eigenes Xcode-Ziel, ohne Befehlszeile,
+Terminal-/Finder-Steuerung und Administrator-Rechte) – siehe `docs/APPSTORE.md`.
 
 ## Einmalig einrichten
 

@@ -462,6 +462,10 @@ final class PaneState: Identifiable {
             || (underlying?.domain == NSPOSIXErrorDomain && [Int(EPERM), Int(EACCES)].contains(underlying?.code ?? 0))
         let code = "(\(nsError.domain) \(nsError.code)" + (underlying.map { ", \($0.domain) \($0.code)" } ?? "") + ")"
         guard isPermission else { return "\(error.localizedDescription) \(code)" }
+        // Store-Version (Sandbox): Ordner liegt außerhalb der Freigaben
+        if Distribution.isSandboxed, !VolumeAccess.shared.covers(url) {
+            return String(localized: "TwinFolders darf diesen Ort noch nicht öffnen. Mit „Zugriff erlauben …“ das Startvolume (Macintosh HD), das Laufwerk oder diesen Ordner freigeben.") + " \(code)"
+        }
         if AppEnvironment.isRunningUnbundled {
             return "Die App läuft als Test-Build ohne App-Bundle (\(Bundle.main.executablePath ?? "?")) – dafür gelten die macOS-Freigaben nicht. Bitte die installierte App /Applications/TwinFolders.app starten (Knopf oben im Fenster). \(code)"
         }

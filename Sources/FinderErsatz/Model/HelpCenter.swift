@@ -232,6 +232,8 @@ final class HelpCenter {
             // „03-navigation.md“ → id „navigation“ (gleiche ids in allen Sprachen, damit Links passen)
             var id = url.deletingPathExtension().lastPathComponent
             if let dash = id.firstIndex(of: "-"), id[..<dash].allSatisfy(\.isNumber) { id = String(id[id.index(after: dash)...]) }
+            // Store-Version: Befehlszeile gibt es dort nicht
+            if Distribution.isAppStore, id == "befehlszeile" { return nil }
             return parse(text, id: id)
         }
     }
@@ -355,7 +357,11 @@ final class HelpCenter {
 
     /// Alle Befehle, auch solche, die (noch) keiner Gruppe zugeordnet sind
     static var groupedShortcutActions: [ShortcutGroup] {
-        var groups = shortcutGroups.map { ShortcutGroup(title: String(localized: $0.title), actions: $0.actions) }
+        var groups = shortcutGroups.map { group in
+            // Store-Version: Befehlszeile ausblenden
+            ShortcutGroup(title: String(localized: group.title),
+                          actions: group.actions.filter { !Distribution.isAppStore || $0 != .commandLine })
+        }
         let listed = Set(shortcutGroups.flatMap { $0.actions })
         let rest = ShortcutAction.allCases.filter { !listed.contains($0) }
         if !rest.isEmpty { groups.append(ShortcutGroup(title: String(localized: "Sonstige"), actions: rest)) }

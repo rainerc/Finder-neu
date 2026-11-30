@@ -9,6 +9,11 @@ struct SettingsView: View {
                 .tabItem { Label("Darstellung", systemImage: "paintpalette") }
             ShortcutSettings()
                 .tabItem { Label("Tastenkürzel", systemImage: "keyboard") }
+            if Distribution.isSandboxed {
+                // Store-Version: freigegebene Orte (Security-Scoped Bookmarks)
+                VolumeAccessSettings()
+                    .tabItem { Label("Zugriff", systemImage: "lock.open") }
+            }
         }
         .frame(width: 560, height: 520)
     }
@@ -38,7 +43,9 @@ private struct AppearanceSettings: View {
             Toggle("Funktionstasten-Leiste unten zeigen (F2, F3, F5 …)", isOn: $settings.showActionBar)
             Toggle("Ordnername über jedem Fenster zeigen", isOn: $settings.showPaneTitles)
             Toggle("Knopfleiste für Programme und Skripte zeigen", isOn: $settings.showButtonBar)
-            Toggle("Befehlszeile unter den Fenstern zeigen", isOn: $settings.showCommandLine)
+            if !Distribution.isAppStore {
+                Toggle("Befehlszeile unter den Fenstern zeigen", isOn: $settings.showCommandLine)
+            }
             Toggle("Sammelablage unter den Fenstern zeigen", isOn: $settings.showDropStack)
             Toggle("TwinFolders-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)", isOn: $menuBarEnabled)
                 .onChange(of: menuBarEnabled) { MenuBarController.shared.apply() }

@@ -77,7 +77,7 @@ final class ActionLog {
     }
 
     static func short(_ url: URL) -> String {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let home = UserHome.path
         let path = url.path
         return path.hasPrefix(home) ? "~" + String(path.dropFirst(home.count)) : path
     }
