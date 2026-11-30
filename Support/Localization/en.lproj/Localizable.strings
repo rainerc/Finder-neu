@@ -272,3 +272,9 @@
 "Eigentümer/Gruppe nicht geändert: Passwortabfrage abgebrochen." = "Owner/group not changed: password prompt cancelled.";
 "Eigentümer/Gruppe ließen sich nicht ändern." = "Owner/group could not be changed.";
 "Rechte und Eigentümer ändern …" = "Change Permissions and Owner …";
+
+/* Dock-Menü */
+"Downloads" = "Downloads";
+"Schreibtisch" = "Desktop";
+"Dokumente" = "Documents";
+"Zuletzt besucht" = "Recently Visited";

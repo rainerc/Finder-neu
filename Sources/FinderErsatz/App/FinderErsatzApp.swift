@@ -3,8 +3,12 @@ import AppKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    weak var browser: BrowserState?
+    weak var browser: BrowserState? {
+        didSet { openPendingURLs() }
+    }
     private var keyMonitor: Any?
+    /// Ordner/Dateien, die vor dem ersten Fenster ans Dock-Symbol übergeben wurden (siehe DockSupport.swift)
+    var pendingOpenURLs: [URL] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // ⌘W abfangen, bevor das Standardmenü „Fenster schließen“ greift:
