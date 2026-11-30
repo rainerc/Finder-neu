@@ -16,7 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
             let handled = MainActor.assumeIsolated { () -> Bool in
-                guard let browser = self?.browser, NSApp.keyWindow?.attachedSheet == nil else { return false }
+                guard let browser = self?.browser, NSApp.keyWindow?.attachedSheet == nil,
+                      // Im Hilfefenster schließt ⌘W das Fenster (normales Verhalten)
+                      NSApp.keyWindow == nil || NSApp.keyWindow !== HelpCenter.shared.window else { return false }
                 if flags == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
                     if !browser.closeTab() { NSSound.beep() }
                     return true
@@ -78,6 +80,14 @@ struct FinderErsatzApp: App {
             SettingsView()
                 .environment(browser.settings)
         }
+
+        // Hilfe (Hilfe → Twinfold-Hilfe, ⌘?) – Inhalte in Support/Help/<Sprache>/*.md
+        Window("Twinfold-Hilfe", id: HelpCenter.windowID) {
+            HelpView()
+                .environment(browser.settings)
+        }
+        .defaultSize(width: 940, height: 660)
+        .commandsRemoved()
     }
 }
 
@@ -86,6 +96,13 @@ struct FinderErsatzApp: App {
 struct BrowserCommands: Commands {
     let browser: BrowserState
     let settings: AppSettings
+    @Environment(\.openWindow) private var openWindow
+
+    /// Hilfefenster öffnen, optional bei einem Thema oder mit Suchbegriff
+    private func openHelp(topic: String? = nil, search: String? = nil) {
+        HelpCenter.shared.show(topic: topic, search: search)
+        openWindow(id: HelpCenter.windowID)
+    }
 
     /// Steht der Cursor in einem Textfeld (z. B. Suche, Umbenennen)?
     private var textEditing: Bool {
@@ -279,32 +296,46 @@ struct BrowserCommands: Commands {
                 item(.manageWorkspaces) { browser.showWorkspaces = true }
             }
         }
-        CommandGroup(after: .help) {
-            Menu("Layout-Test (Teile abschalten)") {
-                Toggle("Fensterkopf aus", isOn: Bindable(browser).debugHideHeader)
-                Toggle("Pfadleiste aus", isOn: Bindable(browser).debugHidePathBar)
-                Toggle("Ansicht-Auswahl aus", isOn: Bindable(browser).debugHideViewPicker)
-                Toggle("Statuszeile aus", isOn: Bindable(browser).debugHideStatus)
-                Toggle("Aktionsleiste/Aufträge aus", isOn: Bindable(browser).debugHideBottomBars)
-                Toggle("HStack statt HSplitView", isOn: Bindable(browser).debugPlainPaneStack)
-                Toggle("Ohne VSplitView (Vorschau unten aus)", isOn: Bindable(browser).debugNoVSplit)
+        // Ersetzt den Standardeintrag („Hilfe für Twinfold ist nicht verfügbar“)
+        CommandGroup(replacing: .help) {
+            item(.help) { openHelp() }
+            Button("Tastenkürzel-Übersicht") { openHelp(topic: "tastenkuerzel") }
+            Button("Erste Schritte") { openHelp(topic: "erste-schritte") }
+            Button("Probleme lösen") { openHelp(topic: "probleme") }
+            Divider()
+            Menu("Diagnose") {
+                diagnosticItems
             }
-            Button("Such-Diagnose kopieren") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(browser.searchDiagnosticReport(), forType: .string)
-                browser.flash("Such-Diagnose in der Zwischenablage")
-            }
-            Button("Kopier-Diagnose kopieren") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(TransferLog.shared.report, forType: .string)
-                browser.flash("Kopier-Diagnose in der Zwischenablage")
-            }
-            Button("Layout-Diagnose kopieren") {
-                let report = MainSplitViewController.diagnosticReport()
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(report, forType: .string)
-                browser.flash("Layout-Diagnose in der Zwischenablage")
-            }
+        }
+    }
+
+    /// Diagnose-Werkzeuge für Fehlerberichte (Ausgabe in die Zwischenablage)
+    @ViewBuilder
+    private var diagnosticItems: some View {
+        Menu("Layout-Test (Teile abschalten)") {
+            Toggle("Fensterkopf aus", isOn: Bindable(browser).debugHideHeader)
+            Toggle("Pfadleiste aus", isOn: Bindable(browser).debugHidePathBar)
+            Toggle("Ansicht-Auswahl aus", isOn: Bindable(browser).debugHideViewPicker)
+            Toggle("Statuszeile aus", isOn: Bindable(browser).debugHideStatus)
+            Toggle("Aktionsleiste/Aufträge aus", isOn: Bindable(browser).debugHideBottomBars)
+            Toggle("HStack statt HSplitView", isOn: Bindable(browser).debugPlainPaneStack)
+            Toggle("Ohne VSplitView (Vorschau unten aus)", isOn: Bindable(browser).debugNoVSplit)
+        }
+        Button("Such-Diagnose kopieren") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(browser.searchDiagnosticReport(), forType: .string)
+            browser.flash("Such-Diagnose in der Zwischenablage")
+        }
+        Button("Kopier-Diagnose kopieren") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(TransferLog.shared.report, forType: .string)
+            browser.flash("Kopier-Diagnose in der Zwischenablage")
+        }
+        Button("Layout-Diagnose kopieren") {
+            let report = MainSplitViewController.diagnosticReport()
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(report, forType: .string)
+            browser.flash("Layout-Diagnose in der Zwischenablage")
         }
     }
 }

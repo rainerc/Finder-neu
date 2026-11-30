@@ -16,6 +16,9 @@ targets:
         buildPhase: resources
       - path: Support/Localization
         buildPhase: resources
+      - path: Support/Help          # Hilfe-Themen als Ordner-Referenz (Help/de, Help/en)
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.clodius.twinfold

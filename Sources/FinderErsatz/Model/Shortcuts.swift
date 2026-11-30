@@ -15,6 +15,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
     case addToDropStack, toggleDropStack, toggleDropShelf, manageTemplates, saveAsTemplate
     case showTrash, putBack, deleteImmediately, emptyTrash, sizeBrowser, saveWorkspace, manageWorkspaces, foldersFirst
     case viewList, viewBrief, viewIcons, viewColumns, viewGallery, toggleSidebar, toggleInspector, togglePanePreview, toggleHidden, reload
+    case help
 
     var id: String { rawValue }
 
@@ -112,6 +113,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .togglePanePreview: String(localized: "Vorschaubereich unten")
         case .toggleHidden: String(localized: "Unsichtbare Dateien ein/aus")
         case .reload: String(localized: "Aktualisieren")
+        case .help: String(localized: "Twinfold-Hilfe")
         }
     }
 
@@ -209,6 +211,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .togglePanePreview: Shortcut("p", [.command, .control])
         case .toggleHidden: Shortcut(".", [.command, .shift])
         case .reload: Shortcut("r", .command)
+        case .help: Shortcut("?", .command)
         }
     }
 }
