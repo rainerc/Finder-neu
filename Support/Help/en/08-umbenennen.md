@@ -22,4 +22,4 @@ The whole operation is a single step and can be undone completely with {{key:und
 
 ## Rename in a text editor
 
-{{key:renameInEditor}} shows all selected names as text, one line per name. Edit them like in an editor. Extensions can be protected. Before applying, TwinFolders checks the line count and empty or duplicate names.
+{{key:renameInEditor}} shows all selected names as text, one line per name. Edit them like in an editor. Extensions can be protected. Before applying, TwinPanes checks the line count and empty or duplicate names.

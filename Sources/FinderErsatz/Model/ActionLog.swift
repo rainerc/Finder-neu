@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Protokoll aller Dateiaktionen (Total Commander: Protokolldatei). Bleibt über Neustarts erhalten:
-/// je Eintrag eine JSON-Zeile in ~/Library/Application Support/TwinFolders/Aktionen.jsonl.
+/// je Eintrag eine JSON-Zeile in ~/Library/Application Support/TwinPanes/Aktionen.jsonl.
 @MainActor
 @Observable
 final class ActionLog {
@@ -22,9 +22,9 @@ final class ActionLog {
     @ObservationIgnored let fileURL: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support")
-        // Ordner aus der Zeit vor den Umbenennungen (Finder-Ersatz → Twinfold → TwinFolders) einmalig übernehmen
-        let new = base.appending(path: "TwinFolders")
-        for oldName in ["Twinfold", "Finder-Ersatz"] {
+        // Ordner aus der Zeit vor den Umbenennungen (Finder-Ersatz → Twinfold → TwinFolders → TwinPanes) einmalig übernehmen
+        let new = base.appending(path: "TwinPanes")
+        for oldName in ["TwinFolders", "Twinfold", "Finder-Ersatz"] {
             let old = base.appending(path: oldName)
             if FileManager.default.fileExists(atPath: old.path), !FileManager.default.fileExists(atPath: new.path) {
                 try? FileManager.default.moveItem(at: old, to: new)

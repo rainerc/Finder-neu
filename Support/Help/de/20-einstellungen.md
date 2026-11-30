@@ -21,10 +21,10 @@ Feld anklicken und die neue Tastenkombination drücken. ⌫ entfernt das Kürzel
 
 ## Sprache
 
-TwinFolders folgt der Sprache von macOS (Deutsch oder Englisch). Nur für TwinFolders umstellen: Systemeinstellungen → Allgemein → Sprache & Region → Apps.
+TwinPanes folgt der Sprache von macOS (Deutsch oder Englisch). Nur für TwinPanes umstellen: Systemeinstellungen → Allgemein → Sprache & Region → Apps.
 
 ## Zusammenspiel mit anderen Apps
 
 - **Hookmark** und andere Werkzeuge fragen per AppleScript die ausgewählten Dateien (`selected paths`) und den aktuellen Ordner (`current folder`) ab.
-- **Dock**: Rechtsklick auf das TwinFolders-Symbol öffnet Downloads, Favoriten und zuletzt besuchte Ordner; Ordner aufs Symbol ziehen öffnet sie.
+- **Dock**: Rechtsklick auf das TwinPanes-Symbol öffnet Downloads, Favoriten und zuletzt besuchte Ordner; Ordner aufs Symbol ziehen öffnet sie.
 - **Schwebende Ablage** mit Menüleisten-Symbol: siehe [Sammelablage](help:sammelablage).

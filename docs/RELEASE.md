@@ -1,4 +1,4 @@
-# TwinFolders weitergeben (Developer ID + Notarisierung)
+# TwinPanes weitergeben (Developer ID + Notarisierung)
 
 Hauptweg ist die direkt verteilte Vollversion: wie Path Finder als signierte, von Apple notarisierte DMG.
 Zusätzlich gibt es eine abgespeckte Mac-App-Store-Version mit Sandbox (eigenes Xcode-Ziel, ohne Befehlszeile,
@@ -24,7 +24,7 @@ Terminal-/Finder-Steuerung und Administrator-Rechte) – siehe `docs/APPSTORE.md
 cd ~/finder-neu && git pull && ./scripts/release.sh 1.0
 ```
 
-Ergebnis: `build/release/TwinFolders-1.0.dmg` (+ `.sha256`). Das Skript baut, signiert mit Hardened Runtime
+Ergebnis: `build/release/TwinPanes-1.0.dmg` (+ `.sha256`). Das Skript baut, signiert mit Hardened Runtime
 und Zeitstempel, lässt App und DMG notarisieren, heftet die Tickets an und prüft mit `spctl` wie Gatekeeper.
 Bei abgelehnter Notarisierung zeigt es Apples Protokoll.
 
@@ -35,6 +35,6 @@ Nur signieren, ohne Notarisierung (Test): `./scripts/release.sh 1.0 --no-notariz
 - Die tägliche Arbeitsversion baut weiter `./scripts/build-app.sh` (Apple-Development-Zertifikat).
   Die Developer-ID-Version hat eine andere Signatur → macOS fragt Berechtigungen (Festplattenvollzugriff)
   für sie einmal neu ab.
-- Entitlements: `Support/TwinFolders.entitlements` (Apple Events für Terminal/Finder; ohne sie blockiert die
+- Entitlements: `Support/TwinPanes.entitlements` (Apple Events für Terminal/Finder; ohne sie blockiert die
   Hardened Runtime diese Steuerung).
 - Bundle-ID: `de.clodius.twinfold` (bis 27.11. `com.example.FinderErsatz`; Einstellungen werden beim ersten Start per `DefaultsMigration` übernommen).

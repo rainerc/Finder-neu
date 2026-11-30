@@ -13,11 +13,11 @@
 | Archiv wie einen Ordner durchsehen | Doppelklick auf das Archiv |
 | Inhalt auflisten, ohne zu entpacken | {{key:listArchive}} |
 
-Entpacken kann TwinFolders ZIP, tar-Varianten, 7z, RAR und weitere Formate.
+Entpacken kann TwinPanes ZIP, tar-Varianten, 7z, RAR und weitere Formate.
 
 ## Prüfsummen
 
-{{key:checksums}} berechnet MD5, SHA-1, SHA-256 oder SHA-512 der ausgewählten Dateien. Du kannst die Werte kopieren, mit einer eingefügten Prüfsumme vergleichen (z. B. von einer Download-Seite) oder als `.sha256`-Datei sichern. Ist eine `.md5`- oder `.sha…`-Datei ausgewählt, prüft TwinFolders alle darin genannten Dateien.
+{{key:checksums}} berechnet MD5, SHA-1, SHA-256 oder SHA-512 der ausgewählten Dateien. Du kannst die Werte kopieren, mit einer eingefügten Prüfsumme vergleichen (z. B. von einer Download-Seite) oder als `.sha256`-Datei sichern. Ist eine `.md5`- oder `.sha…`-Datei ausgewählt, prüft TwinPanes alle darin genannten Dateien.
 
 ## Attribute, Rechte und Eigentümer
 

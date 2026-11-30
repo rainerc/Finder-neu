@@ -10,11 +10,11 @@ Under **Network** in the sidebar you see servers on the local network (e.g. a NA
 - **Connect to Server**: {{key:connectServer}}, an address like `smb://nas.local/Data`
 - **Disconnect**: right-click the share in the sidebar
 
-> On first launch macOS asks whether TwinFolders may access the local network – this is needed to find servers.
+> On first launch macOS asks whether TwinPanes may access the local network – this is needed to find servers.
 
 ## FTP and SFTP
 
-TwinFolders can show an FTP, FTPS or SFTP server directly in one of the two panes.
+TwinPanes can show an FTP, FTPS or SFTP server directly in one of the two panes.
 
 1. {{key:connectRemote}} opens the connection manager.
 2. Add a connection (server, user, password, start folder) – passwords are stored safely in the keychain.

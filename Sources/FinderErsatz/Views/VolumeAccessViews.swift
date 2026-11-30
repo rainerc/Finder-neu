@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Begrüßung der Store-Version (Sandbox): einmal die Festplatte freigeben, damit TwinFolders
+/// Begrüßung der Store-Version (Sandbox): einmal die Festplatte freigeben, damit TwinPanes
 /// wie ein Dateimanager überall arbeiten darf. Siehe `VolumeAccess`.
 struct VolumeAccessWelcome: View {
     @Environment(BrowserState.self) private var browser
@@ -13,9 +13,9 @@ struct VolumeAccessWelcome: View {
                 Image(systemName: "internaldrive")
                     .font(.system(size: 36))
                     .foregroundStyle(.tint)
-                Text("Willkommen bei TwinFolders").font(.title2.bold())
+                Text("Willkommen bei TwinPanes").font(.title2.bold())
             }
-            Text("Apps aus dem App Store dürfen nur Ordner öffnen, die du ihnen freigibst. Damit TwinFolders als Dateimanager überall arbeiten kann, wähle im nächsten Fenster „Macintosh HD“ und klicke auf „Zugriff erlauben“.")
+            Text("Apps aus dem App Store dürfen nur Ordner öffnen, die du ihnen freigibst. Damit TwinPanes als Dateimanager überall arbeiten kann, wähle im nächsten Fenster „Macintosh HD“ und klicke auf „Zugriff erlauben“.")
                 .fixedSize(horizontal: false, vertical: true)
             Text("Externe Laufwerke und Netzwerkfreigaben gibst du beim ersten Öffnen genauso frei. Alle Freigaben findest du unter Einstellungen → Zugriff.")
                 .foregroundStyle(.secondary)
@@ -54,7 +54,7 @@ struct VolumeAccessSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("TwinFolders darf diese Orte öffnen und bearbeiten. „Macintosh HD“ (/) deckt die ganze Startfestplatte ab; externe Laufwerke und Netzwerkfreigaben brauchen eine eigene Freigabe.")
+            Text("TwinPanes darf diese Orte öffnen und bearbeiten. „Macintosh HD“ (/) deckt die ganze Startfestplatte ab; externe Laufwerke und Netzwerkfreigaben brauchen eine eigene Freigabe.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             List(access.grantedURLs, id: \.self, selection: $selection) { url in

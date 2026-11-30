@@ -21,12 +21,12 @@ Click a field and press the new key combination. ⌫ removes the shortcut, Esc c
 
 ## Language
 
-TwinFolders follows the macOS language (German or English). To change it for TwinFolders only: System Settings → General → Language & Region → Applications.
+TwinPanes follows the macOS language (German or English). To change it for TwinPanes only: System Settings → General → Language & Region → Applications.
 
 > The English translation is still in progress; some dialogs are still in German.
 
 ## Working with other apps
 
-- **Hookmark** and other tools ask TwinFolders via AppleScript for the selected files (`selected paths`) and the current folder (`current folder`).
-- **Dock**: right-click the TwinFolders icon to open Downloads, favorites and recently visited folders; drag folders onto the icon to open them.
+- **Hookmark** and other tools ask TwinPanes via AppleScript for the selected files (`selected paths`) and the current folder (`current folder`).
+- **Dock**: right-click the TwinPanes icon to open Downloads, favorites and recently visited folders; drag folders onto the icon to open them.
 - **Floating shelf** with menu bar icon: see [Stash](help:sammelablage).

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Datenschutz-Manifest der App-Store-Version. TwinFolders erfasst keine Daten und verfolgt niemanden.
+<!-- Datenschutz-Manifest der App-Store-Version. TwinPanes erfasst keine Daten und verfolgt niemanden.
      Required-Reason-APIs: bei neuen Verwendungen (z. B. freier Speicherplatz, Startzeit) hier ergänzen. -->
 <plist version="1.0">
 <dict>

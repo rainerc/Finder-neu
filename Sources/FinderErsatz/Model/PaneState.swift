@@ -464,14 +464,14 @@ final class PaneState: Identifiable {
         guard isPermission else { return "\(error.localizedDescription) \(code)" }
         // Store-Version (Sandbox): Ordner liegt außerhalb der Freigaben
         if Distribution.isSandboxed, !VolumeAccess.shared.covers(url) {
-            return String(localized: "TwinFolders darf diesen Ort noch nicht öffnen. Mit „Zugriff erlauben …“ das Startvolume (Macintosh HD), das Laufwerk oder diesen Ordner freigeben.") + " \(code)"
+            return String(localized: "TwinPanes darf diesen Ort noch nicht öffnen. Mit „Zugriff erlauben …“ das Startvolume (Macintosh HD), das Laufwerk oder diesen Ordner freigeben.") + " \(code)"
         }
         if AppEnvironment.isRunningUnbundled {
-            return "Die App läuft als Test-Build ohne App-Bundle (\(Bundle.main.executablePath ?? "?")) – dafür gelten die macOS-Freigaben nicht. Bitte die installierte App /Applications/TwinFolders.app starten (Knopf oben im Fenster). \(code)"
+            return "Die App läuft als Test-Build ohne App-Bundle (\(Bundle.main.executablePath ?? "?")) – dafür gelten die macOS-Freigaben nicht. Bitte die installierte App /Applications/TwinPanes.app starten (Knopf oben im Fenster). \(code)"
         }
         let isNetwork = (try? url.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) == false
         if isNetwork {
-            return "macOS hat TwinFolders den Zugriff auf Netzwerkvolumes nicht erlaubt. Am dauerhaftesten: TwinFolders unter „Festplattenvollzugriff“ einschalten (gilt für alle Laufwerke und bleibt auch nach Neubauten erhalten). Danach die App neu starten. \(code)"
+            return "macOS hat TwinPanes den Zugriff auf Netzwerkvolumes nicht erlaubt. Am dauerhaftesten: TwinPanes unter „Festplattenvollzugriff“ einschalten (gilt für alle Laufwerke und bleibt auch nach Neubauten erhalten). Danach die App neu starten. \(code)"
         }
         return "Keine Berechtigung. Ggf. unter Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff erlauben und die App neu starten. \(code)"
     }

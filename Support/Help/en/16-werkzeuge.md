@@ -13,11 +13,11 @@
 | Browse an archive like a folder | Double-click the archive |
 | List contents without extracting | {{key:listArchive}} |
 
-TwinFolders can extract ZIP, tar variants, 7z, RAR and more.
+TwinPanes can extract ZIP, tar variants, 7z, RAR and more.
 
 ## Checksums
 
-{{key:checksums}} calculates MD5, SHA-1, SHA-256 or SHA-512 of the selected files. Copy the values, compare them with a pasted checksum (e.g. from a download page) or save them as a `.sha256` file. If a `.md5` or `.sha…` file is selected, TwinFolders verifies all files listed in it.
+{{key:checksums}} calculates MD5, SHA-1, SHA-256 or SHA-512 of the selected files. Copy the values, compare them with a pasted checksum (e.g. from a download page) or save them as a `.sha256` file. If a `.md5` or `.sha…` file is selected, TwinPanes verifies all files listed in it.
 
 ## Attributes, permissions and owner
 

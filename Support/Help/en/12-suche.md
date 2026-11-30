@@ -36,4 +36,4 @@ Save a search you need often with **Save …** in the search bar (or {{key:saveS
 - Change: right-click → **Edit Search Criteria …**, then “Save Changes”
 - **Recents** ({{key:recents}}) and the **Tags** in the sidebar work the same way.
 
-> Network shares are usually not indexed by Spotlight. There TwinFolders checks every file itself – slower, but reliable.
+> Network shares are usually not indexed by Spotlight. There TwinPanes checks every file itself – slower, but reliable.

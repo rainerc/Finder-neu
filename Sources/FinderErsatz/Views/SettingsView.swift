@@ -47,9 +47,9 @@ private struct AppearanceSettings: View {
                 Toggle("Befehlszeile unter den Fenstern zeigen", isOn: $settings.showCommandLine)
             }
             Toggle("Sammelablage unter den Fenstern zeigen", isOn: $settings.showDropStack)
-            Toggle("TwinFolders-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)", isOn: $menuBarEnabled)
+            Toggle("TwinPanes-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)", isOn: $menuBarEnabled)
                 .onChange(of: menuBarEnabled) { MenuBarController.shared.apply() }
-                .help("Menü mit TwinFolders zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht.")
+                .help("Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht.")
             Toggle("Schwebende Ablage (wie Yoink, auch ohne App-Fenster)", isOn: $shelfEnabled)
                 .onChange(of: shelfEnabled) { DropShelfController.shared.apply() }
             Picker("Ablage automatisch zeigen:", selection: $shelfTrigger) {

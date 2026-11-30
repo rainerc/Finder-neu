@@ -35,8 +35,8 @@ A workspace stores both sides with all tabs, views, the active pane and the prev
 2. Choose **Window → Workspaces → Save Workspace …** and give it a name.
 3. Load it later from the same menu, the sidebar (“Workspaces”) or with `⌃⌘1` to `⌃⌘9`.
 
-If a saved folder no longer exists, TwinFolders opens the nearest existing parent folder. Rename, reorder and delete workspaces under **Manage Workspaces …**.
+If a saved folder no longer exists, TwinPanes opens the nearest existing parent folder. Rename, reorder and delete workspaces under **Manage Workspaces …**.
 
 ## Restore on launch
 
-When you quit, TwinFolders remembers both panes with all tabs and restores them on the next launch. You can turn this off in [Settings](help:einstellungen).
+When you quit, TwinPanes remembers both panes with all tabs and restores them on the next launch. You can turn this off in [Settings](help:einstellungen).

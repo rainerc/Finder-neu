@@ -3,11 +3,11 @@
 @section: Einstellungen und Hilfe
 @keywords: App Store, Sandbox, Zugriff erlauben, Freigabe, Macintosh HD, Laufwerk, Netzwerk, Befehlszeile, Administrator, Festplattenvollzugriff
 
-TwinFolders gibt es in zwei Ausgaben: direkt von der Website und im Mac App Store. Dieses Thema betrifft nur die **App-Store-Version**.
+TwinPanes gibt es in zwei Ausgaben: direkt von der Website und im Mac App Store. Dieses Thema betrifft nur die **App-Store-Version**.
 
 ## Warum muss ich Ordner freigeben?
 
-Apps aus dem App Store laufen in einer „Sandbox“: Sie dürfen nur Orte öffnen, die du ihnen ausdrücklich freigibst. Beim ersten Start fragt TwinFolders deshalb nach der Startfestplatte.
+Apps aus dem App Store laufen in einer „Sandbox“: Sie dürfen nur Orte öffnen, die du ihnen ausdrücklich freigibst. Beim ersten Start fragt TwinPanes deshalb nach der Startfestplatte.
 
 1. Im Begrüßungsfenster **Festplatte freigeben …** klicken.
 2. Links „Macintosh HD“ wählen (oder einfach den angezeigten Ordner „/“ lassen).
@@ -19,7 +19,7 @@ Die Freigabe bleibt gespeichert, auch nach Neustarts und Updates.
 
 Jedes weitere Laufwerk braucht eine eigene Freigabe. Öffnest du einen Ort ohne Freigabe, zeigt das Fenster **Zugriff erlauben …** – damit das Laufwerk oder den Ordner wählen. Alle Freigaben stehen unter **Einstellungen → Zugriff** und lassen sich dort hinzufügen oder entfernen.
 
-> Geschützte Ordner wie Mail, Nachrichten oder der Papierkorb bleiben trotz Freigabe gesperrt, bis du TwinFolders unter Systemeinstellungen → Datenschutz & Sicherheit → **Festplattenvollzugriff** einschaltest.
+> Geschützte Ordner wie Mail, Nachrichten oder der Papierkorb bleiben trotz Freigabe gesperrt, bis du TwinPanes unter Systemeinstellungen → Datenschutz & Sicherheit → **Festplattenvollzugriff** einschaltest.
 
 ## Was fehlt in der App-Store-Version?
 

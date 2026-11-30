@@ -22,4 +22,4 @@ Das Ganze ist ein einziger Schritt und lässt sich mit {{key:undo}} komplett wid
 
 ## Im Texteditor umbenennen
 
-{{key:renameInEditor}} zeigt alle ausgewählten Namen als Text, eine Zeile pro Name. Bearbeite sie wie in einem Editor. Endungen kannst du schützen. Vor dem Übernehmen prüft TwinFolders Zeilenzahl, leere und doppelte Namen.
+{{key:renameInEditor}} zeigt alle ausgewählten Namen als Text, eine Zeile pro Name. Bearbeite sie wie in einem Editor. Endungen kannst du schützen. Vor dem Übernehmen prüft TwinPanes Zeilenzahl, leere und doppelte Namen.

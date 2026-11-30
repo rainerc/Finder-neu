@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mac-App-Store-Version von TwinFolders bauen (Xcode-Ziel „TwinFoldersAppStore“, Sandbox, Schalter APPSTORE).
+# Mac-App-Store-Version von TwinPanes bauen (Xcode-Ziel „TwinPanesAppStore“, Sandbox, Schalter APPSTORE).
 #
 #   ./scripts/build-appstore.sh test      Sandbox-Testbau (Debug) bauen und starten – zum Ausprobieren auf dem Mac
 #   ./scripts/build-appstore.sh archive   Release-Archiv + signiertes .pkg für den Store in build/appstore/
@@ -15,10 +15,10 @@ cd "$(dirname "$0")/.."
 MODE="${1:-test}"
 OUT="build/appstore"
 DERIVED="$OUT/DerivedData"
-SCHEME="TwinFoldersAppStore"
+SCHEME="TwinPanesAppStore"
 mkdir -p "$OUT"
 
-fail() { echo "❌ $*" >&2; osascript -e "display alert \"TwinFolders (App Store): Bau fehlgeschlagen\" message \"$*\"" >/dev/null 2>&1 || true; exit 1; }
+fail() { echo "❌ $*" >&2; osascript -e "display alert \"TwinPanes (App Store): Bau fehlgeschlagen\" message \"$*\"" >/dev/null 2>&1 || true; exit 1; }
 
 command -v xcodegen >/dev/null || fail "xcodegen fehlt: brew install xcodegen"
 command -v xcodebuild >/dev/null || fail "Xcode fehlt (xcode-select --install reicht nicht, volles Xcode nötig)"
@@ -39,17 +39,17 @@ case "$MODE" in
   test)
     echo "▶︎ Sandbox-Testbau (Debug)"
     xcodebuild "${COMMON[@]}" -configuration Debug build | tail -n 20 || fail "xcodebuild build"
-    APP="$DERIVED/Build/Products/Debug/TwinFolders.app"
+    APP="$DERIVED/Build/Products/Debug/TwinPanes.app"
     [ -d "$APP" ] || fail "App nicht gefunden: $APP"
     echo "▶︎ Prüfen: Sandbox-Berechtigungen"
     codesign -d --entitlements - "$APP" 2>/dev/null | grep -E 'app-sandbox|user-selected|bookmarks|network' || true
-    pkill -x TwinFolders 2>/dev/null || true
+    pkill -x TwinPanes 2>/dev/null || true
     open "$APP"
     echo "✅ Gestartet: $APP"
     echo "   Container (Einstellungen/Daten): ~/Library/Containers/de.clodius.twinfold.store"
     ;;
   archive|upload)
-    ARCHIVE="$OUT/TwinFolders.xcarchive"
+    ARCHIVE="$OUT/TwinPanes.xcarchive"
     rm -rf "$ARCHIVE" "$OUT/export"
     echo "▶︎ Release-Archiv (Build $BUILD_NUMBER)"
     xcodebuild "${COMMON[@]}" -configuration Release -archivePath "$ARCHIVE" archive | tail -n 20 || fail "xcodebuild archive"

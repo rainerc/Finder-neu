@@ -20,7 +20,7 @@ Für einen schnellen Blick ohne Dialog: {{key:markDifferences}} wählt in beiden
 
 ## Doppelte Dateien
 
-{{key:findDuplicates}} (Menü Gehe zu) sucht in den Ordnern beider Fenster (samt Unterordnern) nach doppelten Dateien – nach Inhalt (genau), nach Name oder nach Name und Größe. Die Treffer erscheinen in Gruppen; mit „Markieren außer älteste/neueste“ wählst du die überzähligen aus und legst sie in den Papierkorb (widerrufbar). Eine ganze Gruppe zu löschen verhindert TwinFolders.
+{{key:findDuplicates}} (Menü Gehe zu) sucht in den Ordnern beider Fenster (samt Unterordnern) nach doppelten Dateien – nach Inhalt (genau), nach Name oder nach Name und Größe. Die Treffer erscheinen in Gruppen; mit „Markieren außer älteste/neueste“ wählst du die überzähligen aus und legst sie in den Papierkorb (widerrufbar). Eine ganze Gruppe zu löschen verhindert TwinPanes.
 
 ## Größen-Browser
 

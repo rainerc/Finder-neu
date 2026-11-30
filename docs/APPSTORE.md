@@ -1,13 +1,13 @@
-# TwinFolders im Mac App Store
+# TwinPanes im Mac App Store
 
-TwinFolders gibt es aus einem Quellcode in zwei Ausgaben:
+TwinPanes gibt es aus einem Quellcode in zwei Ausgaben:
 
 | | Direkte Version | App-Store-Version |
 | --- | --- | --- |
-| Xcode-Ziel | `FinderErsatz` | `TwinFoldersAppStore` |
+| Xcode-Ziel | `FinderErsatz` | `TwinPanesAppStore` |
 | Bau | `./scripts/build-app.sh` (täglich), `./scripts/release.sh` (DMG) | `./scripts/build-appstore.sh test\|archive\|upload` |
 | Bundle-ID | `de.clodius.twinfold` | `de.clodius.twinfold.store` |
-| Sandbox | nein | ja (`Support/TwinFolders-AppStore.entitlements`) |
+| Sandbox | nein | ja (`Support/TwinPanes-AppStore.entitlements`) |
 | Info.plist | `Support/Info.plist` | `Support/Info-AppStore.plist` (bei Änderungen mitziehen) |
 | Kompilierschalter | – | `APPSTORE` → `Distribution.isAppStore` |
 
@@ -49,9 +49,10 @@ Was nicht geht, wird entweder umgebaut (z. B. Suche über `NSMetadataQuery`) ode
 1. developer.apple.com → Certificates, IDs & Profiles → Identifiers: App-ID `de.clodius.twinfold.store` anlegen.
    (Zertifikate „Apple Distribution“ und „Mac Installer Distribution“ legt Xcode bei `-allowProvisioningUpdates`
    selbst an, wenn der Account in Xcode angemeldet ist.)
-2. App Store Connect → Apps → „+“ → Neue App: macOS, Name, Sprache Deutsch, Bundle-ID wählen, SKU z. B. `twinfolders`.
-   **Name:** „Twin Folders“ (Dmitry Kozhinov, Ordner-Synchronisierung) ist im Store schon vergeben – App Store
-   Connect sagt beim Anlegen, ob „TwinFolders“ geht; sonst Zusatz wie „TwinFolders – Dateimanager“.
+2. App Store Connect → Apps → „+“ → Neue App: macOS, Name, Sprache Deutsch, Bundle-ID wählen, SKU z. B. `twinpanes`.
+   **Name:** „Twin Folders“ (Dmitry Kozhinov, Ordner-Synchronisierung) ist im Store schon vergeben – die
+   App deshalb in **TwinPanes** umbenannt (30.11.; im Web keine App dieses Namens gefunden, Nachbarn: Twin Commander,
+   DoublePane, 2UP). App Store Connect sagt beim Anlegen verbindlich, ob der Name frei ist; Markenregister (DPMA/EUIPO) prüfen.
 3. Datenschutz: „Keine Daten erfasst“. Datenschutzerklärung und Support als URL (Website nötig).
 4. Exportkontrolle: `ITSAppUsesNonExemptEncryption = false` steht im Info.plist (nur Prüfsummen/System-SSH).
 5. Bauen und hochladen: `./scripts/build-appstore.sh upload` (Build-Nummer = Anzahl der Commits).

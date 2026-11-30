@@ -3,7 +3,7 @@
 @section: Grundlagen
 @keywords: Willkommen, Überblick, Einstieg, Festplattenvollzugriff, Aufbau
 
-TwinFolders ist ein Dateimanager für macOS mit **zwei Fenstern nebeneinander**. Links und rechts siehst du je einen Ordner – so kopierst, verschiebst und vergleichst du Dateien, ohne Fenster hin- und herzuschieben.
+TwinPanes ist ein Dateimanager für macOS mit **zwei Fenstern nebeneinander**. Links und rechts siehst du je einen Ordner – so kopierst, verschiebst und vergleichst du Dateien, ohne Fenster hin- und herzuschieben.
 
 ## Aufbau des Fensters
 
@@ -30,7 +30,7 @@ TwinFolders ist ein Dateimanager für macOS mit **zwei Fenstern nebeneinander**.
 
 ## Zugriff auf alle Dateien
 
-Damit TwinFolders auch geschützte Ordner, externe Laufwerke und Netzwerkvolumes ohne Rückfragen lesen kann, erteile in **Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff** die Erlaubnis für TwinFolders. Mehr dazu unter [Probleme lösen](help:probleme).
+Damit TwinPanes auch geschützte Ordner, externe Laufwerke und Netzwerkvolumes ohne Rückfragen lesen kann, erteile in **Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff** die Erlaubnis für TwinPanes. Mehr dazu unter [Probleme lösen](help:probleme).
 
 ## Weiterlesen
 

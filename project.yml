@@ -1,7 +1,7 @@
 # XcodeGen-Konfiguration: `brew install xcodegen && xcodegen` erzeugt FinderErsatz.xcodeproj
 # Zwei Ziele aus demselben Quellcode:
 #   FinderErsatz         – direkte Version (Developer ID, ohne Sandbox; täglicher Bau weiter per scripts/build-app.sh)
-#   TwinFoldersAppStore  – Mac-App-Store-Version (Sandbox, Schalter APPSTORE; Bau per scripts/build-appstore.sh)
+#   TwinPanesAppStore  – Mac-App-Store-Version (Sandbox, Schalter APPSTORE; Bau per scripts/build-appstore.sh)
 name: FinderErsatz
 options:
   bundleIdPrefix: de.clodius
@@ -33,13 +33,13 @@ targets:
         # DEVELOPMENT_TEAM: XXXXXXXXXX   # eigene Team-ID eintragen
         ENABLE_APP_SANDBOX: NO           # Dateimanager braucht vollen Dateizugriff
         ENABLE_HARDENED_RUNTIME: YES
-        CODE_SIGN_ENTITLEMENTS: Support/TwinFolders.entitlements
+        CODE_SIGN_ENTITLEMENTS: Support/TwinPanes.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Support/Info.plist   # Netzwerk-Berechtigung, Bonjour-Dienste
-        INFOPLIST_KEY_CFBundleDisplayName: TwinFolders
+        INFOPLIST_KEY_CFBundleDisplayName: TwinPanes
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
 
-  TwinFoldersAppStore:
+  TwinPanesAppStore:
     type: application
     platform: macOS
     scheme: {}
@@ -58,7 +58,7 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_NAME: TwinFolders
+        PRODUCT_NAME: TwinPanes
         # Eigene ID, damit Einstellungen, Freigaben und Container nicht mit der direkten Version kollidieren
         PRODUCT_BUNDLE_IDENTIFIER: de.clodius.twinfold.store
         MARKETING_VERSION: "1.0"
@@ -70,8 +70,8 @@ targets:
         ENABLE_USER_SELECTED_FILES: readwrite
         ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
         ENABLE_HARDENED_RUNTIME: YES
-        CODE_SIGN_ENTITLEMENTS: Support/TwinFolders-AppStore.entitlements
+        CODE_SIGN_ENTITLEMENTS: Support/TwinPanes-AppStore.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Support/Info-AppStore.plist
-        INFOPLIST_KEY_CFBundleDisplayName: TwinFolders
+        INFOPLIST_KEY_CFBundleDisplayName: TwinPanes
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity

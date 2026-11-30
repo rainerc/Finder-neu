@@ -2,7 +2,7 @@ import AppKit
 import Observation
 
 /// Welche Ausgabe läuft: die direkt verteilte Vollversion (Developer ID) oder die Mac-App-Store-Version.
-/// Die Store-Version wird vom Xcode-Ziel „TwinFoldersAppStore“ mit dem Kompilierschalter `APPSTORE` gebaut
+/// Die Store-Version wird vom Xcode-Ziel „TwinPanesAppStore“ mit dem Kompilierschalter `APPSTORE` gebaut
 /// (siehe `project.yml`, `docs/APPSTORE.md`). Sie läuft in der App-Sandbox und blendet aus, was Apple dort
 /// nicht erlaubt: Befehlszeile, Shell-Knöpfe, Terminal-/Finder-Steuerung, Administrator-Rechte.
 enum Distribution {
@@ -17,7 +17,7 @@ enum Distribution {
 
     /// Hinweis, wenn eine Funktion in der Store-Version fehlt
     static var unavailableMessage: String {
-        String(localized: "Diese Funktion gibt es nur in der direkt geladenen Version von TwinFolders (nicht im App Store).")
+        String(localized: "Diese Funktion gibt es nur in der direkt geladenen Version von TwinPanes (nicht im App Store).")
     }
 }
 
@@ -118,7 +118,7 @@ final class VolumeAccess {
         panel.showsHiddenFiles = false
         panel.directoryURL = folder ?? URL(filePath: "/", directoryHint: .isDirectory)
         panel.prompt = String(localized: "Zugriff erlauben")
-        panel.message = message ?? String(localized: "Wähle „Macintosh HD“ (oder einen anderen Ordner bzw. ein Laufwerk), damit TwinFolders darin Dateien zeigen und bearbeiten darf. Ohne Auswahl wird der angezeigte Ordner freigegeben.")
+        panel.message = message ?? String(localized: "Wähle „Macintosh HD“ (oder einen anderen Ordner bzw. ein Laufwerk), damit TwinPanes darin Dateien zeigen und bearbeiten darf. Ohne Auswahl wird der angezeigte Ordner freigegeben.")
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         add(url)
         return url

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<!-- Info.plist der Mac-App-Store-Version (Ziel TwinFoldersAppStore). Bei Änderungen an Support/Info.plist hier mitziehen.
+<!-- Info.plist der Mac-App-Store-Version (Ziel TwinPanesAppStore). Bei Änderungen an Support/Info.plist hier mitziehen.
      Unterschiede: Bundle-ID aus den Build-Einstellungen, keine Apple-Events-Begründung, Exportangabe Verschlüsselung. -->
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -46,19 +46,19 @@
 		</dict>
 	</array>
 	<key>CFBundleName</key>
-	<string>TwinFolders</string>
+	<string>TwinPanes</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>TwinFolders sucht im lokalen Netzwerk nach Servern und Freigaben (z. B. NAS), damit du dich mit ihnen verbinden kannst.</string>
+	<string>TwinPanes sucht im lokalen Netzwerk nach Servern und Freigaben (z. B. NAS), damit du dich mit ihnen verbinden kannst.</string>
 	<key>NSNetworkVolumesUsageDescription</key>
-	<string>TwinFolders zeigt und bearbeitet Dateien auf deinen Netzwerkfreigaben.</string>
+	<string>TwinPanes zeigt und bearbeitet Dateien auf deinen Netzwerkfreigaben.</string>
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>TwinFolders zeigt und bearbeitet Dateien auf externen Laufwerken.</string>
+	<string>TwinPanes zeigt und bearbeitet Dateien auf externen Laufwerken.</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>TwinFolders zeigt und bearbeitet Dateien auf deinem Schreibtisch.</string>
+	<string>TwinPanes zeigt und bearbeitet Dateien auf deinem Schreibtisch.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>TwinFolders zeigt und bearbeitet Dateien in deinem Dokumente-Ordner.</string>
+	<string>TwinPanes zeigt und bearbeitet Dateien in deinem Dokumente-Ordner.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>TwinFolders zeigt und bearbeitet Dateien in deinem Downloads-Ordner.</string>
+	<string>TwinPanes zeigt und bearbeitet Dateien in deinem Downloads-Ordner.</string>
 	<key>NSAppleScriptEnabled</key>
 	<true/>
 	<key>OSAScriptingDefinition</key>

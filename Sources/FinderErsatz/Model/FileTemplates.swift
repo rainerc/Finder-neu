@@ -27,8 +27,8 @@ struct FileTemplate: Identifiable, Hashable {
     }
 }
 
-/// Verwaltet den Vorlagenordner (~/Library/Application Support/TwinFolders/Vorlagen).
-/// Vorlagen sind gewöhnliche Dateien/Ordner – man kann sie auch im Finder oder in TwinFolders selbst bearbeiten.
+/// Verwaltet den Vorlagenordner (~/Library/Application Support/TwinPanes/Vorlagen).
+/// Vorlagen sind gewöhnliche Dateien/Ordner – man kann sie auch im Finder oder in TwinPanes selbst bearbeiten.
 @MainActor @Observable
 final class TemplateStore {
     static let shared = TemplateStore()
@@ -47,7 +47,7 @@ final class TemplateStore {
     @ObservationIgnored private var watcher: DirectoryWatcher?
 
     private init() {
-        // ActionLog zuerst: er verschiebt beim ersten Start „Application Support/Twinfold“ bzw. „…/Finder-Ersatz“ nach „…/TwinFolders“
+        // ActionLog zuerst: er verschiebt beim ersten Start „Application Support/Twinfold“ bzw. „…/Finder-Ersatz“ nach „…/TwinPanes“
         let base = ActionLog.shared.fileURL.deletingLastPathComponent()
         folder = base.appending(path: "Vorlagen", directoryHint: .isDirectory)
         defaultTemplateName = UserDefaults.standard.string(forKey: "templates.default")

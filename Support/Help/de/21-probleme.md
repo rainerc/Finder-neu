@@ -8,14 +8,14 @@
 macOS schützt viele Orte (Schreibtisch, Dokumente, externe Laufwerke, Netzwerkvolumes). Am einfachsten:
 
 1. **Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff** öffnen.
-2. TwinFolders einschalten (fehlt es, mit „+“ aus dem Ordner Programme hinzufügen).
-3. TwinFolders beenden und neu starten.
+2. TwinPanes einschalten (fehlt es, mit „+“ aus dem Ordner Programme hinzufügen).
+3. TwinPanes beenden und neu starten.
 
 Festplattenvollzugriff deckt auch Netzwerkvolumes und Wechseldatenträger ab.
 
 ## Die Leertaste auf einem Ordner braucht ewig
 
-Quick-Look-Erweiterungen wie XRay durchsuchen den ganzen Ordnerbaum. TwinFolders zeigt deshalb mit der Leertaste eine eigene schnelle Übersicht; Quick Look gibt es mit ⇧-Leertaste oder {{key:systemQuickLook}}. Siehe [Vorschau](help:vorschau).
+Quick-Look-Erweiterungen wie XRay durchsuchen den ganzen Ordnerbaum. TwinPanes zeigt deshalb mit der Leertaste eine eigene schnelle Übersicht; Quick Look gibt es mit ⇧-Leertaste oder {{key:systemQuickLook}}. Siehe [Vorschau](help:vorschau).
 
 ## F-Tasten tun nichts
 

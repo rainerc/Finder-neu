@@ -1,14 +1,14 @@
 import AppKit
 
-// Dock-Integration: Rechtsklick-Menü auf dem TwinFolders-Symbol (Downloads, Favoriten, zuletzt besucht)
+// Dock-Integration: Rechtsklick-Menü auf dem TwinPanes-Symbol (Downloads, Favoriten, zuletzt besucht)
 // und Ordner/Dateien, die aufs Dock-Symbol gezogen werden.
 // Das Kontextmenü eines Ordners *im* Dock (z. B. Downloads-Stapel) gehört dem Dock – dort kann keine App etwas eintragen.
 
 extension AppDelegate {
 
-    // MARK: Ziehen aufs Dock-Symbol / „Öffnen mit TwinFolders“
+    // MARK: Ziehen aufs Dock-Symbol / „Öffnen mit TwinPanes“
 
-    /// Info.plist meldet Ordner und Dateien mit `LSHandlerRank None` an: TwinFolders nimmt sie an,
+    /// Info.plist meldet Ordner und Dateien mit `LSHandlerRank None` an: TwinPanes nimmt sie an,
     /// wird aber nicht zum Standardprogramm dafür.
     func application(_ application: NSApplication, open urls: [URL]) {
         pendingOpenURLs.append(contentsOf: urls.filter(\.isFileURL))
