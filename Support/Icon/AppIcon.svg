@@ -1,71 +1,106 @@
+<!-- App-Icon TwinPanes: zwei Fenster vor zwei verschneiten Gipfeln, Tannen, Eule, Zickzack-Boden (Anspielungen, keine Zitate). Daraus AppIcon-1024.png und AppIcon.icns. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bgL" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7FD3FF"/><stop offset="1" stop-color="#2E9BF0"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E2E3A"/><stop offset="0.55" stop-color="#2D6B6A"/><stop offset="1" stop-color="#E8B67A"/>
     </linearGradient>
-    <linearGradient id="bgR" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2F6FE0"/><stop offset="1" stop-color="#1B3FA8"/>
+    <linearGradient id="peakL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3E5F6E"/><stop offset="1" stop-color="#1F3A44"/>
+    </linearGradient>
+    <linearGradient id="peakR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#344F5C"/><stop offset="1" stop-color="#162D35"/>
     </linearGradient>
     <linearGradient id="paneL" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6F2FF"/>
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF3EF"/>
     </linearGradient>
     <linearGradient id="paneR" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F4F8FF"/><stop offset="1" stop-color="#D5E3FA"/>
+      <stop offset="0" stop-color="#F7F5EE"/><stop offset="1" stop-color="#E3E4DA"/>
     </linearGradient>
     <linearGradient id="arrow" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFB13B"/><stop offset="1" stop-color="#FF7A1A"/>
+      <stop offset="0" stop-color="#E0453A"/><stop offset="1" stop-color="#A8121E"/>
     </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
+    <pattern id="chevron" x="0" y="0" width="96" height="96" patternUnits="userSpaceOnUse">
+      <rect width="96" height="96" fill="#F1ECDF"/>
+      <path d="M0 0 L48 40 L96 0 V24 L48 64 L0 24 Z M0 48 L48 88 L96 48 V72 L48 112 L0 72 Z" fill="#141414"/>
+    </pattern>
     <clipPath id="squircle"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0A1F5C" flood-opacity="0.35"/>
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#04141A" flood-opacity="0.45"/>
     </filter>
     <filter id="outer" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.25"/>
     </filter>
   </defs>
 
-  <!-- Hintergrund: zweigeteilt (hell/dunkel) als Anspielung auf zwei Fenster -->
   <g filter="url(#outer)">
     <g clip-path="url(#squircle)">
-      <rect x="100" y="100" width="824" height="824" fill="url(#bgR)"/>
-      <path d="M100 100 H540 C500 330 560 560 470 924 H100 Z" fill="url(#bgL)"/>
-      <rect x="100" y="100" width="824" height="420" fill="url(#gloss)"/>
+      <!-- Dämmerungshimmel -->
+      <rect x="100" y="100" width="824" height="824" fill="url(#sky)"/>
+      <!-- Zwei Gipfel mit Schnee -->
+      <path d="M100 640 L330 228 L470 470 L560 380 L700 210 L924 600 V924 H100 Z" fill="url(#peakR)"/>
+      <path d="M100 660 L330 228 L560 640 Z" fill="url(#peakL)"/>
+      <path d="M330 228 L388 332 L356 316 L334 348 L306 314 L274 330 Z" fill="#F4F1E8"/>
+      <path d="M700 210 L762 318 L728 302 L704 334 L676 300 L642 316 Z" fill="#F4F1E8"/>
+      <!-- Tannen an den Rändern -->
+      <g fill="#0C2226">
+        <path d="M140 760 L176 600 L212 760 Z M150 690 L176 560 L202 690 Z M158 620 L176 520 L194 620 Z"/>
+        <path d="M196 780 L226 650 L256 780 Z M204 720 L226 610 L248 720 Z"/>
+        <path d="M812 760 L848 600 L884 760 Z M822 690 L848 560 L874 690 Z M830 620 L848 520 L866 620 Z"/>
+        <path d="M768 780 L798 650 L828 780 Z M776 720 L798 610 L820 720 Z"/>
+      </g>
+      <!-- Zickzack-Boden -->
+      <rect x="100" y="800" width="824" height="124" fill="url(#chevron)"/>
     </g>
   </g>
 
-  <g transform="translate(0,48)">
   <!-- Linkes Fenster -->
   <g filter="url(#shadow)">
-    <rect x="178" y="300" width="318" height="430" rx="38" fill="url(#paneL)"/>
-    <!-- Ordner-Symbol im Kopf -->
-    <path d="M214 342 h44 l14 14 h52 a10 10 0 0 1 10 10 v42 a10 10 0 0 1 -10 10 h-110 a10 10 0 0 1 -10 -10 v-56 a10 10 0 0 1 10 -10 z" fill="#3FA9F5"/>
-    <rect x="348" y="364" width="112" height="18" rx="9" fill="#B8D4F2"/>
-    <rect x="214" y="456" width="246" height="34" rx="12" fill="#2E9BF0"/>
-    <rect x="214" y="512" width="210" height="20" rx="10" fill="#C9DDF3"/>
-    <rect x="214" y="560" width="230" height="20" rx="10" fill="#C9DDF3"/>
-    <rect x="214" y="608" width="180" height="20" rx="10" fill="#C9DDF3"/>
-    <rect x="214" y="656" width="200" height="20" rx="10" fill="#C9DDF3"/>
+    <rect x="218" y="430" width="282" height="352" rx="34" fill="url(#paneL)"/>
+    <path d="M250 466 h40 l12 12 h46 a9 9 0 0 1 9 9 v36 a9 9 0 0 1 -9 9 h-98 a9 9 0 0 1 -9 -9 v-48 a9 9 0 0 1 9 -9 z" fill="#2D6B6A"/>
+    <rect x="378" y="486" width="94" height="16" rx="8" fill="#C9D6D0"/>
+    <rect x="250" y="560" width="222" height="30" rx="11" fill="#2D6B6A"/>
+    <rect x="250" y="610" width="186" height="18" rx="9" fill="#D3DDD8"/>
+    <rect x="250" y="652" width="206" height="18" rx="9" fill="#D3DDD8"/>
+    <rect x="250" y="694" width="160" height="18" rx="9" fill="#D3DDD8"/>
+    <rect x="250" y="736" width="180" height="18" rx="9" fill="#D3DDD8"/>
   </g>
 
   <!-- Rechtes Fenster -->
   <g filter="url(#shadow)">
-    <rect x="528" y="300" width="318" height="430" rx="38" fill="url(#paneR)"/>
-    <path d="M564 342 h44 l14 14 h52 a10 10 0 0 1 10 10 v42 a10 10 0 0 1 -10 10 h-110 a10 10 0 0 1 -10 -10 v-56 a10 10 0 0 1 10 -10 z" fill="#2F6FE0"/>
-    <rect x="698" y="364" width="112" height="18" rx="9" fill="#AFC4EA"/>
-    <rect x="564" y="464" width="200" height="20" rx="10" fill="#BFD0EE"/>
-    <rect x="564" y="512" width="236" height="20" rx="10" fill="#BFD0EE"/>
-    <rect x="564" y="560" width="170" height="20" rx="10" fill="#BFD0EE"/>
-    <rect x="564" y="608" width="214" height="20" rx="10" fill="#BFD0EE"/>
-    <rect x="564" y="656" width="150" height="20" rx="10" fill="#BFD0EE"/>
+    <rect x="524" y="430" width="282" height="352" rx="34" fill="url(#paneR)"/>
+    <path d="M556 466 h40 l12 12 h46 a9 9 0 0 1 9 9 v36 a9 9 0 0 1 -9 9 h-98 a9 9 0 0 1 -9 -9 v-48 a9 9 0 0 1 9 -9 z" fill="#1F3A44"/>
+    <rect x="684" y="486" width="94" height="16" rx="8" fill="#CFCDBF"/>
+    <rect x="556" y="568" width="180" height="18" rx="9" fill="#D8D6CA"/>
+    <rect x="556" y="610" width="212" height="18" rx="9" fill="#D8D6CA"/>
+    <rect x="556" y="652" width="150" height="18" rx="9" fill="#D8D6CA"/>
+    <rect x="556" y="694" width="194" height="18" rx="9" fill="#D8D6CA"/>
+    <rect x="556" y="736" width="134" height="18" rx="9" fill="#D8D6CA"/>
   </g>
 
-  <!-- Kopier-Pfeil von links nach rechts -->
-  <g filter="url(#shadow)">
-    <path d="M330 262 C 400 170, 590 160, 676 236" fill="none" stroke="url(#arrow)" stroke-width="40" stroke-linecap="round"/>
-    <path d="M640 182 L 712 262 L 612 282 Z" fill="#FF7A1A" stroke="#FF7A1A" stroke-width="16" stroke-linejoin="round"/>
-  </g>
+  <!-- Eule auf den beiden Fenstern -->
+  <g filter="url(#shadow)" transform="translate(512,0)">
+    <!-- Körper -->
+    <path d="M-78 436 C -96 360, -84 300, -58 272 L -66 222 L -26 258 C -10 252, 10 252, 26 258 L 66 222 L 58 272 C 84 300, 96 360, 78 436 Z" fill="#6B4A2E"/>
+    <!-- Brust -->
+    <path d="M-50 436 C -58 390, -40 350, 0 344 C 40 350, 58 390, 50 436 Z" fill="#C9A274"/>
+    <g fill="#8A6440">
+      <path d="M-26 380 l8 10 l8 -10 z M10 380 l8 10 l8 -10 z M-10 404 l8 10 l8 -10 z M-34 410 l8 10 l8 -10 z M26 410 l8 10 l8 -10 z"/>
+    </g>
+    <!-- Gesichtsscheibe -->
+    <path d="M-62 304 C -62 274, -30 266, 0 288 C 30 266, 62 274, 62 304 C 62 334, 30 348, 0 334 C -30 348, -62 334, -62 304 Z" fill="#E9D9BE"/>
+    <!-- Augen -->
+    <circle cx="-30" cy="304" r="24" fill="#F2B632"/>
+    <circle cx="30" cy="304" r="24" fill="#F2B632"/>
+    <circle cx="-30" cy="304" r="12" fill="#141414"/>
+    <circle cx="30" cy="304" r="12" fill="#141414"/>
+    <circle cx="-25" cy="299" r="4" fill="#FFFFFF"/>
+    <circle cx="35" cy="299" r="4" fill="#FFFFFF"/>
+    <!-- Schnabel -->
+    <path d="M-10 322 L 10 322 L 0 344 Z" fill="#3A2A1A"/>
+    <!-- Krallen auf den Fensterkanten -->
+    <g fill="#3A2A1A">
+      <rect x="-48" y="428" width="10" height="16" rx="5"/><rect x="-34" y="428" width="10" height="16" rx="5"/>
+      <rect x="24" y="428" width="10" height="16" rx="5"/><rect x="38" y="428" width="10" height="16" rx="5"/>
+    </g>
   </g>
 </svg>
