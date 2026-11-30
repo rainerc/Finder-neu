@@ -100,6 +100,7 @@ private struct ShortcutSettings: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Alle zurücksetzen") { settings.resetAllShortcuts() }
+                HelpButton(topic: "tastenkuerzel")
             }
             .padding(10)
         }

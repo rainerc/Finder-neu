@@ -278,3 +278,31 @@
 "Schreibtisch" = "Desktop";
 "Dokumente" = "Documents";
 "Zuletzt besucht" = "Recently Visited";
+
+/* Hilfe-System (HelpView, HelpCenter, Hilfe-Menü) */
+"Twinfold-Hilfe" = "Twinfold Help";
+"Tastenkürzel-Übersicht" = "Keyboard Shortcuts";
+"Erste Schritte" = "Getting Started";
+"Probleme lösen" = "Troubleshooting";
+"Diagnose" = "Diagnostics";
+"Hilfe durchsuchen" = "Search Help";
+"Keine Treffer" = "No Results";
+"Treffer" = "Results";
+"Thema auswählen" = "Select a Topic";
+"Kürzel, die du in den Einstellungen geändert hast, sind hier schon berücksichtigt." = "Shortcuts you changed in Settings are already reflected here.";
+"Tastenkürzel ändern …" = "Change Shortcuts …";
+"Hilfe zu diesem Thema" = "Help on This Topic";
+"Hilfe nicht gefunden" = "Help Not Found";
+"Die Hilfedateien fehlen in der App. Bitte die App mit ./scripts/build-app.sh bauen." = "The help files are missing from the app. Please build the app with ./scripts/build-app.sh.";
+"(ohne Kürzel)" = "(no shortcut)";
+"Hilfe" = "Help";
+"Neu und Ablage" = "New and File";
+"Bearbeiten und Auswahl" = "Edit and Selection";
+"Dateiaktionen" = "File Actions";
+"Archive" = "Archives";
+"Zwei Fenster und Tabs" = "Two Panes and Tabs";
+"Vergleichen und Aufräumen" = "Compare and Clean Up";
+"Ansicht" = "View";
+"Leisten und Ablagen" = "Bars and Shelves";
+"Weitere" = "More";
+"Sonstige" = "Other";

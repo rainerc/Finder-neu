@@ -31,6 +31,7 @@ cp Support/Info.plist "$PLIST"
 cp Support/FinderErsatz.sdef "$APP/Contents/Resources/"   # AppleScript-Schnittstelle (Hookmark)
 cp Support/AppIcon.icns "$APP/Contents/Resources/"        # App-Icon (Quelle: Support/Icon/AppIcon.svg)
 cp -R Support/Localization/*.lproj "$APP/Contents/Resources/"   # Sprachen (de = Ausgangssprache, en)
+cp -R Support/Help "$APP/Contents/Resources/"   # Hilfe (Hilfe → Twinfold-Hilfe, ⌘?): Markdown je Sprache
 for STRINGS in "$APP"/Contents/Resources/*.lproj/*.strings; do
   plutil -lint -s "$STRINGS" || { echo "✗ Übersetzungsdatei fehlerhaft: $STRINGS"; false; }
 done
