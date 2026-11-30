@@ -113,7 +113,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .togglePanePreview: String(localized: "Vorschaubereich unten")
         case .toggleHidden: String(localized: "Unsichtbare Dateien ein/aus")
         case .reload: String(localized: "Aktualisieren")
-        case .help: String(localized: "Twinfold-Hilfe")
+        case .help: String(localized: "TwinFolders-Hilfe")
         }
     }
 

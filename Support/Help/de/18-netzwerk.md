@@ -10,11 +10,11 @@ Unter **Netzwerk** in der Seitenleiste erscheinen Server im lokalen Netz (z. B. 
 - **Mit Server verbinden**: {{key:connectServer}}, Adresse wie `smb://nas.local/Daten`
 - **Trennen**: Rechtsklick auf die Freigabe in der Seitenleiste
 
-> Beim ersten Start fragt macOS, ob Twinfold auf das lokale Netzwerk zugreifen darf – das ist für die Serversuche nötig.
+> Beim ersten Start fragt macOS, ob TwinFolders auf das lokale Netzwerk zugreifen darf – das ist für die Serversuche nötig.
 
 ## FTP und SFTP
 
-Twinfold kann einen FTP-, FTPS- oder SFTP-Server direkt in einem der beiden Fenster zeigen.
+TwinFolders kann einen FTP-, FTPS- oder SFTP-Server direkt in einem der beiden Fenster zeigen.
 
 1. {{key:connectRemote}} öffnet die Verbindungsverwaltung.
 2. Verbindung anlegen (Server, Benutzer, Passwort, Startordner) – Passwörter liegen sicher im Schlüsselbund.

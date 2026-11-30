@@ -1,8 +1,8 @@
-# Twinfold weitergeben (Developer ID + Notarisierung)
+# TwinFolders weitergeben (Developer ID + Notarisierung)
 
 Der Mac App Store kommt nicht infrage: er verlangt die App-Sandbox, und damit gingen
 Festplattenvollzugriff, Befehlszeile, Terminal-Steuerung, SFTP/FTP über die Systemwerkzeuge,
-Netzwerk-Einhängen und die Knopfleiste verloren. Stattdessen wird Twinfold wie Path Finder
+Netzwerk-Einhängen und die Knopfleiste verloren. Stattdessen wird TwinFolders wie Path Finder
 als signierte, von Apple notarisierte DMG verteilt.
 
 ## Einmalig einrichten
@@ -25,7 +25,7 @@ als signierte, von Apple notarisierte DMG verteilt.
 cd ~/finder-neu && git pull && ./scripts/release.sh 1.0
 ```
 
-Ergebnis: `build/release/Twinfold-1.0.dmg` (+ `.sha256`). Das Skript baut, signiert mit Hardened Runtime
+Ergebnis: `build/release/TwinFolders-1.0.dmg` (+ `.sha256`). Das Skript baut, signiert mit Hardened Runtime
 und Zeitstempel, lässt App und DMG notarisieren, heftet die Tickets an und prüft mit `spctl` wie Gatekeeper.
 Bei abgelehnter Notarisierung zeigt es Apples Protokoll.
 
@@ -36,6 +36,6 @@ Nur signieren, ohne Notarisierung (Test): `./scripts/release.sh 1.0 --no-notariz
 - Die tägliche Arbeitsversion baut weiter `./scripts/build-app.sh` (Apple-Development-Zertifikat).
   Die Developer-ID-Version hat eine andere Signatur → macOS fragt Berechtigungen (Festplattenvollzugriff)
   für sie einmal neu ab.
-- Entitlements: `Support/Twinfold.entitlements` (Apple Events für Terminal/Finder; ohne sie blockiert die
+- Entitlements: `Support/TwinFolders.entitlements` (Apple Events für Terminal/Finder; ohne sie blockiert die
   Hardened Runtime diese Steuerung).
 - Bundle-ID: `de.clodius.twinfold` (bis 27.11. `com.example.FinderErsatz`; Einstellungen werden beim ersten Start per `DefaultsMigration` übernommen).

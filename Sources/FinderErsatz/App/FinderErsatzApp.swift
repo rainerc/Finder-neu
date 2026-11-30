@@ -40,7 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
         // Eigene Tabs statt macOS-Fenster-Tabs (sonst Konflikt mit ⌘T).
         NSWindow.allowsAutomaticWindowTabbing = false
-        // Twinfold-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
+        // TwinFolders-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
         MenuBarController.shared.appDelegate = self
         MenuBarController.shared.apply()
     }
@@ -66,7 +66,7 @@ struct FinderErsatzApp: App {
     @State private var browser = BrowserState()
 
     var body: some Scene {
-        WindowGroup("Twinfold") {
+        WindowGroup("TwinFolders") {
             ContentView()
                 .environment(browser)
                 .onAppear { appDelegate.browser = browser }
@@ -81,8 +81,8 @@ struct FinderErsatzApp: App {
                 .environment(browser.settings)
         }
 
-        // Hilfe (Hilfe → Twinfold-Hilfe, ⌘?) – Inhalte in Support/Help/<Sprache>/*.md
-        Window("Twinfold-Hilfe", id: HelpCenter.windowID) {
+        // Hilfe (Hilfe → TwinFolders-Hilfe, ⌘?) – Inhalte in Support/Help/<Sprache>/*.md
+        Window("TwinFolders-Hilfe", id: HelpCenter.windowID) {
             HelpView()
                 .environment(browser.settings)
         }
@@ -296,7 +296,7 @@ struct BrowserCommands: Commands {
                 item(.manageWorkspaces) { browser.showWorkspaces = true }
             }
         }
-        // Ersetzt den Standardeintrag („Hilfe für Twinfold ist nicht verfügbar“)
+        // Ersetzt den Standardeintrag („Hilfe für TwinFolders ist nicht verfügbar“)
         CommandGroup(replacing: .help) {
             item(.help) { openHelp() }
             Button("Tastenkürzel-Übersicht") { openHelp(topic: "tastenkuerzel") }
@@ -360,7 +360,7 @@ extension NSApplication {
         BrowserState.current?.activePane.currentURL.path ?? ""
     }
 
-    /// Diagnose: `osascript -e 'tell application "/Applications/Twinfold.app" to get debug info'`
+    /// Diagnose: `osascript -e 'tell application "/Applications/TwinFolders.app" to get debug info'`
     @objc var scriptingDebugInfo: String {
         guard let browser = BrowserState.current else { return "BrowserState.current = nil (Fenster noch nicht erschienen?)" }
         let pane = browser.activePane

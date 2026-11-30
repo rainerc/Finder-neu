@@ -15,4 +15,4 @@
 - **Zurücklegen**: {{key:putBack}}, Knopf im Hinweisbalken oder Kontextmenü (im Papierkorb macht auch {{key:trash}} das). Fehlende Ordner werden wieder angelegt; gibt es den Namen schon, heißt das Objekt „Name 2“.
 - **Papierkorb entleeren**: {{key:emptyTrash}} – leert nach einer Rückfrage alle Papierkörbe, auch die auf externen Laufwerken.
 
-> Den ursprünglichen Ort kennt Twinfold für alles, was du mit Twinfold oder dem Finder gelöscht hast.
+> Den ursprünglichen Ort kennt TwinFolders für alles, was du mit TwinFolders oder dem Finder gelöscht hast.

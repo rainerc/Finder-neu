@@ -3,7 +3,7 @@
 @section: Basics
 @keywords: welcome, overview, introduction, Full Disk Access, layout
 
-Twinfold is a file manager for macOS with **two panes side by side**. Each pane shows a folder – so you can copy, move and compare files without shuffling windows around.
+TwinFolders is a file manager for macOS with **two panes side by side**. Each pane shows a folder – so you can copy, move and compare files without shuffling windows around.
 
 ## The window
 
@@ -30,7 +30,7 @@ Twinfold is a file manager for macOS with **two panes side by side**. Each pane 
 
 ## Access to all files
 
-So Twinfold can read protected folders, external drives and network volumes without asking, allow it in **System Settings → Privacy & Security → Full Disk Access**. More under [Troubleshooting](help:probleme).
+So TwinFolders can read protected folders, external drives and network volumes without asking, allow it in **System Settings → Privacy & Security → Full Disk Access**. More under [Troubleshooting](help:probleme).
 
 ## Read on
 

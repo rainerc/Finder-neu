@@ -118,7 +118,7 @@ extension BrowserState {
             }
             await progress(Int64(urls.count), Int64(urls.count), "")
             if !failures.isEmpty {
-                throw NSError(domain: "Twinfold", code: 1, userInfo: [NSLocalizedDescriptionKey:
+                throw NSError(domain: "TwinFolders", code: 1, userInfo: [NSLocalizedDescriptionKey:
                     String(localized: "Nicht gelöscht:") + "\n" + failures.prefix(20).joined(separator: "\n")])
             }
         }

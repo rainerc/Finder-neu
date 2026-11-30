@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Das Hilfefenster (Hilfe → Twinfold-Hilfe, ⌘?): Themen links, durchsuchbar, Inhalt rechts.
+/// Das Hilfefenster (Hilfe → TwinFolders-Hilfe, ⌘?): Themen links, durchsuchbar, Inhalt rechts.
 struct HelpView: View {
     @Environment(AppSettings.self) private var settings
     @State private var help = HelpCenter.shared

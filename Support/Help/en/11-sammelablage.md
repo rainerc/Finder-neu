@@ -21,6 +21,6 @@ Like Yoink, there is also a small floating shelf at the edge of the screen that 
 - It appears automatically when you **shake a file briefly** while dragging it (or, if you prefer, on every drag).
 - The menu bar icon shows and hides it; right-click opens a menu.
 - Show/hide also with {{key:toggleDropShelf}}.
-- While it is on, Twinfold keeps running when you close the last window.
+- While it is on, TwinFolders keeps running when you close the last window.
 
 Both places share the same Stash – whatever you collect on the floating shelf is in the bar as well.

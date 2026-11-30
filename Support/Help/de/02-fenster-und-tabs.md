@@ -35,8 +35,8 @@ Ein Arbeitsbereich speichert beide Seiten mit allen Tabs, Ansichten, dem aktiven
 2. Menü **Fenster → Arbeitsbereiche → Arbeitsbereich sichern …** und einen Namen vergeben.
 3. Später über dasselbe Menü, die Seitenleiste („Arbeitsbereiche“) oder `⌃⌘1` bis `⌃⌘9` wieder laden.
 
-Fehlt ein gespeicherter Ordner inzwischen, öffnet Twinfold den nächsten vorhandenen übergeordneten Ordner. Umbenennen, sortieren und löschen unter **Arbeitsbereiche verwalten …**.
+Fehlt ein gespeicherter Ordner inzwischen, öffnet TwinFolders den nächsten vorhandenen übergeordneten Ordner. Umbenennen, sortieren und löschen unter **Arbeitsbereiche verwalten …**.
 
 ## Letzter Stand beim Start
 
-Twinfold merkt sich beim Beenden beide Fenster mit allen Tabs und stellt sie beim nächsten Start wieder her. Abschalten in den [Einstellungen](help:einstellungen).
+TwinFolders merkt sich beim Beenden beide Fenster mit allen Tabs und stellt sie beim nächsten Start wieder her. Abschalten in den [Einstellungen](help:einstellungen).

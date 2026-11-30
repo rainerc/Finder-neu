@@ -27,7 +27,7 @@ The **clock icon** next to the path bar lists the folders you visited recently (
 
 ## From the Dock
 
-- **Right-click the Twinfold icon in the Dock**: Downloads, Desktop, Documents, your favorites and recently visited folders – your choice opens in the active pane.
+- **Right-click the TwinFolders icon in the Dock**: Downloads, Desktop, Documents, your favorites and recently visited folders – your choice opens in the active pane.
 - **Drag folders onto the Dock icon**: the first folder opens in the active pane, further ones in new tabs. For files, the enclosing folder opens with the file selected.
 
 ## More ways

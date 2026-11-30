@@ -20,7 +20,7 @@ For a quick look without a dialog: {{key:markDifferences}} selects everything in
 
 ## Duplicate files
 
-{{key:findDuplicates}} (Go menu) searches the folders of both panes (including subfolders) for duplicate files – by content (exact), by name, or by name and size. Results are shown in groups; “Mark all except oldest/newest” selects the extra copies so you can move them to the Trash (can be undone). Twinfold won't let you delete an entire group.
+{{key:findDuplicates}} (Go menu) searches the folders of both panes (including subfolders) for duplicate files – by content (exact), by name, or by name and size. Results are shown in groups; “Mark all except oldest/newest” selects the extra copies so you can move them to the Trash (can be undone). TwinFolders won't let you delete an entire group.
 
 ## Size browser
 

@@ -47,7 +47,7 @@ final class DropShelfController: NSObject {
     }
 
     private func install() {
-        // Ist das Twinfold-Symbol in der Menüleiste an, stehen die Ablage-Befehle dort – kein zweites Symbol
+        // Ist das TwinFolders-Symbol in der Menüleiste an, stehen die Ablage-Befehle dort – kein zweites Symbol
         if MenuBarController.isEnabled, let statusItem {
             NSStatusBar.system.removeStatusItem(statusItem)
             self.statusItem = nil
@@ -214,14 +214,14 @@ final class DropShelfController: NSObject {
         let menu = NSMenu()
         for entry in menuItems() { menu.addItem(entry) }
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "Twinfold öffnen")) { DropShelfController.openMainWindow() })
-        menu.addItem(item(String(localized: "Twinfold beenden")) { NSApp.terminate(nil) })
+        menu.addItem(item(String(localized: "TwinFolders öffnen")) { DropShelfController.openMainWindow() })
+        menu.addItem(item(String(localized: "TwinFolders beenden")) { NSApp.terminate(nil) })
         statusItem?.menu = menu
         statusItem?.button?.performClick(nil)
         statusItem?.menu = nil
     }
 
-    /// Ablage-Befehle (Anzahl, zeigen/ausblenden, automatisch zeigen, leeren) – auch fürs Twinfold-Menüleisten-Symbol
+    /// Ablage-Befehle (Anzahl, zeigen/ausblenden, automatisch zeigen, leeren) – auch fürs TwinFolders-Menüleisten-Symbol
     func menuItems() -> [NSMenuItem] {
         var items: [NSMenuItem] = []
         let count = DropStack.shared.items.count
@@ -327,7 +327,7 @@ struct DropShelfView: View {
                     if let browser = BrowserState.current {
                         Button("Ins aktive Fenster kopieren", systemImage: "doc.on.doc") { browser.transferDropStack(move: false) }
                             .labelStyle(.iconOnly)
-                            .help("In den Ordner des aktiven Twinfold-Fensters kopieren")
+                            .help("In den Ordner des aktiven TwinFolders-Fensters kopieren")
                     }
                     Button("Leeren", systemImage: "xmark.bin") { stack.clear() }
                         .labelStyle(.iconOnly)
@@ -381,7 +381,7 @@ private struct ShelfRow: View {
         .draggable(url)
         .contextMenu {
             Button("Öffnen") { NSWorkspace.shared.open(url) }
-            Button("Im Twinfold zeigen") {
+            Button("Im TwinFolders zeigen") {
                 DropShelfController.openMainWindow()
                 BrowserState.current?.revealDropStackItem(url)
             }

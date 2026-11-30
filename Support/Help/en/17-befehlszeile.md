@@ -7,7 +7,7 @@
 
 Below the panes there is a command line (turn it on in [Settings](help:einstellungen), focus it with {{key:commandLine}}). Commands run in your shell in the active pane's folder; the output appears below.
 
-Placeholders Twinfold replaces before running:
+Placeholders TwinFolders replaces before running:
 
 | Placeholder | Becomes |
 |---|---|
@@ -35,7 +35,7 @@ The button bar above the panes ({{key:toggleButtonBar}}) starts programs and scr
 
 ## Git
 
-If the folder is inside a Git project, the list shows each file's status and the pane title shows the branch. This needs Git (Xcode command line tools or Homebrew) – if it's missing, Twinfold offers to install it.
+If the folder is inside a Git project, the list shows each file's status and the pane title shows the branch. This needs Git (Xcode command line tools or Homebrew) – if it's missing, TwinFolders offers to install it.
 
 ## Log
 

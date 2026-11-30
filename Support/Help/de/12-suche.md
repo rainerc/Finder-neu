@@ -36,4 +36,4 @@ Eine Suche, die du öfter brauchst, sicherst du mit **Sichern …** in der Suchl
 - Ändern: Rechtsklick → **Suchkriterien bearbeiten …**, danach „Änderungen sichern“
 - **Zuletzt benutzt** ({{key:recents}}) und die **Tags** in der Seitenleiste funktionieren genauso.
 
-> Netzwerkfreigaben sind meist nicht von Spotlight indiziert. Dort prüft Twinfold jede Datei selbst – das dauert länger, findet aber zuverlässig.
+> Netzwerkfreigaben sind meist nicht von Spotlight indiziert. Dort prüft TwinFolders jede Datei selbst – das dauert länger, findet aber zuverlässig.

@@ -7,7 +7,7 @@
 
 Unter den Fenstern gibt es eine Befehlszeile (einschalten in den [Einstellungen](help:einstellungen), Fokus mit {{key:commandLine}}). Befehle laufen in deiner Shell im Ordner des aktiven Fensters; die Ausgabe erscheint darunter.
 
-Platzhalter, die Twinfold vor dem Ausführen ersetzt:
+Platzhalter, die TwinFolders vor dem Ausführen ersetzt:
 
 | Platzhalter | Wird zu |
 |---|---|
@@ -35,7 +35,7 @@ Die Knopfleiste über den Fenstern ({{key:toggleButtonBar}}) startet Programme u
 
 ## Git
 
-Liegt der Ordner in einem Git-Projekt, zeigt die Liste den Status jeder Datei und der Ordnertitel den Branch. Dafür braucht es Git (Xcode-Befehlszeilenwerkzeuge oder Homebrew) – fehlt es, bietet Twinfold die Installation an.
+Liegt der Ordner in einem Git-Projekt, zeigt die Liste den Status jeder Datei und der Ordnertitel den Branch. Dafür braucht es Git (Xcode-Befehlszeilenwerkzeuge oder Homebrew) – fehlt es, bietet TwinFolders die Installation an.
 
 ## Protokoll
 

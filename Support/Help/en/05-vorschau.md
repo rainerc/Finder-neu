@@ -7,7 +7,7 @@
 
 Space or {{key:quickLook}} shows the selected file in macOS Quick Look. Use the arrow keys to move through the list; the preview follows.
 
-For **folders**, Space shows Twinfold's own fast overview of the contents (one level). Reason: Quick Look extensions such as XRay scan the whole folder tree, which can take minutes for large folders. You can still get the full Quick Look view:
+For **folders**, Space shows TwinFolders's own fast overview of the contents (one level). Reason: Quick Look extensions such as XRay scan the whole folder tree, which can take minutes for large folders. You can still get the full Quick Look view:
 
 - ⇧-Space or {{key:systemQuickLook}}
 - the button in the preview window

@@ -1,4 +1,4 @@
-/* Twinfold – englische Übersetzung. Schlüssel = deutscher Originaltext. Runde 1: Menüs und Befehle. */
+/* TwinFolders – englische Übersetzung. Schlüssel = deutscher Originaltext. Runde 1: Menüs und Befehle. */
 
 "Neuer Tab" = "New Tab";
 "Neuer Ordner" = "New Folder";
@@ -280,20 +280,20 @@
 "Zuletzt besucht" = "Recently Visited";
 
 /* Menüleisten-Symbol (MenuBarController) und Sammelablage-Menü */
-"Twinfold zeigen" = "Show Twinfold";
-"Twinfold öffnen" = "Open Twinfold";
-"Twinfold beenden" = "Quit Twinfold";
+"TwinFolders zeigen" = "Show TwinFolders";
+"TwinFolders öffnen" = "Open TwinFolders";
+"TwinFolders beenden" = "Quit TwinFolders";
 "1 Datei in der Sammelablage" = "1 file in the Stash";
 "%lld Dateien in der Sammelablage" = "%lld files in the Stash";
 "Ablage zeigen" = "Show Stash";
 "Ablage ausblenden" = "Hide Stash";
 "Automatisch zeigen" = "Show Automatically";
 "Sammelablage leeren" = "Clear Stash";
-"Twinfold-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)" = "Twinfold icon in the menu bar (app stays reachable without a window)";
+"TwinFolders-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)" = "TwinFolders icon in the menu bar (app stays reachable without a window)";
 "Schwebende Ablage (wie Yoink, auch ohne App-Fenster)" = "Floating Stash (like Yoink, even without an app window)";
-"Menü mit Twinfold zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht." = "Menu with Show Twinfold, New Tab, Downloads, favorites and recently visited folders. Closing the last window then does not quit the app.";
+"Menü mit TwinFolders zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht." = "Menu with Show TwinFolders, New Tab, Downloads, favorites and recently visited folders. Closing the last window then does not quit the app.";
 /* Hilfe-System (HelpView, HelpCenter, Hilfe-Menü) */
-"Twinfold-Hilfe" = "Twinfold Help";
+"TwinFolders-Hilfe" = "TwinFolders Help";
 "Tastenkürzel-Übersicht" = "Keyboard Shortcuts";
 "Erste Schritte" = "Getting Started";
 "Probleme lösen" = "Troubleshooting";

@@ -21,6 +21,6 @@ Wie bei Yoink gibt es zusätzlich eine kleine schwebende Ablage am Bildschirmran
 - Sie erscheint automatisch, wenn du eine Datei beim Ziehen **kurz hin und her schüttelst** (oder wahlweise bei jedem Ziehen).
 - Das Symbol in der Menüleiste zeigt und versteckt sie; Rechtsklick öffnet ein Menü.
 - Ein-/ausblenden auch mit {{key:toggleDropShelf}}.
-- Ist sie eingeschaltet, läuft Twinfold weiter, wenn du das letzte Fenster schließt.
+- Ist sie eingeschaltet, läuft TwinFolders weiter, wenn du das letzte Fenster schließt.
 
 Die Sammelablage gehört zu beiden Orten – was du in der schwebenden Ablage sammelst, steht auch in der Leiste.

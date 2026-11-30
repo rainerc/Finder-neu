@@ -8,14 +8,14 @@
 macOS protects many locations (Desktop, Documents, external drives, network volumes). The easiest fix:
 
 1. Open **System Settings → Privacy & Security → Full Disk Access**.
-2. Turn on Twinfold (if it's missing, add it with “+” from the Applications folder).
-3. Quit and relaunch Twinfold.
+2. Turn on TwinFolders (if it's missing, add it with “+” from the Applications folder).
+3. Quit and relaunch TwinFolders.
 
 Full Disk Access also covers network volumes and removable drives.
 
 ## Space on a folder takes forever
 
-Quick Look extensions such as XRay scan the whole folder tree. That's why Space shows Twinfold's own fast overview; Quick Look is available with ⇧-Space or {{key:systemQuickLook}}. See [Preview](help:vorschau).
+Quick Look extensions such as XRay scan the whole folder tree. That's why Space shows TwinFolders's own fast overview; Quick Look is available with ⇧-Space or {{key:systemQuickLook}}. See [Preview](help:vorschau).
 
 ## Function keys do nothing
 

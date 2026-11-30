@@ -27,7 +27,7 @@ Das **Uhr-Symbol** neben der Pfadleiste listet die zuletzt besuchten Ordner (bei
 
 ## Aus dem Dock
 
-- **Rechtsklick auf das Twinfold-Symbol im Dock**: Downloads, Schreibtisch, Dokumente, deine Favoriten und die zuletzt besuchten Ordner – die Auswahl öffnet im aktiven Fenster.
+- **Rechtsklick auf das TwinFolders-Symbol im Dock**: Downloads, Schreibtisch, Dokumente, deine Favoriten und die zuletzt besuchten Ordner – die Auswahl öffnet im aktiven Fenster.
 - **Ordner auf das Dock-Symbol ziehen**: der erste Ordner öffnet im aktiven Fenster, weitere in neuen Tabs. Bei Dateien öffnet sich der enthaltende Ordner mit der Datei ausgewählt.
 
 ## Weitere Wege

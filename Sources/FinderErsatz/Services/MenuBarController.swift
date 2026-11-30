@@ -1,15 +1,15 @@
 import AppKit
 
-/// Twinfold-Symbol in der Menüleiste: Twinfold ist immer mit einem Klick erreichbar, auch wenn kein Fenster offen ist
+/// TwinFolders-Symbol in der Menüleiste: TwinFolders ist immer mit einem Klick erreichbar, auch wenn kein Fenster offen ist
 /// (das Dock-Symbol lässt sich nicht neben den Papierkorb legen – diese Seite reserviert macOS).
-/// Menü: Twinfold zeigen, Neuer Tab, Orte/Favoriten/Zuletzt besucht (wie das Dock-Menü), Sammelablage, Beenden.
+/// Menü: TwinFolders zeigen, Neuer Tab, Orte/Favoriten/Zuletzt besucht (wie das Dock-Menü), Sammelablage, Beenden.
 /// Ist das Symbol an, übernimmt es auch die Einträge der schwebenden Ablage – dann gibt es nur ein Symbol.
 @MainActor
 final class MenuBarController: NSObject, NSMenuDelegate {
     static let shared = MenuBarController()
 
     static let enabledKey = "menuBar.enabled"
-    /// Standard an (Rainers Wunsch: Twinfold immer schnell erreichbar)
+    /// Standard an (Rainers Wunsch: TwinFolders immer schnell erreichbar)
     static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
 
     /// Wird im `applicationDidFinishLaunching` gesetzt (`NSApp.delegate` ist bei SwiftUI nicht der eigene AppDelegate)
@@ -27,10 +27,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func install() {
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Twinfold")
+        let image = NSImage(systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "TwinFolders")
         image?.isTemplate = true
         item.button?.image = image
-        item.button?.toolTip = "Twinfold"
+        item.button?.toolTip = "TwinFolders"
         let menu = NSMenu()
         menu.delegate = self   // Inhalt wird bei jedem Öffnen neu gebaut (Favoriten, Zuletzt besucht)
         item.menu = menu
@@ -47,7 +47,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
-        menu.addItem(ClosureMenuItem(title: String(localized: "Twinfold zeigen"), image: MenuEntry.symbol("macwindow")) {
+        menu.addItem(ClosureMenuItem(title: String(localized: "TwinFolders zeigen"), image: MenuEntry.symbol("macwindow")) {
             DropShelfController.openMainWindow()
         })
         menu.addItem(ClosureMenuItem(title: String(localized: "Neuer Tab"), image: MenuEntry.symbol("plus.square.on.square")) { [weak self] in
@@ -67,7 +67,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem(title: String(localized: "Twinfold beenden"), image: nil) {
+        menu.addItem(ClosureMenuItem(title: String(localized: "TwinFolders beenden"), image: nil) {
             NSApp.terminate(nil)
         })
     }

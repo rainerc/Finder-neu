@@ -3,7 +3,7 @@
 @section: Search and Organize
 @keywords: regular expression, regex, pattern, replace, groups, workshop, assistant, guide
 
-Regular expressions are search patterns for text – such as “all names that start with a date”. Twinfold helps you build them without knowing the syntax.
+Regular expressions are search patterns for text – such as “all names that start with a date”. TwinFolders helps you build them without knowing the syntax.
 
 ## Where to find it
 
@@ -12,7 +12,7 @@ Regular expressions are search patterns for text – such as “all names that s
 
 ## Three tabs
 
-1. **Workshop**: pattern with colored syntax, replacement, and your real file names as test text. On the right, Twinfold explains every part of the pattern and shows matches with their groups. Insert building blocks and templates with a click; Twinfold can also derive a pattern from example names. Warnings point out problems (no match, duplicate or empty names, missing group).
+1. **Workshop**: pattern with colored syntax, replacement, and your real file names as test text. On the right, TwinFolders explains every part of the pattern and shows matches with their groups. Insert building blocks and templates with a click; TwinFolders can also derive a pattern from example names. Warnings point out problems (no match, duplicate or empty names, missing group).
 2. **Assistant**: pick a goal such as “reorder a date”, “swap parts” or “contains both words”, fill in a few fields – and get the pattern with explanation and preview. “Refine in Workshop” hands it over for further editing.
 3. **Guide & Examples**: an introduction in eight chapters with examples you can try right on your file names.
 

@@ -15,4 +15,4 @@ Open the Trash via **Places → Trash** in the sidebar or {{key:showTrash}}. A b
 - **Put back**: {{key:putBack}}, the button in the banner or the context menu (inside the Trash, {{key:trash}} does it too). Missing folders are recreated; if the name is taken, the item becomes “Name 2”.
 - **Empty Trash**: {{key:emptyTrash}} – after asking, empties all Trash folders, including those on external drives.
 
-> Twinfold knows the original location of everything you deleted with Twinfold or the Finder.
+> TwinFolders knows the original location of everything you deleted with TwinFolders or the Finder.
