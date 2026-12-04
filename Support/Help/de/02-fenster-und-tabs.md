@@ -39,4 +39,4 @@ Fehlt ein gespeicherter Ordner inzwischen, öffnet TwinPanes den nächsten vorha
 
 ## Letzter Stand beim Start
 
-TwinPanes merkt sich beim Beenden beide Fenster mit allen Tabs und stellt sie beim nächsten Start wieder her. Abschalten in den [Einstellungen](help:einstellungen).
+TwinPanes merkt sich laufend beide Fenster mit allen Tabs (bei jedem Ordnerwechsel, beim Wechsel in eine andere App und beim Beenden) und stellt sie beim nächsten Start wieder her – auch wenn die App nicht über „Beenden“ geschlossen wurde. Ist ein Ordner nicht mehr da, öffnet sich der nächste vorhandene übergeordnete Ordner; liegt er auf einem nicht verbundenen Laufwerk (z. B. einem Netzlaufwerk), der Benutzerordner. Abschalten in den [Einstellungen](help:einstellungen).

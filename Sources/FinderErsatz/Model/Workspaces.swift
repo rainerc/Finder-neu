@@ -46,6 +46,8 @@ final class WorkspaceStore {
     private(set) var items: [Workspace] = []
     private let key = "workspaces"
     static let lastSessionKey = "lastSession"
+    /// Verzögertes Sichern des letzten Stands (`BrowserState.scheduleSessionSave`)
+    static var pendingSessionSave: Task<Void, Never>?
 
     private init() {
         if let data = UserDefaults.standard.data(forKey: key),
@@ -144,16 +146,27 @@ extension BrowserState {
         showPanePreview = workspace.showPanePreview
     }
 
-    /// Nächster vorhandener Ordner auf dem Pfad (z. B. bei ausgeworfenem Volume), sonst der Benutzerordner
+    /// Nächster vorhandener Ordner auf dem Pfad, sonst der Benutzerordner.
+    /// Liegt der Ordner auf einem nicht eingebundenen Volume (z. B. Netzlaufwerk FRITZ.NAS) oder in einem
+    /// inzwischen gelöschten, entpackten Archiv, geht es direkt zum Benutzerordner (nicht nach /Volumes bzw. in /tmp).
     private static func existingFolder(_ path: String) -> URL {
+        let home = UserHome.url.normalizedFileURL
         var url = URL(filePath: path).normalizedFileURL
         let fm = FileManager.default
+        if ArchiveService.isInsideBrowsedArchive(url) { return home }
+        let parts = url.pathComponents   // ["/", "Volumes", "FRITZ.NAS", …]
+        if parts.count >= 3, parts[1] == "Volumes" {
+            let volume = URL(filePath: "/Volumes").appending(path: parts[2]).normalizedFileURL
+            let mounted = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil, options: [])?
+                .contains { $0.normalizedFileURL == volume } ?? false
+            if !mounted { return home }
+        }
         while url.path != "/" {
             var isDir: ObjCBool = false
             if fm.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue { return url }
             url = url.deletingLastPathComponent().normalizedFileURL
         }
-        return UserHome.url.normalizedFileURL
+        return home
     }
 
     func loadWorkspace(_ workspace: Workspace) {
@@ -177,9 +190,22 @@ extension BrowserState {
                        : String(localized: "Arbeitsbereich „\(name)“ gesichert"))
     }
 
-    /// Beim Beenden aufgerufen
+    /// Beim Beenden aufgerufen – und laufend (siehe `scheduleSessionSave`), weil `pkill` (build-app.sh,
+    /// Neustart-Kurzbefehl) oder ein Absturz `applicationWillTerminate` überspringen.
     func saveLastSession() {
         WorkspaceStore.saveLastSession(captureWorkspace(name: "lastSession"))
+    }
+
+    /// Sichert den Stand eine Sekunde nach der letzten Änderung (Ordnerwechsel, Tabs). Nur das echte Fenster-
+    /// BrowserState (`BrowserState.current`) sichert – SwiftUI erzeugt beim Start zusätzliche Instanzen.
+    func scheduleSessionSave() {
+        guard self === BrowserState.current else { return }
+        WorkspaceStore.pendingSessionSave?.cancel()
+        WorkspaceStore.pendingSessionSave = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let self else { return }
+            self.saveLastSession()
+        }
     }
 
     /// Beim Start (wenn eingeschaltet) den Stand vom letzten Beenden herstellen
