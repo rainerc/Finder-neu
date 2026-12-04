@@ -177,8 +177,9 @@ struct PaneView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)   // Liste füllt immer die volle Höhe
+        // Bool zurückgeben: ohne Rückgabewert wählt der Compiler die Variante ab macOS 26
         .dropDestination(for: URL.self) { urls, _ in
-            _ = browser.drop(urls, into: pane)
+            browser.drop(urls, into: pane)
         }
         .frame(minHeight: 120)
     }
