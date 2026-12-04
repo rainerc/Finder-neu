@@ -96,6 +96,11 @@ struct ContentView: View {
         .sheet(item: $browser.conflictRequest) { request in
             ConflictSheet(request: request).environment(browser)
         }
+        // Store-Version (Sandbox): beim ersten Start um Freigabe der Festplatte bitten
+        .sheet(isPresented: Binding(get: { VolumeAccess.shared.showWelcome },
+                                    set: { VolumeAccess.shared.showWelcome = $0 })) {
+            VolumeAccessWelcome().environment(browser)
+        }
         .sheet(isPresented: Binding(get: { browser.folderPreviewURL != nil },
                                     set: { if !$0 { browser.folderPreviewURL = nil } })) {
             if let url = browser.folderPreviewURL {
@@ -195,7 +200,7 @@ extension ContentView {
     var windowSubtitle: String {
         let pane = browser.activePane
         let path = pane.activeSearch.map { $0.searchesEverywhere ? "Alle Volumes" : $0.root.path } ?? pane.currentURL.path
-        return (path as NSString).abbreviatingWithTildeInPath
+        return UserHome.abbreviate(path)
     }
 }
 
@@ -251,7 +256,7 @@ struct ActionBar: View {
 /// Erkennt, ob die App ohne .app-Bundle läuft (z. B. `swift run` oder `.build/debug/FinderErsatz`).
 /// Dann gelten die macOS-Freigaben (Netzwerkvolumes, Festplattenvollzugriff) der installierten App nicht.
 enum AppEnvironment {
-    static let installedAppURL = URL(filePath: "/Applications/Twinfold.app")
+    static let installedAppURL = URL(filePath: "/Applications/TwinPanes.app")
     static var isRunningUnbundled: Bool { Bundle.main.bundleURL.pathExtension != "app" }
 }
 

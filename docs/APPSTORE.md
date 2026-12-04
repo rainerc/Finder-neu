@@ -1,0 +1,70 @@
+# TwinPanes im Mac App Store
+
+TwinPanes gibt es aus einem Quellcode in zwei Ausgaben:
+
+| | Direkte Version | App-Store-Version |
+| --- | --- | --- |
+| Xcode-Ziel | `FinderErsatz` | `TwinPanesAppStore` |
+| Bau | `./scripts/build-app.sh` (täglich), `./scripts/release.sh` (DMG) | `./scripts/build-appstore.sh test\|archive\|upload` |
+| Bundle-ID | `de.clodius.twinfold` | `de.clodius.twinfold.store` |
+| Sandbox | nein | ja (`Support/TwinPanes-AppStore.entitlements`) |
+| Info.plist | `Support/Info.plist` | `Support/Info-AppStore.plist` (bei Änderungen mitziehen) |
+| Kompilierschalter | – | `APPSTORE` → `Distribution.isAppStore` |
+
+## Was die Store-Version anders macht
+
+- **Freigaben statt Vollzugriff:** Beim ersten Start bittet ein Begrüßungsfenster, „Macintosh HD“ freizugeben
+  (`VolumeAccess`, Security-Scoped Bookmarks in UserDefaults `volumeAccess.bookmarks`). Weitere Laufwerke:
+  „Zugriff erlauben …“ im Fenster bei fehlender Berechtigung oder Einstellungen → Zugriff.
+- **Ausgeblendet:** Befehlszeile, Knöpfe mit Shell-Befehlen, „Im Terminal ausführen“, Finder-Informationsfenster,
+  Eigentümer/Tags mit Administrator-Passwort. Hilfe-Thema „Zugriff und App-Store-Version“ erklärt das.
+- **Echter Benutzerordner:** In der Sandbox zeigen `homeDirectoryForCurrentUser`/`~` in den Container. Der Code
+  nutzt deshalb überall `UserHome` (`getpwuid`) – das gilt auch für die direkte Version und ändert dort nichts.
+- **Eigene Daten** (Einstellungen, Vorlagen, Protokoll) liegen im Container
+  `~/Library/Containers/de.clodius.twinfold.store/`. Nichts wird aus der direkten Version übernommen.
+
+## Noch auf dem Mac zu testen (Sandbox-Testbau)
+
+```
+cd ~/finder-neu && git pull && echo <TEAMID> > .team-id && ./scripts/build-appstore.sh test
+```
+
+Dann der Reihe nach prüfen und Ergebnis melden:
+
+1. Begrüßungsfenster → „Festplatte freigeben …“ → Macintosh HD → Ordner überall lesbar? Nach Neustart noch?
+2. USB-Stick / Netzlaufwerk: erscheint „Zugriff erlauben …“, klappt die Freigabe?
+3. Server in „Netzwerk“ (Bonjour) und ⌘K einhängen (NetFS)
+4. SFTP mit SSH-Schlüssel und mit Passwort, FTP
+5. Suche und intelligente Ordner (mdfind)
+6. Git-Status in einem Repo
+7. Packen/Entpacken (ditto, zip, tar), Archivinhalt auflisten
+8. Papierkorb: Löschen, Papierkorb anzeigen, Zurücklegen, Entleeren (mit und ohne Festplattenvollzugriff)
+9. Schwebende Ablage: Schütteln beim Ziehen aus dem Finder
+10. Hookmark (AppleScript) – Skript muss dafür auf die Store-App zeigen
+
+Was nicht geht, wird entweder umgebaut (z. B. Suche über `NSMetadataQuery`) oder in der Store-Version ausgeblendet.
+
+## Einreichen (einmalig einrichten)
+
+1. developer.apple.com → Certificates, IDs & Profiles → Identifiers: App-ID `de.clodius.twinfold.store` anlegen.
+   (Zertifikate „Apple Distribution“ und „Mac Installer Distribution“ legt Xcode bei `-allowProvisioningUpdates`
+   selbst an, wenn der Account in Xcode angemeldet ist.)
+2. App Store Connect → Apps → „+“ → Neue App: macOS, Name, Sprache Deutsch, Bundle-ID wählen, SKU z. B. `twinpanes`.
+   **Name:** „Twin Folders“ (Dmitry Kozhinov, Ordner-Synchronisierung) ist im Store schon vergeben – die
+   App deshalb in **TwinPanes** umbenannt (30.11.; im Web keine App dieses Namens gefunden, Nachbarn: Twin Commander,
+   DoublePane, 2UP). App Store Connect sagt beim Anlegen verbindlich, ob der Name frei ist; Markenregister (DPMA/EUIPO) prüfen.
+3. Datenschutz: „Keine Daten erfasst“. Datenschutzerklärung und Support als URL (Website nötig).
+4. Exportkontrolle: `ITSAppUsesNonExemptEncryption = false` steht im Info.plist (nur Prüfsummen/System-SSH).
+5. Bauen und hochladen: `./scripts/build-appstore.sh upload` (Build-Nummer = Anzahl der Commits).
+6. TestFlight (Mac) zum Ausprobieren, dann Screenshots (16:10, z. B. 2880×1800), Beschreibung de/en, Preis,
+   „Zur Prüfung einreichen“. Im Feld „Hinweise für die Prüfung“ erklären: Dateimanager, bittet beim Start um
+   Freigabe der Startfestplatte über den Öffnen-Dialog; keine Daten verlassen den Mac.
+
+## Regeln für neuen Code
+
+- Funktionen, die Apple Events an andere Apps schicken, Shell-Befehle des Nutzers ausführen oder Administrator-
+  Rechte brauchen, in der Store-Version per `Distribution.isAppStore` ausblenden.
+- Pfade im Benutzerordner nie über `homeDirectoryForCurrentUser`, `NSHomeDirectory()`, `urls(for:…)` oder
+  `expandingTildeInPath` bilden, sondern über `UserHome` (sonst landet die Store-Version im Container).
+- Neue „Required Reason“-APIs (z. B. freier Speicher, Startzeit) in `Support/PrivacyInfo.xcprivacy` eintragen.
+- Updates nur über den Store: eine künftige eigene Update-Prüfung (Sparkle o. ä.) in der Store-Version abschalten.

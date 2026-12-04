@@ -9,6 +9,11 @@ struct SettingsView: View {
                 .tabItem { Label("Darstellung", systemImage: "paintpalette") }
             ShortcutSettings()
                 .tabItem { Label("Tastenkürzel", systemImage: "keyboard") }
+            if Distribution.isSandboxed {
+                // Store-Version: freigegebene Orte (Security-Scoped Bookmarks)
+                VolumeAccessSettings()
+                    .tabItem { Label("Zugriff", systemImage: "lock.open") }
+            }
         }
         .frame(width: 560, height: 520)
     }
@@ -16,6 +21,7 @@ struct SettingsView: View {
 
 private struct AppearanceSettings: View {
     @AppStorage(DropShelfController.enabledKey) private var shelfEnabled = false
+    @AppStorage(MenuBarController.enabledKey) private var menuBarEnabled = true
     @AppStorage(DropShelfController.triggerKey) private var shelfTrigger = DropShelfController.Trigger.shake.rawValue
     @Environment(AppSettings.self) private var settings
 
@@ -37,9 +43,14 @@ private struct AppearanceSettings: View {
             Toggle("Funktionstasten-Leiste unten zeigen (F2, F3, F5 …)", isOn: $settings.showActionBar)
             Toggle("Ordnername über jedem Fenster zeigen", isOn: $settings.showPaneTitles)
             Toggle("Knopfleiste für Programme und Skripte zeigen", isOn: $settings.showButtonBar)
-            Toggle("Befehlszeile unter den Fenstern zeigen", isOn: $settings.showCommandLine)
+            if !Distribution.isAppStore {
+                Toggle("Befehlszeile unter den Fenstern zeigen", isOn: $settings.showCommandLine)
+            }
             Toggle("Sammelablage unter den Fenstern zeigen", isOn: $settings.showDropStack)
-            Toggle("Schwebende Ablage + Symbol in der Menüleiste (wie Yoink, auch ohne App-Fenster)", isOn: $shelfEnabled)
+            Toggle("TwinPanes-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)", isOn: $menuBarEnabled)
+                .onChange(of: menuBarEnabled) { MenuBarController.shared.apply() }
+                .help("Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht.")
+            Toggle("Schwebende Ablage (wie Yoink, auch ohne App-Fenster)", isOn: $shelfEnabled)
                 .onChange(of: shelfEnabled) { DropShelfController.shared.apply() }
             Picker("Ablage automatisch zeigen:", selection: $shelfTrigger) {
                 ForEach(DropShelfController.Trigger.allCases, id: \.self) { trigger in
@@ -100,6 +111,7 @@ private struct ShortcutSettings: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Alle zurücksetzen") { settings.resetAllShortcuts() }
+                HelpButton(topic: "tastenkuerzel")
             }
             .padding(10)
         }

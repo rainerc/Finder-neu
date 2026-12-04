@@ -56,12 +56,12 @@ extension BrowserState {
         path = path.replacingOccurrences(of: "\\ ", with: " ")
         let target: URL
         if path.isEmpty || path == "~" {
-            target = FileManager.default.homeDirectoryForCurrentUser
+            target = UserHome.url
         } else if path == "-" {
             pane.goBack()
             return
         } else if path.hasPrefix("/") || path.hasPrefix("~") {
-            target = URL(filePath: (path as NSString).expandingTildeInPath)
+            target = URL(filePath: UserHome.expandTilde(path))
         } else {
             target = pane.currentURL.appending(path: path).standardizedFileURL
         }
@@ -76,6 +76,12 @@ extension BrowserState {
 
     /// Shell-Befehl im Hintergrund (Ausgabe unter den Fenstern) oder im Terminal
     func runShell(_ command: String, in folder: URL, inTerminal: Bool) {
+        // Store-Version: Terminal-Steuerung per Apple Events ist in der Sandbox nicht erlaubt
+        if inTerminal, Distribution.isAppStore {
+            NSSound.beep()
+            flash(Distribution.unavailableMessage)
+            return
+        }
         ActionLog.shared.add(inTerminal ? "Befehl im Terminal" : "Befehl", details: [command, "in \(ActionLog.short(folder))"])
         if inTerminal {
             CommandRunner.runInTerminal(command, in: folder)
@@ -103,6 +109,7 @@ extension BrowserState {
     }
 
     func focusCommandLine() {
+        guard !Distribution.isAppStore else { return }
         if !settings.showCommandLine { settings.showCommandLine = true }
         commandLineFocusRequest += 1
     }
@@ -131,6 +138,12 @@ extension BrowserState {
             }
         case .command:
             guard !button.command.isEmpty else { return }
+            // Store-Version: keine Shell-Befehle (Knöpfe dieser Art werden dort gar nicht gezeigt)
+            guard !Distribution.isAppStore else {
+                NSSound.beep()
+                flash(Distribution.unavailableMessage)
+                return
+            }
             runShell(CommandRunner.expand(button.command, context), in: context.folder, inTerminal: button.runInTerminal)
         }
     }

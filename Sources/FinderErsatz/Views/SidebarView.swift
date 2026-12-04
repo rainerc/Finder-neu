@@ -361,7 +361,7 @@ struct SidebarView: View {
     /// iCloud Drive und alle Cloud-Anbieter, die sich über macOS einbinden (Dropbox, Google Drive, OneDrive, Box …).
     private func reloadCloudFolders() {
         let fm = FileManager.default
-        let home = fm.homeDirectoryForCurrentUser
+        let home = UserHome.url
         var result: [URL] = []
         let iCloud = home.appending(path: "Library/Mobile Documents/com~apple~CloudDocs")
         if fm.fileExists(atPath: iCloud.path) { result.append(iCloud) }

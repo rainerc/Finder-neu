@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Info.plist der Mac-App-Store-Version (Ziel TwinPanesAppStore). Bei Änderungen an Support/Info.plist hier mitziehen.
+     Unterschiede: Bundle-ID aus den Build-Einstellungen, keine Apple-Events-Begründung, Exportangabe Verschlüsselung. -->
+<dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>de</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+		<string>en</string>
+	</array>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Ordner</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>None</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.folder</string>
+				<string>public.volume</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Datei</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>None</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleName</key>
+	<string>TwinPanes</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>TwinPanes sucht im lokalen Netzwerk nach Servern und Freigaben (z. B. NAS), damit du dich mit ihnen verbinden kannst.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>TwinPanes zeigt und bearbeitet Dateien auf deinen Netzwerkfreigaben.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>TwinPanes zeigt und bearbeitet Dateien auf externen Laufwerken.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>TwinPanes zeigt und bearbeitet Dateien auf deinem Schreibtisch.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>TwinPanes zeigt und bearbeitet Dateien in deinem Dokumente-Ordner.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>TwinPanes zeigt und bearbeitet Dateien in deinem Downloads-Ordner.</string>
+	<key>NSAppleScriptEnabled</key>
+	<true/>
+	<key>OSAScriptingDefinition</key>
+	<string>FinderErsatz.sdef</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_smb._tcp</string>
+		<string>_afpovertcp._tcp</string>
+	</array>
+</dict>
+</plist>

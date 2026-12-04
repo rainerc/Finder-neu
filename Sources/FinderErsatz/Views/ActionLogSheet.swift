@@ -98,7 +98,7 @@ struct ActionLogSheet: View {
             ? parts[1]
             : parts.count == 2 ? (parts[0] as NSString).deletingLastPathComponent + "/" + parts[1] : parts[0]
         guard candidate.hasPrefix("/") || candidate.hasPrefix("~") else { return nil }
-        let url = URL(filePath: (candidate as NSString).expandingTildeInPath)
+        let url = URL(filePath: UserHome.expandTilde(candidate))
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 

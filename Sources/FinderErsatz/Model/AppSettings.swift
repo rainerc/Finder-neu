@@ -119,7 +119,8 @@ final class AppSettings {
         compactLayout = defaults.bool(forKey: "compactLayout")
         showActionBar = defaults.object(forKey: "showActionBar") as? Bool ?? true
         showPaneTitles = defaults.object(forKey: "showPaneTitles") as? Bool ?? true
-        showCommandLine = defaults.object(forKey: "showCommandLine") as? Bool ?? true
+        // Store-Version (Sandbox): keine Befehlszeile
+        showCommandLine = !Distribution.isAppStore && (defaults.object(forKey: "showCommandLine") as? Bool ?? true)
         showButtonBar = defaults.object(forKey: "showButtonBar") as? Bool ?? true
         showDropStack = defaults.object(forKey: "showDropStack") as? Bool ?? true
         folderPreviewUsesQuickLook = defaults.bool(forKey: "folderPreviewUsesQuickLook")

@@ -226,8 +226,10 @@ struct RemoteSheet: View {
     /// Server aus FileZilla übernehmen: zuerst ~/.config/filezilla/sitemanager.xml, sonst Datei wählen
     private func importFileZilla() {
         var file = FileZillaImport.defaultFile
-        if !FileManager.default.fileExists(atPath: file.path) {
+        // isReadableFile statt fileExists: in der Store-Version (Sandbox) ist die Datei evtl. sichtbar, aber nicht lesbar
+        if !FileManager.default.isReadableFile(atPath: file.path) {
             let panel = NSOpenPanel()
+            panel.directoryURL = file.deletingLastPathComponent()
             panel.message = "FileZilla-Servermanager nicht gefunden – bitte die exportierte XML-Datei wählen (FileZilla: Datei → Exportieren …)"
             panel.allowedContentTypes = [.xml]
             panel.canChooseDirectories = false

@@ -5,3 +5,4 @@ DerivedData/
 .swiftpm/
 build/
 .signing-identity
+.team-id

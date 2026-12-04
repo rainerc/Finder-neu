@@ -170,7 +170,7 @@ struct ButtonBarView: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(store.buttons) { button in
+            ForEach(store.visibleButtons) { button in
                 ToolButtonView(button: button)
             }
             Button("Knopf hinzufügen", systemImage: "plus") { browser.editButton() }
@@ -259,11 +259,13 @@ struct ButtonEditorSheet: View {
             Text(request.isNew ? "Neuer Knopf" : "Knopf bearbeiten").font(.headline)
             Form {
                 TextField("Titel:", text: $button.title)
-                Picker("Art:", selection: $button.kind) {
-                    Text("Programm").tag(ToolButton.Kind.app)
-                    Text("Befehl (Shell)").tag(ToolButton.Kind.command)
+                if !Distribution.isAppStore {
+                    Picker("Art:", selection: $button.kind) {
+                        Text("Programm").tag(ToolButton.Kind.app)
+                        Text("Befehl (Shell)").tag(ToolButton.Kind.command)
+                    }
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
                 if button.kind == .app {
                     HStack {
                         TextField("Programm:", text: $button.appPath)

@@ -137,7 +137,7 @@ final class BrowserState {
     static weak var current: BrowserState?
 
     init() {
-        let home = FileManager.default.homeDirectoryForCurrentUser
+        let home = UserHome.url
         left = PaneGroup(url: home)
         right = PaneGroup(url: home.appending(path: "Downloads"))
         settings.onFolderSizeSettingChanged = { [weak self] in self?.reloadAll() }
@@ -313,7 +313,7 @@ final class BrowserState {
     /// Bestätigung aus dem F5/F6-Dialog.
     func confirmTransfer(_ request: TransferRequest) {
         transferRequest = nil
-        let path = (request.destinationPath as NSString).expandingTildeInPath
+        let path = UserHome.expandTilde(request.destinationPath)
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue else {
             alertMessage = "Der Zielordner „\(path)“ existiert nicht."
@@ -728,7 +728,7 @@ final class BrowserState {
 
     func commitGoToFolder() {
         goToFolderVisible = false
-        let path = (goToFolderPath.trimmingCharacters(in: .whitespaces) as NSString).expandingTildeInPath
+        let path = UserHome.expandTilde(goToFolderPath.trimmingCharacters(in: .whitespaces))
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else {
             alertMessage = "„\(path)“ wurde nicht gefunden."
