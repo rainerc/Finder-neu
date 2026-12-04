@@ -80,6 +80,23 @@ extension BrowserState {
         removePermanently(urls, title: String(localized: "Endgültig löschen (\(urls.count))"))
     }
 
+    /// Objekte auf einem Volume ohne Papierkorb: wie der Finder fragen, ob sofort gelöscht werden soll.
+    func offerImmediateDelete(_ urls: [URL]) {
+        let volume = (try? urls[0].resourceValues(forKeys: [.volumeLocalizedNameKey]).volumeLocalizedName)
+            ?? urls[0].pathComponents.dropFirst(2).first ?? ""
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = urls.count == 1
+            ? String(localized: "„\(urls[0].lastPathComponent)“ sofort löschen?")
+            : String(localized: "\(urls.count) Objekte sofort löschen?")
+        alert.informativeText = String(localized: "Auf dem Volume „\(volume)“ gibt es keinen Papierkorb. Die Objekte werden sofort gelöscht. Das lässt sich nicht widerrufen.")
+        alert.addButton(withTitle: String(localized: "Löschen"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
+        alert.buttons.first?.hasDestructiveAction = true
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        removePermanently(urls, title: String(localized: "Endgültig löschen (\(urls.count))"))
+    }
+
     /// Alle Papierkörbe (Benutzer + Volumes) nach Rückfrage entleeren.
     func emptyTrash() {
         let items = TrashService.allItems()

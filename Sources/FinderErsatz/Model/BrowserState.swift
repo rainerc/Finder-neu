@@ -467,13 +467,21 @@ final class BrowserState {
     /// Ausgewählte Dateien in den Papierkorb (widerrufbar) – z. B. aus „Doppelte Dateien“
     func trash(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
+        // Volumes ohne Papierkorb (SMB-Freigaben wie FRITZ.NAS, manche USB-Sticks): wie der Finder
+        // anschließend fragen, ob sofort gelöscht werden soll.
+        var withoutTrash: [URL] = []
         run {
             var pairs: [(original: URL, inTrash: URL)] = []
             defer { if !pairs.isEmpty { recordUndo(.trashed(pairs)) } }
             for url in urls {
-                if let inTrash = try FileService.trash(url) { pairs.append((original: url, inTrash: inTrash)) }
+                do {
+                    if let inTrash = try FileService.trash(url) { pairs.append((original: url, inTrash: inTrash)) }
+                } catch let error where FileService.isNoTrashError(error, for: url) {
+                    withoutTrash.append(url)
+                }
             }
         }
+        if !withoutTrash.isEmpty { offerImmediateDelete(withoutTrash) }
     }
 
     /// Schnellvergleich wie im Total Commander: in beiden Fenstern alles auswählen, was sich unterscheidet
@@ -804,15 +812,7 @@ final class BrowserState {
     func trashSelection() {
         if let remote = activePane.remote { remoteDelete(remote); return }
         activePane.rememberSelection()
-        let urls = activePane.selectedItems.map(\.url)
-        guard !urls.isEmpty else { return }
-        run {
-            var pairs: [(original: URL, inTrash: URL)] = []
-            defer { if !pairs.isEmpty { recordUndo(.trashed(pairs)) } }
-            for url in urls {
-                if let inTrash = try FileService.trash(url) { pairs.append((original: url, inTrash: inTrash)) }
-            }
-        }
+        trash(activePane.selectedItems.map(\.url))
     }
 
     func newFolder() {

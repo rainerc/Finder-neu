@@ -208,6 +208,9 @@
 "Für „%@“ ist nicht bekannt, woher es kam. Bitte per F6 oder Ziehen an den gewünschten Ort bewegen." = "It is not known where “%@” came from. Please move it with F6 or by dragging.";
 "„%@“ endgültig löschen?" = "Delete “%@” permanently?";
 "%lld Objekte endgültig löschen?" = "Delete %lld items permanently?";
+"„%@“ sofort löschen?" = "Delete “%@” immediately?";
+"%lld Objekte sofort löschen?" = "Delete %lld items immediately?";
+"Auf dem Volume „%@“ gibt es keinen Papierkorb. Die Objekte werden sofort gelöscht. Das lässt sich nicht widerrufen." = "The volume “%@” has no Trash. The items will be deleted immediately. This can’t be undone.";
 "Die Objekte werden sofort gelöscht, ohne Papierkorb. Das lässt sich nicht widerrufen." = "The items are deleted right away, without the Trash. This cannot be undone.";
 "%lld Objekte werden endgültig gelöscht. Das lässt sich nicht widerrufen." = "%lld items will be deleted permanently. This cannot be undone.";
 "Endgültig löschen (%lld)" = "Delete permanently (%lld)";

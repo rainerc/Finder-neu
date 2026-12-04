@@ -51,6 +51,17 @@ enum FileService {
         return result as URL?
     }
 
+    /// Ist der Fehler von `trash` darauf zurückzuführen, dass das Volume keinen Papierkorb hat
+    /// (z. B. SMB-Freigabe einer Fritzbox)? Dann bietet die App sofortiges Löschen an.
+    static func isNoTrashError(_ error: Error, for url: URL) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain, ns.code == NSFeatureUnsupportedError { return true }
+        // Andere Fehlercodes je nach macOS-Version: auf Netzwerkvolumes ebenfalls so behandeln,
+        // solange das Objekt noch da ist (sonst war es ein anderer Fehler, z. B. „nicht gefunden“).
+        let isLocal = (try? url.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) ?? true
+        return !isLocal && FileManager.default.fileExists(atPath: url.path)
+    }
+
     /// Wie der Finder: „Name Kopie.ext“, „Name Kopie 2.ext“ …
     static func duplicate(_ url: URL) throws -> URL {
         let ext = url.pathExtension
