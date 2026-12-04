@@ -96,6 +96,10 @@ enum FileService {
     /// Liefert eine Fehlermeldung oder nil.
     @MainActor
     static func setTagsAsAdministrator(_ changes: [(url: URL, tags: [String])]) -> String? {
+        // Store-Version: Administrator-Rechte sind laut App-Store-Richtlinie 2.4.5(vi) nicht erlaubt
+        guard !Distribution.isAppStore else {
+            return String(localized: "Keine Berechtigung, die Tags zu ändern. Administrator-Rechte gibt es in der App-Store-Version nicht.")
+        }
         func shellQuote(_ text: String) -> String { "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'" }
         var commands: [String] = []
         for change in changes {
@@ -128,6 +132,10 @@ enum FileService {
     /// Liefert eine Fehlermeldung oder nil bei Erfolg.
     @MainActor
     static func changeOwnerAsAdministrator(_ urls: [URL], owner: String?, group: String?, recursive: Bool) -> String? {
+        // Store-Version: Administrator-Rechte sind laut App-Store-Richtlinie 2.4.5(vi) nicht erlaubt
+        guard !Distribution.isAppStore else {
+            return String(localized: "Eigentümer oder Gruppe lassen sich nur mit Administrator-Rechten ändern. Die gibt es in der App-Store-Version nicht – dafür die direkt geladene Version verwenden.")
+        }
         func shellQuote(_ text: String) -> String { "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'" }
         guard owner != nil || group != nil, !urls.isEmpty else { return nil }
         let spec = (owner ?? "") + (group.map { ":" + $0 } ?? "")

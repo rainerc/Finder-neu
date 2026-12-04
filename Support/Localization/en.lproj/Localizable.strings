@@ -1,4 +1,4 @@
-/* Twinfold – englische Übersetzung. Schlüssel = deutscher Originaltext. Runde 1: Menüs und Befehle. */
+/* TwinPanes – englische Übersetzung. Schlüssel = deutscher Originaltext. Runde 1: Menüs und Befehle. */
 
 "Neuer Tab" = "New Tab";
 "Neuer Ordner" = "New Folder";
@@ -278,3 +278,65 @@
 "Schreibtisch" = "Desktop";
 "Dokumente" = "Documents";
 "Zuletzt besucht" = "Recently Visited";
+
+/* Menüleisten-Symbol (MenuBarController) und Sammelablage-Menü */
+"TwinPanes zeigen" = "Show TwinPanes";
+"TwinPanes öffnen" = "Open TwinPanes";
+"TwinPanes beenden" = "Quit TwinPanes";
+"1 Datei in der Sammelablage" = "1 file in the Stash";
+"%lld Dateien in der Sammelablage" = "%lld files in the Stash";
+"Ablage zeigen" = "Show Stash";
+"Ablage ausblenden" = "Hide Stash";
+"Automatisch zeigen" = "Show Automatically";
+"Sammelablage leeren" = "Clear Stash";
+"TwinPanes-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)" = "TwinPanes icon in the menu bar (app stays reachable without a window)";
+"Schwebende Ablage (wie Yoink, auch ohne App-Fenster)" = "Floating Stash (like Yoink, even without an app window)";
+"Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht." = "Menu with Show TwinPanes, New Tab, Downloads, favorites and recently visited folders. Closing the last window then does not quit the app.";
+/* Hilfe-System (HelpView, HelpCenter, Hilfe-Menü) */
+"TwinPanes-Hilfe" = "TwinPanes Help";
+"Tastenkürzel-Übersicht" = "Keyboard Shortcuts";
+"Erste Schritte" = "Getting Started";
+"Probleme lösen" = "Troubleshooting";
+"Diagnose" = "Diagnostics";
+"Hilfe durchsuchen" = "Search Help";
+"Keine Treffer" = "No Results";
+"Treffer" = "Results";
+"Thema auswählen" = "Select a Topic";
+"Kürzel, die du in den Einstellungen geändert hast, sind hier schon berücksichtigt." = "Shortcuts you changed in Settings are already reflected here.";
+"Tastenkürzel ändern …" = "Change Shortcuts …";
+"Hilfe zu diesem Thema" = "Help on This Topic";
+"Hilfe nicht gefunden" = "Help Not Found";
+"Die Hilfedateien fehlen in der App. Bitte die App mit ./scripts/build-app.sh bauen." = "The help files are missing from the app. Please build the app with ./scripts/build-app.sh.";
+"(ohne Kürzel)" = "(no shortcut)";
+"Hilfe" = "Help";
+"Neu und Ablage" = "New and File";
+"Bearbeiten und Auswahl" = "Edit and Selection";
+"Dateiaktionen" = "File Actions";
+"Archive" = "Archives";
+"Zwei Fenster und Tabs" = "Two Panes and Tabs";
+"Vergleichen und Aufräumen" = "Compare and Clean Up";
+"Ansicht" = "View";
+"Leisten und Ablagen" = "Bars and Shelves";
+"Weitere" = "More";
+"Sonstige" = "Other";
+
+/* App-Store-Version (Sandbox): Freigaben, ausgeblendete Funktionen */
+"Diese Funktion gibt es nur in der direkt geladenen Version von TwinPanes (nicht im App Store)." = "This feature is only available in the version of TwinPanes downloaded from the website (not in the App Store version).";
+"Zugriff erlauben" = "Allow Access";
+"Zugriff erlauben …" = "Allow Access …";
+"Wähle „Macintosh HD“ (oder einen anderen Ordner bzw. ein Laufwerk), damit TwinPanes darin Dateien zeigen und bearbeiten darf. Ohne Auswahl wird der angezeigte Ordner freigegeben." = "Choose “Macintosh HD” (or another folder or drive) so TwinPanes may show and edit files in it. Without a selection, the folder shown is granted.";
+"Keine Berechtigung, die Tags zu ändern. Administrator-Rechte gibt es in der App-Store-Version nicht." = "No permission to change the tags. Administrator privileges are not available in the App Store version.";
+"Eigentümer oder Gruppe lassen sich nur mit Administrator-Rechten ändern. Die gibt es in der App-Store-Version nicht – dafür die direkt geladene Version verwenden." = "Owner or group can only be changed with administrator privileges, which are not available in the App Store version. Use the version downloaded from the website for this.";
+"TwinPanes darf diesen Ort noch nicht öffnen. Mit „Zugriff erlauben …“ das Startvolume (Macintosh HD), das Laufwerk oder diesen Ordner freigeben." = "TwinPanes may not open this location yet. Use “Allow Access …” to grant the startup disk (Macintosh HD), the drive or this folder.";
+"Willkommen bei TwinPanes" = "Welcome to TwinPanes";
+"Apps aus dem App Store dürfen nur Ordner öffnen, die du ihnen freigibst. Damit TwinPanes als Dateimanager überall arbeiten kann, wähle im nächsten Fenster „Macintosh HD“ und klicke auf „Zugriff erlauben“." = "Apps from the App Store may only open folders you grant them. So that TwinPanes can work everywhere as a file manager, choose “Macintosh HD” in the next window and click “Allow Access”.";
+"Externe Laufwerke und Netzwerkfreigaben gibst du beim ersten Öffnen genauso frei. Alle Freigaben findest du unter Einstellungen → Zugriff." = "You grant external drives and network shares the same way when you first open them. All grants are listed under Settings → Access.";
+"Geschützte Ordner wie Mail, Nachrichten oder der Papierkorb brauchen zusätzlich den Festplattenvollzugriff in den Systemeinstellungen." = "Protected folders such as Mail, Messages or the Trash also need Full Disk Access in System Settings.";
+"Später" = "Later";
+"Festplatte freigeben …" = "Grant Disk Access …";
+"TwinPanes darf diese Orte öffnen und bearbeiten. „Macintosh HD“ (/) deckt die ganze Startfestplatte ab; externe Laufwerke und Netzwerkfreigaben brauchen eine eigene Freigabe." = "TwinPanes may open and edit these locations. “Macintosh HD” (/) covers the whole startup disk; external drives and network shares need their own grant.";
+"Hinzufügen …" = "Add …";
+"Entfernen" = "Remove";
+"Festplattenvollzugriff …" = "Full Disk Access …";
+"Für geschützte Ordner wie Mail, Nachrichten oder den Papierkorb" = "For protected folders such as Mail, Messages or the Trash";
+"Zugriff" = "Access";

@@ -35,6 +35,6 @@ final class RecentFolders {
     /// Anzeige wie „Macintosh HD/Users/…“ (Pfad im Benutzerordner mit ~)
     static func displayPath(_ url: URL) -> String {
         if url.path == "/" { return "Macintosh HD" }
-        return (url.path as NSString).abbreviatingWithTildeInPath
+        return UserHome.abbreviate(url.path)
     }
 }

@@ -16,7 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
             let handled = MainActor.assumeIsolated { () -> Bool in
-                guard let browser = self?.browser, NSApp.keyWindow?.attachedSheet == nil else { return false }
+                guard let browser = self?.browser, NSApp.keyWindow?.attachedSheet == nil,
+                      // Im Hilfefenster schließt ⌘W das Fenster (normales Verhalten)
+                      NSApp.keyWindow == nil || NSApp.keyWindow !== HelpCenter.shared.window else { return false }
                 if flags == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
                     if !browser.closeTab() { NSSound.beep() }
                     return true
@@ -38,13 +40,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
         // Eigene Tabs statt macOS-Fenster-Tabs (sonst Konflikt mit ⌘T).
         NSWindow.allowsAutomaticWindowTabbing = false
-        // Schwebende Ablage (Sammelablage wie Yoink) mit Menüleisten-Symbol
-        DropShelfController.shared.apply()
+        // TwinPanes-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
+        MenuBarController.shared.appDelegate = self
+        MenuBarController.shared.apply()
     }
 
-    /// Mit schwebender Ablage läuft die App ohne Fenster weiter (die Ablage soll erreichbar bleiben)
+    /// Mit Menüleisten-Symbol oder schwebender Ablage läuft die App ohne Fenster weiter (soll erreichbar bleiben)
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !DropShelfController.isEnabled
+        !DropShelfController.isEnabled && !MenuBarController.isEnabled
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -59,11 +62,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct FinderErsatzApp: App {
     /// Muss die erste Eigenschaft bleiben: übernimmt alte Einstellungen, bevor irgendetwas UserDefaults liest.
     private let defaultsMigration: Void = DefaultsMigration.run()
+    /// Store-Version (Sandbox): gespeicherte Freigaben öffnen, bevor die Fenster Ordner laden
+    private let volumeAccess: Void = VolumeAccess.shared.restore()
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var browser = BrowserState()
 
     var body: some Scene {
-        WindowGroup("Twinfold") {
+        WindowGroup("TwinPanes") {
             ContentView()
                 .environment(browser)
                 .onAppear { appDelegate.browser = browser }
@@ -77,6 +82,14 @@ struct FinderErsatzApp: App {
             SettingsView()
                 .environment(browser.settings)
         }
+
+        // Hilfe (Hilfe → TwinPanes-Hilfe, ⌘?) – Inhalte in Support/Help/<Sprache>/*.md
+        Window("TwinPanes-Hilfe", id: HelpCenter.windowID) {
+            HelpView()
+                .environment(browser.settings)
+        }
+        .defaultSize(width: 940, height: 660)
+        .commandsRemoved()
     }
 }
 
@@ -85,6 +98,13 @@ struct FinderErsatzApp: App {
 struct BrowserCommands: Commands {
     let browser: BrowserState
     let settings: AppSettings
+    @Environment(\.openWindow) private var openWindow
+
+    /// Hilfefenster öffnen, optional bei einem Thema oder mit Suchbegriff
+    private func openHelp(topic: String? = nil, search: String? = nil) {
+        HelpCenter.shared.show(topic: topic, search: search)
+        openWindow(id: HelpCenter.windowID)
+    }
 
     /// Steht der Cursor in einem Textfeld (z. B. Suche, Umbenennen)?
     private var textEditing: Bool {
@@ -258,7 +278,9 @@ struct BrowserCommands: Commands {
                 DropShelfController.shared.toggle()
             }
             item(.addToDropStack) { browser.addSelectionToDropStack() }
-            item(.commandLine) { browser.focusCommandLine() }
+            if !Distribution.isAppStore {
+                item(.commandLine) { browser.focusCommandLine() }
+            }
             item(.reload) { browser.reloadAll() }
         }
         // Fenster-Menü: Arbeitsbereiche (beide Fenster mit Tabs sichern und laden), die ersten neun mit ⌃⌘1–9
@@ -278,32 +300,46 @@ struct BrowserCommands: Commands {
                 item(.manageWorkspaces) { browser.showWorkspaces = true }
             }
         }
-        CommandGroup(after: .help) {
-            Menu("Layout-Test (Teile abschalten)") {
-                Toggle("Fensterkopf aus", isOn: Bindable(browser).debugHideHeader)
-                Toggle("Pfadleiste aus", isOn: Bindable(browser).debugHidePathBar)
-                Toggle("Ansicht-Auswahl aus", isOn: Bindable(browser).debugHideViewPicker)
-                Toggle("Statuszeile aus", isOn: Bindable(browser).debugHideStatus)
-                Toggle("Aktionsleiste/Aufträge aus", isOn: Bindable(browser).debugHideBottomBars)
-                Toggle("HStack statt HSplitView", isOn: Bindable(browser).debugPlainPaneStack)
-                Toggle("Ohne VSplitView (Vorschau unten aus)", isOn: Bindable(browser).debugNoVSplit)
+        // Ersetzt den Standardeintrag („Hilfe für TwinPanes ist nicht verfügbar“)
+        CommandGroup(replacing: .help) {
+            item(.help) { openHelp() }
+            Button("Tastenkürzel-Übersicht") { openHelp(topic: "tastenkuerzel") }
+            Button("Erste Schritte") { openHelp(topic: "erste-schritte") }
+            Button("Probleme lösen") { openHelp(topic: "probleme") }
+            Divider()
+            Menu("Diagnose") {
+                diagnosticItems
             }
-            Button("Such-Diagnose kopieren") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(browser.searchDiagnosticReport(), forType: .string)
-                browser.flash("Such-Diagnose in der Zwischenablage")
-            }
-            Button("Kopier-Diagnose kopieren") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(TransferLog.shared.report, forType: .string)
-                browser.flash("Kopier-Diagnose in der Zwischenablage")
-            }
-            Button("Layout-Diagnose kopieren") {
-                let report = MainSplitViewController.diagnosticReport()
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(report, forType: .string)
-                browser.flash("Layout-Diagnose in der Zwischenablage")
-            }
+        }
+    }
+
+    /// Diagnose-Werkzeuge für Fehlerberichte (Ausgabe in die Zwischenablage)
+    @ViewBuilder
+    private var diagnosticItems: some View {
+        Menu("Layout-Test (Teile abschalten)") {
+            Toggle("Fensterkopf aus", isOn: Bindable(browser).debugHideHeader)
+            Toggle("Pfadleiste aus", isOn: Bindable(browser).debugHidePathBar)
+            Toggle("Ansicht-Auswahl aus", isOn: Bindable(browser).debugHideViewPicker)
+            Toggle("Statuszeile aus", isOn: Bindable(browser).debugHideStatus)
+            Toggle("Aktionsleiste/Aufträge aus", isOn: Bindable(browser).debugHideBottomBars)
+            Toggle("HStack statt HSplitView", isOn: Bindable(browser).debugPlainPaneStack)
+            Toggle("Ohne VSplitView (Vorschau unten aus)", isOn: Bindable(browser).debugNoVSplit)
+        }
+        Button("Such-Diagnose kopieren") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(browser.searchDiagnosticReport(), forType: .string)
+            browser.flash("Such-Diagnose in der Zwischenablage")
+        }
+        Button("Kopier-Diagnose kopieren") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(TransferLog.shared.report, forType: .string)
+            browser.flash("Kopier-Diagnose in der Zwischenablage")
+        }
+        Button("Layout-Diagnose kopieren") {
+            let report = MainSplitViewController.diagnosticReport()
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(report, forType: .string)
+            browser.flash("Layout-Diagnose in der Zwischenablage")
         }
     }
 }
@@ -328,7 +364,7 @@ extension NSApplication {
         BrowserState.current?.activePane.currentURL.path ?? ""
     }
 
-    /// Diagnose: `osascript -e 'tell application "/Applications/Twinfold.app" to get debug info'`
+    /// Diagnose: `osascript -e 'tell application "/Applications/TwinPanes.app" to get debug info'`
     @objc var scriptingDebugInfo: String {
         guard let browser = BrowserState.current else { return "BrowserState.current = nil (Fenster noch nicht erschienen?)" }
         let pane = browser.activePane

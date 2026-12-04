@@ -462,12 +462,16 @@ final class PaneState: Identifiable {
             || (underlying?.domain == NSPOSIXErrorDomain && [Int(EPERM), Int(EACCES)].contains(underlying?.code ?? 0))
         let code = "(\(nsError.domain) \(nsError.code)" + (underlying.map { ", \($0.domain) \($0.code)" } ?? "") + ")"
         guard isPermission else { return "\(error.localizedDescription) \(code)" }
+        // Store-Version (Sandbox): Ordner liegt außerhalb der Freigaben
+        if Distribution.isSandboxed, !VolumeAccess.shared.covers(url) {
+            return String(localized: "TwinPanes darf diesen Ort noch nicht öffnen. Mit „Zugriff erlauben …“ das Startvolume (Macintosh HD), das Laufwerk oder diesen Ordner freigeben.") + " \(code)"
+        }
         if AppEnvironment.isRunningUnbundled {
-            return "Die App läuft als Test-Build ohne App-Bundle (\(Bundle.main.executablePath ?? "?")) – dafür gelten die macOS-Freigaben nicht. Bitte die installierte App /Applications/Twinfold.app starten (Knopf oben im Fenster). \(code)"
+            return "Die App läuft als Test-Build ohne App-Bundle (\(Bundle.main.executablePath ?? "?")) – dafür gelten die macOS-Freigaben nicht. Bitte die installierte App /Applications/TwinPanes.app starten (Knopf oben im Fenster). \(code)"
         }
         let isNetwork = (try? url.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) == false
         if isNetwork {
-            return "macOS hat Twinfold den Zugriff auf Netzwerkvolumes nicht erlaubt. Am dauerhaftesten: Twinfold unter „Festplattenvollzugriff“ einschalten (gilt für alle Laufwerke und bleibt auch nach Neubauten erhalten). Danach die App neu starten. \(code)"
+            return "macOS hat TwinPanes den Zugriff auf Netzwerkvolumes nicht erlaubt. Am dauerhaftesten: TwinPanes unter „Festplattenvollzugriff“ einschalten (gilt für alle Laufwerke und bleibt auch nach Neubauten erhalten). Danach die App neu starten. \(code)"
         }
         return "Keine Berechtigung. Ggf. unter Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff erlauben und die App neu starten. \(code)"
     }

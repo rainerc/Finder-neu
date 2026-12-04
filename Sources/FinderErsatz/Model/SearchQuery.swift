@@ -101,7 +101,7 @@ struct SearchQuery: Sendable, Hashable, Codable {
 
     /// Dateien, die in den letzten 30 Tagen benutzt wurden (wie „Zuletzt benutzt“ im Finder).
     static var recents: SearchQuery {
-        var query = SearchQuery(root: FileManager.default.homeDirectoryForCurrentUser)
+        var query = SearchQuery(root: UserHome.url)
         query.title = "Zuletzt benutzt"
         query.spotlightQuery = #"kMDItemLastUsedDate >= $time.today(-30) && kMDItemContentType != "public.folder""#
         query.sidebarTag = recentsTag

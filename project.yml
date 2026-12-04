@@ -1,4 +1,7 @@
 # XcodeGen-Konfiguration: `brew install xcodegen && xcodegen` erzeugt FinderErsatz.xcodeproj
+# Zwei Ziele aus demselben Quellcode:
+#   FinderErsatz         – direkte Version (Developer ID, ohne Sandbox; täglicher Bau weiter per scripts/build-app.sh)
+#   TwinPanesAppStore  – Mac-App-Store-Version (Sandbox, Schalter APPSTORE; Bau per scripts/build-appstore.sh)
 name: FinderErsatz
 options:
   bundleIdPrefix: de.clodius
@@ -8,6 +11,7 @@ targets:
   FinderErsatz:
     type: application
     platform: macOS
+    scheme: {}
     sources:
       - Sources/FinderErsatz
       - path: Support/FinderErsatz.sdef
@@ -15,6 +19,9 @@ targets:
       - path: Support/AppIcon.icns
         buildPhase: resources
       - path: Support/Localization
+        buildPhase: resources
+      - path: Support/Help          # Hilfe-Themen als Ordner-Referenz (Help/de, Help/en)
+        type: folder
         buildPhase: resources
     settings:
       base:
@@ -28,7 +35,47 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         ARCHS: "$(ARCHS_STANDARD)"      # Universal: Apple Silicon (arm64) + Intel (x86_64)
         ONLY_ACTIVE_ARCH: NO
+        CODE_SIGN_ENTITLEMENTS: Support/TwinPanes.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Support/Info.plist   # Netzwerk-Berechtigung, Bonjour-Dienste
-        INFOPLIST_KEY_CFBundleDisplayName: Twinfold
+        INFOPLIST_KEY_CFBundleDisplayName: TwinPanes
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+
+  TwinPanesAppStore:
+    type: application
+    platform: macOS
+    scheme: {}
+    sources:
+      - Sources/FinderErsatz
+      - path: Support/FinderErsatz.sdef
+        buildPhase: resources
+      - path: Support/AppIcon.icns
+        buildPhase: resources
+      - path: Support/Localization
+        buildPhase: resources
+      - path: Support/Help
+        type: folder
+        buildPhase: resources
+      - path: Support/PrivacyInfo.xcprivacy   # Datenschutz-Manifest (Required-Reason-APIs)
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: TwinPanes
+        # Eigene ID, damit Einstellungen, Freigaben und Container nicht mit der direkten Version kollidieren
+        PRODUCT_BUNDLE_IDENTIFIER: de.clodius.twinfold.store
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"     # bei jedem Upload erhöhen (scripts/build-appstore.sh setzt BUILD_NUMBER)
+        SWIFT_VERSION: "6.0"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPSTORE"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        ARCHS: "$(ARCHS_STANDARD)"
+        ONLY_ACTIVE_ARCH: NO
+        CODE_SIGN_ENTITLEMENTS: Support/TwinPanes-AppStore.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Support/Info-AppStore.plist
+        INFOPLIST_KEY_CFBundleDisplayName: TwinPanes
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity

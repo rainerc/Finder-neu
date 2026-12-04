@@ -44,7 +44,7 @@ extension BrowserState {
         TrashMonitor.shared.refresh()
         if moved.count == 1 {
             let target = moved[0].to
-            flash(String(localized: "„\(target.lastPathComponent)“ zurückgelegt nach \((target.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)"))
+            flash(String(localized: "„\(target.lastPathComponent)“ zurückgelegt nach \(UserHome.abbreviate(target.deletingLastPathComponent().path))"))
         } else if moved.count > 1 {
             flash(String(localized: "\(moved.count) Objekte zurückgelegt"))
         }
@@ -118,7 +118,7 @@ extension BrowserState {
             }
             await progress(Int64(urls.count), Int64(urls.count), "")
             if !failures.isEmpty {
-                throw NSError(domain: "Twinfold", code: 1, userInfo: [NSLocalizedDescriptionKey:
+                throw NSError(domain: "TwinPanes", code: 1, userInfo: [NSLocalizedDescriptionKey:
                     String(localized: "Nicht gelöscht:") + "\n" + failures.prefix(20).joined(separator: "\n")])
             }
         }

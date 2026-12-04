@@ -1,10 +1,10 @@
 #!/bin/zsh
-# Baut Twinfold als echte, signierte .app (ohne Xcode-Projekt).
+# Baut TwinPanes als echte, signierte .app (ohne Xcode-Projekt).
 # Nötig, damit macOS die App als eigene App kennt und Berechtigungen
 # (Netzwerkvolumes, lokales Netzwerk, Schreibtisch …) korrekt abfragt und speichert.
 #
 #   ./scripts/build-app.sh             → baut, installiert nach /Applications und startet
-#   ./scripts/build-app.sh --no-install → nur build/Twinfold.app bauen und von dort starten
+#   ./scripts/build-app.sh --no-install → nur build/TwinPanes.app bauen und von dort starten
 #   ./scripts/build-app.sh --no-open    → bauen und installieren, nicht starten
 #   ./scripts/build-app.sh --universal  → Universal-App (Apple Silicon + Intel), wie für die Weitergabe
 #                                          (release.sh setzt das automatisch; sonst nur die eigene Architektur = schneller)
@@ -24,10 +24,10 @@ done
 # Schlägt der Bau fehl (z. B. Compilerfehler), bleibt die alte App installiert – deshalb deutlich melden,
 # auch wenn die Ausgabe in eine Log-Datei umgeleitet wird (Kurzbefehl).
 trap 'echo "✗ Bau fehlgeschlagen – die bisher installierte App wurde NICHT ersetzt."; \
-  osascript -e "display alert \"Twinfold: Bau fehlgeschlagen\" message \"Die alte Version ist noch installiert. Fehler siehe Terminal bzw. Log.\" giving up after 60" >/dev/null 2>&1 || true' ERR
+  osascript -e "display alert \"TwinPanes: Bau fehlgeschlagen\" message \"Die alte Version ist noch installiert. Fehler siehe Terminal bzw. Log.\" giving up after 60" >/dev/null 2>&1 || true' ERR
 COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unbekannt)"
 echo "▸ Stand: Commit $COMMIT"
-APP="build/Twinfold.app"
+APP="build/TwinPanes.app"
 PLIST="$APP/Contents/Info.plist"
 
 SWIFT_ARGS=(-c release)
@@ -53,6 +53,7 @@ cp Support/Info.plist "$PLIST"
 cp Support/FinderErsatz.sdef "$APP/Contents/Resources/"   # AppleScript-Schnittstelle (Hookmark)
 cp Support/AppIcon.icns "$APP/Contents/Resources/"        # App-Icon (Quelle: Support/Icon/AppIcon.svg)
 cp -R Support/Localization/*.lproj "$APP/Contents/Resources/"   # Sprachen (de = Ausgangssprache, en)
+cp -R Support/Help "$APP/Contents/Resources/"   # Hilfe (Hilfe → TwinPanes-Hilfe, ⌘?): Markdown je Sprache
 for STRINGS in "$APP"/Contents/Resources/*.lproj/*.strings; do
   plutil -lint -s "$STRINGS" || { echo "✗ Übersetzungsdatei fehlerhaft: $STRINGS"; false; }
 done
@@ -60,7 +61,7 @@ done
 pb() { /usr/libexec/PlistBuddy -c "$1" "$PLIST" >/dev/null 2>&1 || true; }
 pb "Add :CFBundleExecutable string FinderErsatz"
 pb "Add :CFBundlePackageType string APPL"
-pb "Add :CFBundleDisplayName string Twinfold"
+pb "Add :CFBundleDisplayName string TwinPanes"
 pb "Add :CFBundleIconFile string AppIcon"
 pb "Add :CFBundleShortVersionString string 0.5"
 pb "Add :CFBundleVersion string $(git rev-list --count HEAD 2>/dev/null || echo 1)"
@@ -99,7 +100,7 @@ fi
 IDENTITY_NAME="$(echo "$IDENTITIES" | grep "$IDENTITY_HASH" | sed -E 's/.*"(.*)"/\1/' | head -1)"
 if [[ -n "$IDENTITY_HASH" ]]; then
   echo "▸ Signiere mit: $IDENTITY_NAME ($IDENTITY_HASH)"
-  codesign --force --options runtime --timestamp=none --entitlements Support/Twinfold.entitlements --identifier "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist)" --sign "$IDENTITY_HASH" "$APP"
+  codesign --force --options runtime --timestamp=none --entitlements Support/TwinPanes.entitlements --identifier "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist)" --sign "$IDENTITY_HASH" "$APP"
 else
   echo "⚠︎ Kein Entwicklerzertifikat gefunden – ad-hoc-Signatur. Berechtigungen gehen bei jedem Neubau verloren!"
   echo "  (Xcode → Einstellungen → Accounts → Zertifikate verwalten → „Apple Development“ anlegen)"
@@ -122,13 +123,13 @@ sleep 0.5
 
 TARGET="$APP"
 if [[ $INSTALL == 1 ]]; then
-  TARGET="/Applications/Twinfold.app"
+  TARGET="/Applications/TwinPanes.app"
   rm -rf "$TARGET"
   cp -R "$APP" "$TARGET"
   # Launch Services neu informieren (Name, AppleScript-Wörterbuch), Build-Kopie abmelden
   LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-  # Alte Installation unter dem früheren Namen entfernen (gleiche Bundle-ID → Einstellungen und Berechtigungen bleiben)
-  for OLD in "/Applications/Finder-Ersatz.app" "build/Finder-Ersatz.app"; do
+  # Alte Installationen unter früheren Namen (TwinFolders, Twinfold, Finder-Ersatz) entfernen (gleiche Bundle-ID → Einstellungen und Berechtigungen bleiben)
+  for OLD in "/Applications/TwinFolders.app" "build/TwinFolders.app" "/Applications/Twinfold.app" "build/Twinfold.app" "/Applications/Finder-Ersatz.app" "build/Finder-Ersatz.app"; do
     if [[ -d "$OLD" ]]; then
       "$LSREGISTER" -u "$OLD" >/dev/null 2>&1 || true
       rm -rf "$OLD"

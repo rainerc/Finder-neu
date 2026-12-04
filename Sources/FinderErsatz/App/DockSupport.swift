@@ -1,14 +1,14 @@
 import AppKit
 
-// Dock-Integration: Rechtsklick-Menü auf dem Twinfold-Symbol (Downloads, Favoriten, zuletzt besucht)
+// Dock-Integration: Rechtsklick-Menü auf dem TwinPanes-Symbol (Downloads, Favoriten, zuletzt besucht)
 // und Ordner/Dateien, die aufs Dock-Symbol gezogen werden.
 // Das Kontextmenü eines Ordners *im* Dock (z. B. Downloads-Stapel) gehört dem Dock – dort kann keine App etwas eintragen.
 
 extension AppDelegate {
 
-    // MARK: Ziehen aufs Dock-Symbol / „Öffnen mit Twinfold“
+    // MARK: Ziehen aufs Dock-Symbol / „Öffnen mit TwinPanes“
 
-    /// Info.plist meldet Ordner und Dateien mit `LSHandlerRank None` an: Twinfold nimmt sie an,
+    /// Info.plist meldet Ordner und Dateien mit `LSHandlerRank None` an: TwinPanes nimmt sie an,
     /// wird aber nicht zum Standardprogramm dafür.
     func application(_ application: NSApplication, open urls: [URL]) {
         pendingOpenURLs.append(contentsOf: urls.filter(\.isFileURL))
@@ -38,8 +38,17 @@ extension AppDelegate {
     // MARK: Dock-Menü
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
-        guard let browser else { return nil }
+        guard browser != nil else { return nil }
         let menu = NSMenu()
+        for item in placesMenuItems() { menu.addItem(item) }
+        return menu
+    }
+
+    /// Downloads/Schreibtisch/Dokumente, Favoriten der Seitenleiste und „Zuletzt besucht“ als Menüeinträge.
+    /// Gemeinsam für das Dock-Menü und das Menüleisten-Symbol (`MenuBarController`); Klick öffnet im aktiven Fenster.
+    func placesMenuItems() -> [NSMenuItem] {
+        guard let browser else { return [] }
+        var items: [NSMenuItem] = []
         let fileManager = FileManager.default
 
         func entry(_ title: String, _ url: URL) -> NSMenuItem {
@@ -53,23 +62,25 @@ extension AppDelegate {
 
         // Feste Orte zuerst (Downloads ist der Grund für dieses Menü)
         var shown = Set<URL>()
-        let fixed: [(String, FileManager.SearchPathDirectory)] = [
-            (String(localized: "Downloads"), .downloadsDirectory),
-            (String(localized: "Schreibtisch"), .desktopDirectory),
-            (String(localized: "Dokumente"), .documentDirectory),
+        // Echter Benutzerordner (`urls(for:)` zeigte in der Sandbox in den Container)
+        let fixed: [(String, String)] = [
+            (String(localized: "Downloads"), "Downloads"),
+            (String(localized: "Schreibtisch"), "Desktop"),
+            (String(localized: "Dokumente"), "Documents"),
         ]
-        for (title, directory) in fixed {
-            guard let url = fileManager.urls(for: directory, in: .userDomainMask).first?.normalizedFileURL else { continue }
-            menu.addItem(entry(title, url))
+        for (title, folder) in fixed {
+            let url = UserHome.folder(folder)
+            guard fileManager.fileExists(atPath: url.path) else { continue }
+            items.append(entry(title, url))
             shown.insert(url)
         }
 
         // Favoriten der Seitenleiste
         let favorites = browser.favorites.items.filter { !shown.contains($0.url.normalizedFileURL) }
         if !favorites.isEmpty {
-            menu.addItem(.separator())
+            items.append(.separator())
             for favorite in favorites {
-                menu.addItem(entry(favorite.name, favorite.url))
+                items.append(entry(favorite.name, favorite.url))
                 shown.insert(favorite.url.normalizedFileURL)
             }
         }
@@ -77,13 +88,13 @@ extension AppDelegate {
         // Zuletzt besucht
         let recents = RecentFolders.shared.urls.filter { !shown.contains($0) }.prefix(12)
         if !recents.isEmpty {
-            menu.addItem(.separator())
+            items.append(.separator())
             let recentItem = NSMenuItem(title: String(localized: "Zuletzt besucht"), action: nil, keyEquivalent: "")
             let submenu = NSMenu()
             for url in recents { submenu.addItem(entry(RecentFolders.displayPath(url), url)) }
             recentItem.submenu = submenu
-            menu.addItem(recentItem)
+            items.append(recentItem)
         }
-        return menu
+        return items
     }
 }

@@ -10,7 +10,7 @@ enum FileZillaImport {
     }
 
     static var defaultFile: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appending(path: ".config/filezilla/sitemanager.xml")
+        UserHome.url.appending(path: ".config/filezilla/sitemanager.xml")
     }
 
     static func sites(from file: URL) throws -> [Site] {

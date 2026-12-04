@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Erstellt eine weitergebbare Twinfold-Version: mit „Developer ID Application“ signiert,
+# Erstellt eine weitergebbare TwinPanes-Version: mit „Developer ID Application“ signiert,
 # von Apple notarisiert, Ticket angeheftet, als DMG.
 #
-#   ./scripts/release.sh 1.0          → build/release/Twinfold-1.0.dmg
+#   ./scripts/release.sh 1.0          → build/release/TwinPanes-1.0.dmg
 #   ./scripts/release.sh 1.0 --no-notarize   → nur signieren (zum Testen)
 #
 # Einmalig vorher (siehe docs/RELEASE.md):
@@ -20,10 +20,10 @@ fi
 NOTARIZE=1
 [[ "${2:-}" == "--no-notarize" ]] && NOTARIZE=0
 PROFILE="${NOTARY_PROFILE:-twinfold}"
-ENTITLEMENTS="Support/Twinfold.entitlements"
+ENTITLEMENTS="Support/TwinPanes.entitlements"
 OUT="build/release"
-APP="$OUT/Twinfold.app"
-DMG="$OUT/Twinfold-$VERSION.dmg"
+APP="$OUT/TwinPanes.app"
+DMG="$OUT/TwinPanes-$VERSION.dmg"
 
 trap 'echo "✗ Release fehlgeschlagen (siehe Meldungen oben)."' ERR
 
@@ -43,10 +43,10 @@ if [[ $NOTARIZE == 1 ]] && ! xcrun notarytool history --keychain-profile "$PROFI
 fi
 
 # 2. App als Universal-Build (Apple Silicon + Intel) bauen, ohne Installieren/Starten;
-#    build-app.sh beendet dabei eine laufende Twinfold-App
+#    build-app.sh beendet dabei eine laufende TwinPanes-App
 ./scripts/build-app.sh --no-install --no-open --universal
 rm -rf "$OUT"; mkdir -p "$OUT"
-ditto build/Twinfold.app "$APP"
+ditto build/TwinPanes.app "$APP"
 
 PLIST="$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
@@ -75,7 +75,7 @@ notarize() {   # $1 = Datei (zip oder dmg)
 
 # 4. App notarisieren und Ticket anheften (dann startet sie auch offline ohne Rückfrage bei Apple)
 if [[ $NOTARIZE == 1 ]]; then
-  ZIP="$OUT/Twinfold-$VERSION.zip"
+  ZIP="$OUT/TwinPanes-$VERSION.zip"
   ditto -c -k --keepParent "$APP" "$ZIP"
   notarize "$ZIP"
   xcrun stapler staple "$APP"
@@ -86,9 +86,9 @@ fi
 echo "▸ Erzeuge $DMG …"
 STAGE="$OUT/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/Twinfold.app"
+ditto "$APP" "$STAGE/TwinPanes.app"
 ln -s /Applications "$STAGE/Programme"
-hdiutil create -volname "Twinfold $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+hdiutil create -volname "TwinPanes $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 rm -rf "$STAGE"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 

@@ -5,8 +5,10 @@ import Observation
 enum TrashService {
     /// Papierkorb des Benutzers (~/.Trash)
     static let userTrash: URL = {
+        // In der Sandbox zeigt `.trashDirectory` in den Container – dort den echten ~/.Trash nehmen
+        if Distribution.isSandboxed { return UserHome.folder(".Trash") }
         let url = (try? FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
-            ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: ".Trash")
+            ?? UserHome.folder(".Trash")
         return url.normalizedFileURL
     }()
 
@@ -48,7 +50,7 @@ enum TrashService {
 
     private static let originsKey = "trashOrigins"
 
-    /// Merkt sich, woher ein Objekt stammt, das Twinfold in den Papierkorb gelegt hat.
+    /// Merkt sich, woher ein Objekt stammt, das TwinPanes in den Papierkorb gelegt hat.
     static func recordOrigin(original: URL, inTrash: URL) {
         var origins = UserDefaults.standard.dictionary(forKey: originsKey) as? [String: String] ?? [:]
         origins[inTrash.normalizedFileURL.path] = original.normalizedFileURL.path
