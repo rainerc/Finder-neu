@@ -5,8 +5,13 @@ import Observation
 @MainActor
 @Observable
 final class PaneGroup {
-    private(set) var tabs: [PaneState]
-    private(set) var selectedID: PaneState.ID
+    /// Änderungen an Tabs/Auswahl merken sich für den nächsten Start (`scheduleSessionSave`)
+    private(set) var tabs: [PaneState] {
+        didSet { BrowserState.current?.scheduleSessionSave() }
+    }
+    private(set) var selectedID: PaneState.ID {
+        didSet { BrowserState.current?.scheduleSessionSave() }
+    }
 
     init(url: URL) {
         let first = PaneState(url: url)

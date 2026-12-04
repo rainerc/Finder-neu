@@ -38,6 +38,7 @@ final class PaneState: Identifiable {
             guard currentURL != oldValue else { return }
             RecentFolders.shared.record(currentURL)
             BrowserState.current?.paneDidChangeFolder(self, from: oldValue)
+            BrowserState.current?.scheduleSessionSave()
         }
     }
     /// Alle Objekte des Ordners (bzw. der Suche/Zweigansicht) – ungefiltert

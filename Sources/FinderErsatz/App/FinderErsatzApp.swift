@@ -7,6 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         didSet { openPendingURLs() }
     }
     private var keyMonitor: Any?
+    /// Fängt SIGTERM ab (`pkill` aus build-app.sh / Neustart-Kurzbefehl), um vorher den Stand zu sichern
+    private var terminateSignal: DispatchSourceSignal?
     /// Ordner/Dateien, die vor dem ersten Fenster ans Dock-Symbol übergeben wurden (siehe DockSupport.swift)
     var pendingOpenURLs: [URL] = []
 
@@ -43,6 +45,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // TwinPanes-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
         MenuBarController.shared.appDelegate = self
         MenuBarController.shared.apply()
+
+        // `pkill` schickt SIGTERM – dabei läuft applicationWillTerminate nicht. Signal selbst behandeln:
+        // Fenster und Tabs sichern, dann sauber beenden.
+        signal(SIGTERM, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler { [weak self] in
+            MainActor.assumeIsolated {
+                self?.browser?.saveLastSession()
+                UserDefaults.standard.synchronize()
+                try? FileManager.default.removeItem(at: ArchiveService.browseRoot)
+                exit(0)
+            }
+        }
+        source.resume()
+        terminateSignal = source
+    }
+
+    /// Beim Wechsel in eine andere App den Stand sichern (fängt auch Ansicht/aktive Seite ab)
+    func applicationDidResignActive(_ notification: Notification) {
+        browser?.saveLastSession()
     }
 
     /// Mit Menüleisten-Symbol oder schwebender Ablage läuft die App ohne Fenster weiter (soll erreichbar bleiben)

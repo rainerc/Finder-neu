@@ -39,4 +39,4 @@ If a saved folder no longer exists, TwinPanes opens the nearest existing parent 
 
 ## Restore on launch
 
-When you quit, TwinPanes remembers both panes with all tabs and restores them on the next launch. You can turn this off in [Settings](help:einstellungen).
+TwinPanes continuously remembers both panes with all tabs (on every folder change, when you switch to another app, and when you quit) and restores them on the next launch – even if the app wasn't closed with Quit. If a folder no longer exists, the nearest existing parent folder opens; if it is on a drive that isn't connected (such as a network drive), your home folder opens. You can turn this off in [Settings](help:einstellungen).
