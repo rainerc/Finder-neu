@@ -55,10 +55,16 @@ struct MenuEntryView: View {
                 }
             }
         case let .withAlternate(primary, alternate):
-            MenuEntryView(entry: primary)
-                .modifierKeyAlternate(.option) {
-                    MenuEntryView(entry: alternate)
-                }
+            if #available(macOS 15, *) {
+                MenuEntryView(entry: primary)
+                    .modifierKeyAlternate(.option) {
+                        MenuEntryView(entry: alternate)
+                    }
+            } else {
+                // macOS 14 kennt modifierKeyAlternate nicht → beide Einträge untereinander zeigen
+                MenuEntryView(entry: primary)
+                MenuEntryView(entry: alternate)
+            }
         case let .toggle(title, isOn, perform):
             Button {
                 perform()

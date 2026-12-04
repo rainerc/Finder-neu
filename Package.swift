@@ -11,7 +11,9 @@ let infoPlist = URL(fileURLWithPath: #filePath)
 
 let package = Package(
     name: "FinderErsatz",
-    platforms: [.macOS("26.0")],
+    // Mindestversion macOS 14 (Sonoma): darunter fehlt @Observable, das die ganze App nutzt.
+    // APIs ab macOS 15 (TextSelection, modifierKeyAlternate) sind per #available abgesichert.
+    platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
             name: "FinderErsatz",
