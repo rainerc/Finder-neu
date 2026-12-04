@@ -39,9 +39,10 @@ else
 fi
 swift build "${SWIFT_ARGS[@]}"
 BIN="$(swift build "${SWIFT_ARGS[@]}" --show-bin-path)/FinderErsatz"
-echo "▸ Architekturen: $(lipo -archs "$BIN")"
-if [[ $UNIVERSAL == 1 ]] && ! lipo "$BIN" -verify_arch arm64 x86_64; then
-  echo "✗ Programmdatei ist nicht universal: $(lipo -archs "$BIN")"; false
+ARCHS_FOUND="$(lipo -archs "$BIN")"
+echo "▸ Architekturen: $ARCHS_FOUND"
+if [[ $UNIVERSAL == 1 && ( " $ARCHS_FOUND " != *" arm64 "* || " $ARCHS_FOUND " != *" x86_64 "* ) ]]; then
+  echo "✗ Programmdatei ist nicht universal: $ARCHS_FOUND"; false
 fi
 
 echo "▸ Erzeuge $APP …"
