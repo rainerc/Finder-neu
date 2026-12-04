@@ -1,6 +1,6 @@
 # Twinfold
 
-Native macOS-App (SwiftUI, macOS 26 Tahoe) als komfortablerer Finder, angelehnt an Path Finder.
+Native macOS-App (SwiftUI) als komfortablerer Finder, angelehnt an Path Finder. Läuft ab **macOS 14 Sonoma** auf Apple-Silicon- und Intel-Macs (Universal-Build über `./scripts/build-app.sh --universal` bzw. `release.sh`).
 Kern des MVP: **Zwei-Fenster-Ansicht** (Dual Pane).
 
 ## Starten

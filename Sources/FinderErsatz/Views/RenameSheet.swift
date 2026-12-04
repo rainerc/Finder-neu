@@ -49,16 +49,18 @@ struct RenameSheet: View {
     @Environment(\.dismiss) private var dismiss
     let item: FileItem
 
-    @State private var selection: TextSelection?
+    /// Zuletzt bekannte Markierung im Namensfeld (Zeichen-Abstände; nur ab macOS 15 laufend aktualisiert)
+    @State private var currentSelection: Range<Int>?
+    /// Markierung, die das Namensfeld setzen soll
+    @State private var selectionRequest: NameFieldSelection?
     @FocusState private var focused: Bool
 
     var body: some View {
         @Bindable var browser = browser
         VStack(alignment: .leading, spacing: 12) {
             Text("„\(item.name)“ umbenennen").font(.headline)
-            TextField("Neuer Name", text: $browser.renameText, selection: $selection)
+            NameField(text: $browser.renameText, current: $currentSelection, request: selectionRequest, focused: $focused)
                 .textFieldStyle(.roundedBorder)
-                .focused($focused)
                 .frame(minWidth: 380)
                 .onSubmit(commit)
             HStack {
@@ -105,7 +107,7 @@ struct RenameSheet: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(80))
                 let text = browser.renameText
-                selection = TextSelection(range: text.startIndex..<stemEnd(of: text))
+                selectionRequest = NameFieldSelection(range: 0..<text.distance(from: text.startIndex, to: stemEnd(of: text)))
             }
         }
     }
@@ -126,10 +128,15 @@ struct RenameSheet: View {
         var text = browser.renameText
         var lower = 0
         var upper = 0
-        if let selection, case let .selection(range) = selection.indices,
-           range.lowerBound >= text.startIndex, range.upperBound <= text.endIndex {
-            lower = text.distance(from: text.startIndex, to: range.lowerBound)
-            upper = text.distance(from: text.startIndex, to: range.upperBound)
+        let selected: Range<Int>?
+        if #available(macOS 15, *) {
+            selected = currentSelection
+        } else {
+            selected = NameField.fieldEditorSelection()
+        }
+        if let selected, selected.lowerBound >= 0, selected.upperBound <= text.count {
+            lower = selected.lowerBound
+            upper = selected.upperBound
             // Ganzer Name ohne Endung markiert (Startzustand): nicht ersetzen, sondern davor einfügen
             if lower == 0, upper == text.distance(from: text.startIndex, to: stemEnd(of: text)), upper > 0 { upper = 0 }
         }
@@ -141,7 +148,92 @@ struct RenameSheet: View {
         if end < text.endIndex, !separators.contains(text[end]) { piece += " " }
         text.replaceSubrange(start..<end, with: piece)
         browser.renameText = text
-        let caret = text.index(text.startIndex, offsetBy: lower + piece.count)
-        selection = TextSelection(insertionPoint: caret)
+        let caret = lower + piece.count
+        selectionRequest = NameFieldSelection(range: caret..<caret)
+    }
+}
+
+/// Gewünschte Markierung im Namensfeld (Zeichen-Abstände). Die `id` sorgt dafür, dass auch eine gleiche
+/// Markierung erneut gesetzt wird.
+struct NameFieldSelection: Equatable {
+    var range: Range<Int>
+    var id = UUID()
+}
+
+/// Namensfeld mit steuerbarer Markierung. Ab macOS 15 über `TextSelection`, unter macOS 14 direkt über den
+/// Feld-Editor (NSTextView) des Fensters – `TextSelection` gibt es dort noch nicht.
+private struct NameField: View {
+    @Binding var text: String
+    @Binding var current: Range<Int>?
+    let request: NameFieldSelection?
+    var focused: FocusState<Bool>.Binding
+
+    var body: some View {
+        if #available(macOS 15, *) {
+            SelectionNameField(text: $text, current: $current, request: request, focused: focused)
+        } else {
+            TextField("Neuer Name", text: $text)
+                .focused(focused)
+                .onChange(of: request) { _, new in
+                    guard let new else { return }
+                    // Kurz warten, bis SwiftUI den neuen Text ins Feld übernommen hat
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(30))
+                        Self.setFieldEditorSelection(new.range)
+                    }
+                }
+        }
+    }
+
+    /// Feld-Editor des Schlüsselfensters (bei einem Sheet dessen Fenster), wenn ein Textfeld den Fokus hat
+    private static var fieldEditor: NSTextView? {
+        NSApp.keyWindow?.firstResponder as? NSTextView
+    }
+
+    /// Aktuelle Markierung im Feld-Editor als Zeichen-Abstände
+    static func fieldEditorSelection() -> Range<Int>? {
+        guard let editor = fieldEditor else { return nil }
+        let string = editor.string
+        guard let range = Range(editor.selectedRange(), in: string) else { return nil }
+        return string.distance(from: string.startIndex, to: range.lowerBound)
+            ..< string.distance(from: string.startIndex, to: range.upperBound)
+    }
+
+    static func setFieldEditorSelection(_ offsets: Range<Int>) {
+        guard let editor = fieldEditor else { return }
+        let string = editor.string
+        let count = string.count
+        let lower = string.index(string.startIndex, offsetBy: min(max(offsets.lowerBound, 0), count))
+        let upper = string.index(string.startIndex, offsetBy: min(max(offsets.upperBound, 0), count))
+        editor.setSelectedRange(NSRange(lower..<max(lower, upper), in: string))
+    }
+}
+
+@available(macOS 15, *)
+private struct SelectionNameField: View {
+    @Binding var text: String
+    @Binding var current: Range<Int>?
+    let request: NameFieldSelection?
+    var focused: FocusState<Bool>.Binding
+    @State private var selection: TextSelection?
+
+    var body: some View {
+        TextField("Neuer Name", text: $text, selection: $selection)
+            .focused(focused)
+            .onChange(of: offsets(of: selection)) { _, new in current = new }
+            .onChange(of: request) { _, new in
+                guard let new else { return }
+                let count = text.count
+                let lower = text.index(text.startIndex, offsetBy: min(max(new.range.lowerBound, 0), count))
+                let upper = text.index(text.startIndex, offsetBy: min(max(new.range.upperBound, 0), count))
+                selection = lower < upper ? TextSelection(range: lower..<upper) : TextSelection(insertionPoint: lower)
+            }
+    }
+
+    private func offsets(of selection: TextSelection?) -> Range<Int>? {
+        guard let selection, case let .selection(range) = selection.indices,
+              range.lowerBound >= text.startIndex, range.upperBound <= text.endIndex else { return nil }
+        return text.distance(from: text.startIndex, to: range.lowerBound)
+            ..< text.distance(from: text.startIndex, to: range.upperBound)
     }
 }

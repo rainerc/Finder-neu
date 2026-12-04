@@ -42,8 +42,9 @@ if [[ $NOTARIZE == 1 ]] && ! xcrun notarytool history --keychain-profile "$PROFI
   exit 1
 fi
 
-# 2. App bauen (ohne Installieren/Starten); build-app.sh beendet dabei eine laufende Twinfold-App
-./scripts/build-app.sh --no-install --no-open
+# 2. App als Universal-Build (Apple Silicon + Intel) bauen, ohne Installieren/Starten;
+#    build-app.sh beendet dabei eine laufende Twinfold-App
+./scripts/build-app.sh --no-install --no-open --universal
 rm -rf "$OUT"; mkdir -p "$OUT"
 ditto build/Twinfold.app "$APP"
 
@@ -56,6 +57,7 @@ echo "▸ Signiere $APP ($BUNDLE_ID) …"
 codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" \
   --identifier "$BUNDLE_ID" --sign "$IDENTITY" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
+echo "▸ Architekturen: $(lipo -archs "$APP/Contents/MacOS/FinderErsatz") · ab macOS $(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$PLIST")"
 
 notarize() {   # $1 = Datei (zip oder dmg)
   echo "▸ Notarisiere $(basename "$1") (dauert meist 1–5 Minuten) …"

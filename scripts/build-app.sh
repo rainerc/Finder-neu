@@ -6,9 +6,20 @@
 #   ./scripts/build-app.sh             → baut, installiert nach /Applications und startet
 #   ./scripts/build-app.sh --no-install → nur build/Twinfold.app bauen und von dort starten
 #   ./scripts/build-app.sh --no-open    → bauen und installieren, nicht starten
+#   ./scripts/build-app.sh --universal  → Universal-App (Apple Silicon + Intel), wie für die Weitergabe
+#                                          (release.sh setzt das automatisch; sonst nur die eigene Architektur = schneller)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+
+INSTALL=1; OPEN=1; UNIVERSAL=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-install) INSTALL=0 ;;
+    --no-open) OPEN=0 ;;
+    --universal) UNIVERSAL=1 ;;
+  esac
+done
 
 # Schlägt der Bau fehl (z. B. Compilerfehler), bleibt die alte App installiert – deshalb deutlich melden,
 # auch wenn die Ausgabe in eine Log-Datei umgeleitet wird (Kurzbefehl).
@@ -19,9 +30,20 @@ echo "▸ Stand: Commit $COMMIT"
 APP="build/Twinfold.app"
 PLIST="$APP/Contents/Info.plist"
 
-echo "▸ Kompiliere (Release) …"
-swift build -c release
-BIN="$(swift build -c release --show-bin-path)/FinderErsatz"
+SWIFT_ARGS=(-c release)
+if [[ $UNIVERSAL == 1 ]]; then
+  SWIFT_ARGS+=(--arch arm64 --arch x86_64)
+  echo "▸ Kompiliere (Release, Universal: arm64 + x86_64) …"
+else
+  echo "▸ Kompiliere (Release, nur $(uname -m)) …"
+fi
+swift build "${SWIFT_ARGS[@]}"
+BIN="$(swift build "${SWIFT_ARGS[@]}" --show-bin-path)/FinderErsatz"
+ARCHS_FOUND="$(lipo -archs "$BIN")"
+echo "▸ Architekturen: $ARCHS_FOUND"
+if [[ $UNIVERSAL == 1 && ( " $ARCHS_FOUND " != *" arm64 "* || " $ARCHS_FOUND " != *" x86_64 "* ) ]]; then
+  echo "✗ Programmdatei ist nicht universal: $ARCHS_FOUND"; false
+fi
 
 echo "▸ Erzeuge $APP …"
 rm -rf "$APP"
@@ -43,7 +65,7 @@ pb "Add :CFBundleIconFile string AppIcon"
 pb "Add :CFBundleShortVersionString string 0.5"
 pb "Add :CFBundleVersion string $(git rev-list --count HEAD 2>/dev/null || echo 1)"
 pb "Add :FEGitCommit string $COMMIT"
-pb "Add :LSMinimumSystemVersion string 26.0"
+pb "Add :LSMinimumSystemVersion string 14.0"   # wie Package.swift (macOS 14 Sonoma)
 pb "Add :LSApplicationCategoryType string public.app-category.productivity"
 pb "Add :NSHighResolutionCapable bool true"
 
@@ -92,14 +114,6 @@ if [[ -f build/.last-dr && "$(cat build/.last-dr)" != "$DR" ]]; then
   echo "  macOS fragt Berechtigungen (Netzwerkvolumes, Festplattenvollzugriff) deshalb neu ab."
 fi
 echo "$DR" > build/.last-dr
-
-INSTALL=1; OPEN=1
-for arg in "$@"; do
-  case "$arg" in
-    --no-install) INSTALL=0 ;;
-    --no-open) OPEN=0 ;;
-  esac
-done
 
 # Laufende App beenden, bevor sie ersetzt wird.
 pkill -x FinderErsatz 2>/dev/null || true
