@@ -61,7 +61,7 @@ enum FileTransfer {
             do {
                 try await copyTree(item.source, to: item.destination, counter: counter, progress: progress)
             } catch {
-                log.add("    Fehler: \(error.localizedDescription)")
+                log.add("    Fehler: \(describe(error))")
                 throw error
             }
             if item.move {
@@ -88,10 +88,59 @@ enum FileTransfer {
             _ = copyfile(source.path, destination.path, nil, copyfile_flags_t(COPYFILE_SECURITY | COPYFILE_XATTR | COPYFILE_STAT))
         } else {
             await progress(counter.done, counter.total, source.lastPathComponent)
-            try fm.copyItem(at: source, to: destination)
+            try copyFile(source, to: destination, isSymlink: values.isSymbolicLink == true)
             counter.done += Int64(values.fileSize ?? 0)
             await progress(counter.done, counter.total, source.lastPathComponent)
         }
+    }
+
+    /// Kopiert eine einzelne Datei. Scheitert `copyItem` (kopiert Daten + Rechte + ACLs + erweiterte Attribute),
+    /// etwa auf SMB-Freigaben wie FRITZ.NAS, die manche Metadaten (ACLs, Quarantäne/Provenienz-Attribute,
+    /// Dateimodus) ablehnen, wird nur der Inhalt kopiert und Datum/Attribute danach so gut es geht übernommen –
+    /// so verhält sich auch der Finder.
+    private static func copyFile(_ source: URL, to destination: URL, isSymlink: Bool) throws {
+        let fm = FileManager.default
+        let log = TransferLog.shared
+        let existedBefore = fm.fileExists(atPath: destination.path)
+        do {
+            try fm.copyItem(at: source, to: destination)
+            return
+        } catch {
+            log.add("    copyItem fehlgeschlagen: \(describe(error))")
+            // Ziel war schon da (kein Ersetzen gewählt) oder Symlink → kein Ausweichweg
+            if existedBefore || isSymlink { throw error }
+        }
+        // Halb kopierte Reste entfernen und nur den Inhalt kopieren
+        try? fm.removeItem(at: destination)
+        let result = copyfile(source.path, destination.path, nil, copyfile_flags_t(COPYFILE_DATA | COPYFILE_EXCL))
+        if result != 0 {
+            let code = errno
+            log.add("    auch reines Datenkopieren fehlgeschlagen: errno \(code) (\(String(cString: strerror(code))))")
+            try? fm.removeItem(at: destination)
+            throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+        }
+        log.add("    nur Inhalt kopiert (Metadaten vom Ziel abgelehnt)")
+        // Best effort: Änderungs-/Erstellungsdatum, Rechte, erweiterte Attribute
+        if let attrs = try? fm.attributesOfItem(atPath: source.path) {
+            var copy: [FileAttributeKey: Any] = [:]
+            if let date = attrs[.modificationDate] { copy[.modificationDate] = date }
+            if let date = attrs[.creationDate] { copy[.creationDate] = date }
+            if !copy.isEmpty { try? fm.setAttributes(copy, ofItemAtPath: destination.path) }
+            if let perms = attrs[.posixPermissions] {
+                try? fm.setAttributes([.posixPermissions: perms], ofItemAtPath: destination.path)
+            }
+        }
+        _ = copyfile(source.path, destination.path, nil, copyfile_flags_t(COPYFILE_XATTR))
+    }
+
+    /// Fehler mit Domäne/Code und zugrunde liegendem Fehler – für die Kopier-Diagnose.
+    static func describe(_ error: Error) -> String {
+        let ns = error as NSError
+        var text = "\(ns.localizedDescription) [\(ns.domain) \(ns.code)]"
+        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError {
+            text += " ← \(underlying.domain) \(underlying.code): \(underlying.localizedDescription)"
+        }
+        return text
     }
 
     /// Gesamtgröße einer Datei oder eines Ordners (rekursiv).
