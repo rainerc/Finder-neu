@@ -44,7 +44,7 @@ fi
 
 # 2. App als Universal-Build (Apple Silicon + Intel) bauen, ohne Installieren/Starten;
 #    build-app.sh beendet dabei eine laufende TwinPanes-App
-./scripts/build-app.sh --no-install --no-open --universal
+LIVE_LICENSE_ONLY=1 ./scripts/build-app.sh --no-install --no-open --universal
 rm -rf "$OUT"; mkdir -p "$OUT"
 ditto build/TwinPanes.app "$APP"
 

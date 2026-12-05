@@ -13,6 +13,17 @@
 	<string>de.clodius.twinfold</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>de.clodius.twinfold.license</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>twinpanes</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

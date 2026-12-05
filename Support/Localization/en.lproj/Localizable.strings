@@ -343,3 +343,35 @@
 "Festplattenvollzugriff …" = "Full Disk Access …";
 "Für geschützte Ordner wie Mail, Nachrichten oder den Papierkorb" = "For protected folders such as Mail, Messages or the Trash";
 "Zugriff" = "Access";
+
+/* Lizenz */
+"Lizenz …" = "License …";
+"TwinPanes-Lizenz" = "TwinPanes License";
+"Bitte den Lizenzschlüssel einfügen." = "Please paste your license key.";
+"Das ist kein vollständiger TwinPanes-Lizenzschlüssel. Bitte den ganzen Block aus der E-Mail kopieren, einschließlich der Zeilen mit BEGIN und END." = "This is not a complete TwinPanes license key. Please copy the whole block from the email, including the BEGIN and END lines.";
+"Der Lizenzschlüssel ist ungültig oder beim Kopieren verändert worden." = "The license key is invalid or was changed while copying.";
+"Dieser Lizenzschlüssel braucht eine neuere Version von TwinPanes." = "This license key requires a newer version of TwinPanes.";
+"Dieser Lizenzschlüssel gilt für TwinPanes %lld. Für diese Version brauchst du eine neue Lizenz." = "This license key is for TwinPanes %lld. This version needs a new license.";
+"Dieser Lizenzschlüssel wurde nach einer Rückerstattung gesperrt." = "This license key was revoked after a refund.";
+"Lizenz von diesem Mac entfernen?" = "Remove the license from this Mac?";
+"Den Schlüssel kannst du jederzeit wieder eintragen, er steht in deiner Kauf-E-Mail." = "You can enter the key again at any time; it is in your purchase email.";
+"Lizenziert" = "Licensed";
+"Der Testzeitraum ist abgelaufen" = "The trial period has ended";
+"Testzeitraum: noch 1 Tag" = "Trial: 1 day left";
+"Testzeitraum: noch %lld Tage" = "Trial: %lld days left";
+"Danke! Die Lizenz ist eingetragen." = "Thank you! The license has been entered.";
+"E-Mail" = "Email";
+"Lizenz-ID" = "License ID";
+"Kaufdatum" = "Purchase date";
+"Gültig für" = "Valid for";
+"TwinPanes %lld.x" = "TwinPanes %lld.x";
+"Testlizenz aus der Paddle-Sandbox, gilt nicht in veröffentlichten Versionen." = "Test license from the Paddle sandbox; not valid in released versions.";
+"Lizenz entfernen …" = "Remove License …";
+"TwinPanes funktioniert weiter. Wenn dir die App gefällt, kauf bitte eine Lizenz; dann erscheint dieser Hinweis nicht mehr." = "TwinPanes keeps working. If you like the app, please buy a license; this reminder will then no longer appear.";
+"Du kannst TwinPanes %lld Tage lang ohne Einschränkung ausprobieren. Danach funktioniert die App weiter, erinnert aber einmal am Tag an den Kauf." = "You can try TwinPanes without restrictions for %lld days. After that the app keeps working but reminds you to buy once a day.";
+"Lizenzschlüssel aus der Kauf-E-Mail:" = "License key from your purchase email:";
+"Der Schlüssel wird nur auf diesem Mac geprüft; dabei wird nichts gesendet." = "The key is checked on this Mac only; nothing is sent.";
+"Kaufen …" = "Buy …";
+"Aus Zwischenablage einfügen" = "Paste from Clipboard";
+"Eintragen" = "Enter";
+"Schlüssel verloren? Schreib an support@twinpanes.com, mit der E-Mail-Adresse, die du beim Kauf angegeben hast." = "Lost your key? Write to support@twinpanes.com from the email address you used for the purchase.";

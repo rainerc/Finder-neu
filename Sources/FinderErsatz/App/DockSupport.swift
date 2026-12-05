@@ -11,6 +11,8 @@ extension AppDelegate {
     /// Info.plist meldet Ordner und Dateien mit `LSHandlerRank None` an: TwinPanes nimmt sie an,
     /// wird aber nicht zum Standardprogramm dafür.
     func application(_ application: NSApplication, open urls: [URL]) {
+        // twinpanes://license?key=… (falls der Link nicht schon über handleGetURL kam)
+        for url in urls where !url.isFileURL { _ = LicenseWindowController.handle(url: url) }
         pendingOpenURLs.append(contentsOf: urls.filter(\.isFileURL))
         openPendingURLs()
     }

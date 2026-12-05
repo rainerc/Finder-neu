@@ -31,6 +31,11 @@ APP="build/TwinPanes.app"
 PLIST="$APP/Contents/Info.plist"
 
 SWIFT_ARGS=(-c release)
+# Veröffentlichte Versionen (release.sh) nehmen nur Live-Lizenzen an, keine aus der Paddle-Sandbox
+if [[ "${LIVE_LICENSE_ONLY:-0}" == 1 ]]; then
+  SWIFT_ARGS+=(-Xswiftc -DLIVE_LICENSE_ONLY)
+  echo "▸ Lizenzen: nur Live-Schlüssel"
+fi
 if [[ $UNIVERSAL == 1 ]]; then
   SWIFT_ARGS+=(--arch arm64 --arch x86_64)
   echo "▸ Kompiliere (Release, Universal: arm64 + x86_64) …"

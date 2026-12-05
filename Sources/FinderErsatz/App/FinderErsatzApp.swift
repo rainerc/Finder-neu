@@ -10,6 +10,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Ordner/Dateien, die vor dem ersten Fenster ans Dock-Symbol übergeben wurden (siehe DockSupport.swift)
     var pendingOpenURLs: [URL] = []
 
+    /// Links `twinpanes://license?key=…` (Seite twinpanes.com/lizenz) selbst annehmen, bevor SwiftUI
+    /// sie bekommt – SwiftUI öffnet für eine fremde URL sonst womöglich ein neues Fenster.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleGetURL(_:withReply:)),
+                                                     forEventClass: AEEventClass(kInternetEventClass),
+                                                     andEventID: AEEventID(kAEGetURL))
+    }
+
+    @objc func handleGetURL(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
+        guard let text = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
+              let url = URL(string: text) else { return }
+        _ = LicenseWindowController.handle(url: url)
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // ⌘W abfangen, bevor das Standardmenü „Fenster schließen“ greift:
         // schließt nur den aktiven Tab; beim letzten Tab passiert nichts (Beenden mit ⌘Q).
@@ -43,6 +57,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // TwinPanes-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
         MenuBarController.shared.appDelegate = self
         MenuBarController.shared.apply()
+        // Lizenz: nach dem Testzeitraum Hinweis beim Start und höchstens einmal am Tag
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            LicenseManager.shared.remindIfNeeded()
+        }
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { LicenseManager.shared.remindIfNeeded() }
+        }
     }
 
     /// Mit Menüleisten-Symbol oder schwebender Ablage läuft die App ohne Fenster weiter (soll erreichbar bleiben)
@@ -298,6 +319,12 @@ struct BrowserCommands: Commands {
                 if !WorkspaceStore.shared.items.isEmpty { Divider() }
                 item(.saveWorkspace) { browser.requestSaveWorkspace() }
                 item(.manageWorkspaces) { browser.showWorkspaces = true }
+            }
+        }
+        // App-Menü: Lizenz (nur direkte Version, die App-Store-Version verkauft Apple)
+        CommandGroup(after: .appInfo) {
+            if !Distribution.isAppStore {
+                item(.license) { LicenseWindowController.shared.show() }
             }
         }
         // Ersetzt den Standardeintrag („Hilfe für TwinPanes ist nicht verfügbar“)
