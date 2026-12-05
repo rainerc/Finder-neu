@@ -90,7 +90,7 @@ Beim Wechsel auf live: öffentlichen Live-Schlüssel in `LicenseKeys.live` (Lice
 - API: `POST https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails`, Header `X-Auth-Token`, Body `from`, `to`, `subject`, `text`, `project_id`, `additional_headers` (Reply-To)
 - **Ergebnis Testmail (gleicher Inhalt wie die Lizenzmail):** Gmail Posteingang, Tab „Allgemein“; iCloud **Eingang** (Brevo: Junk). Mail kommt als reines `text/plain` an, kein Zählbild, keine umgeschriebenen Links; SPF/DKIM/DMARC pass, Return-Path `lizenz@twinpanes.com`. **mail-tester.com: 9,6/10** (Brevo 7,4), einziger nennenswerter Abzug −0,56 „Domain neu registriert“ (vergeht); Mailspike „Very Good reputation“
 
-## Brevo (abgelöst durch Scaleway am 05.12.2026; Konto, DNS-Einträge und Secret nach erfolgreichem Testkauf entfernen)
+## Brevo (abgelöst durch Scaleway am 05.12.2026, Konto am 06.12.2026 gelöscht; nur noch zur Nachgeschichte)
 - Konto mit support@twinpanes.com, Free-Tarif (300 Mails/Tag), Firmenname „Rainer Clodius“, AVV mit der Registrierung akzeptiert
 - Domain `twinpanes.com` authentifiziert. DNS bei Cloudflare: TXT `brevo-code:…` (@), CNAME `brevo1._domainkey` → `b1.twinpanes-com.dkim.brevo.com`, `brevo2._domainkey` → `b2.…` (beide „DNS only“), TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com`. SPF unverändert (`include:icloud.com`), Brevo braucht keinen SPF-Eintrag
 - Keine gebrandete Tracking-Subdomain; Tracking „anonym“ (ganz aus lässt sich im Free-Tarif nicht einstellen)
