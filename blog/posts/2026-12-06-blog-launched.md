@@ -1,10 +1,9 @@
 ---
 title: The TwinPanes blog is live
-date: 2026-12-10
+date: 2026-12-06
 lang: en
 summary: News about TwinPanes will appear here: new versions, features and background on development.
 translation: blog-gestartet
-draft: true
 ---
 TwinPanes will be released in January 2027. Until then and afterwards, I will write here about new versions, individual features and how the app is made.
 

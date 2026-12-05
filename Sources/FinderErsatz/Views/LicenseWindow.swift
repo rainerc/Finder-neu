@@ -165,7 +165,7 @@ struct LicenseView: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(manager.input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        Text("Schlüssel verloren? Schreib an support@twinpanes.com, mit der E-Mail-Adresse, die du beim Kauf angegeben hast.")
+        Text("Keine E-Mail bekommen? Sieh im Werbung- oder Spam-Ordner nach, Absender ist lizenz@twinpanes.com. Schlüssel verloren? Schreib an support@twinpanes.com, mit der E-Mail-Adresse, die du beim Kauf angegeben hast.")
             .font(.caption)
             .foregroundStyle(.secondary)
             .textSelection(.enabled)

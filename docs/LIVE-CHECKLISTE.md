@@ -9,7 +9,7 @@ Reihenfolge: A bis C lassen sich vorab erledigen, ohne dass Kunden etwas sehen. 
 
 - [ ] **Paddle-Konto freischalten lassen:** Verifizierung (Identität, Bankverbindung für Auszahlungen) und Prüfung der Domain twinpanes.com. Paddle verlangt dafür auf der Website Preis, Produktbeschreibung, AGB, Rückerstattung, Datenschutz und Impressum. Alles ist vorhanden: `agb.html`, `rueckerstattung.html`, `datenschutz.html`, `impressum.html` und die englischen Seiten.
 - [ ] **Datenschutzerklärung fertigstellen:** CDCK-Anschrift und DPF-Status klären, Speicherdauer der Versandprotokolle bei Scaleway erfragen und den AV-Vertrag in der Scaleway-Konsole prüfen (HTML-Kommentare in `datenschutz.html`/`privacy.html`)
-- [ ] **Zustellung der Mails:** seit 05.12.2026 Scaleway (Gmail Posteingang, mail-tester 9,6/10). iCloud sortiert Mails an support@twinpanes.com weiter in den Junk (gleicher Score wie bei Brevo). Auch an rainer.clodius@icloud.com Junk (06.12.2026), liegt an der neuen Domain. Vor dem Start erneut prüfen; bis dahin auf Website, Checkout-Erfolgsseite und Lizenzseite auf den Spam-Ordner hinweisen
+- [ ] **Zustellung der Mails:** seit 05.12.2026 Scaleway (Gmail Posteingang, mail-tester 9,6/10). iCloud sortiert Mails an support@twinpanes.com weiter in den Junk (gleicher Score wie bei Brevo). Auch an rainer.clodius@icloud.com Junk (06.12.2026), liegt an der neuen Domain. Vor dem Start erneut prüfen; Hinweise auf den Spam-Ordner eingebaut (06.12.2026): Kaufbereich und Meldung nach dem Kauf (`checkout.js`, Ereignis `checkout.completed`, nur im Arbeitsordner, geht am Starttag mit dem Kaufen-Knopf live), Lizenzseite, Lizenzfenster der App, Hilfe
 - [x] **Brevo abgebaut** (06.12.2026): Worker-Secret, Schlüsselbund-Eintrag, DNS-Einträge, `rua` in `_dmarc` und Konto gelöscht
 - [ ] **Scaleway-Preise ab 01.01.2027** prüfen (Änderung angekündigt)
 - [ ] **Marke:** Recherche in DPMAregister/TMview (Klassen 9 und 42), dann Anmeldung DPMA
@@ -71,5 +71,5 @@ Reihenfolge: A bis C lassen sich vorab erledigen, ohne dass Kunden etwas sehen. 
 - [ ] **Vor dem 01.03.2027:** Rabatt-IDs aus `checkout.js` entfernen und Preistexte auf 29 € ändern (abgelaufene Rabatte lehnt der Checkout ab; `discountUntil` fängt das zwar ab, die Texte aber nicht)
 - [ ] **Rückerstattungen:** Lizenz-ID aus der Hinweismail in `LicenseBlocklist.revoked` eintragen; gilt ab der nächsten Version
 - [ ] **Ablaufdaten:** Paddle-API-Schlüssel (live und Sandbox, Sandbox am 05.03.2027). Scaleway-Schlüssel läuft am **05.12.2027** ab (höchstens 1 Jahr möglich): vorher neuen Schlüssel für `twinpanes-license` anlegen, in den Schlüsselbund und als Secret setzen. Ohne gültigen Schlüssel scheitert der Mailversand (Worker 500, Paddle wiederholt)
-- [ ] **Blog und Forum** auf der Website verlinken, sobald der erste echte Beitrag steht
+- [x] **Blog und Forum** in Kopf- und Fußzeile verlinkt, Startbeitrag veröffentlicht (06.12.2026)
 - [ ] **Später, Version 2.0:** Laut Website ist das Upgrade gratis für Käufe in den drei Monaten davor. Dafür muss die App das Kaufdatum `d` auswerten, nicht nur die Hauptversion `m` (`License.currentMajor`)

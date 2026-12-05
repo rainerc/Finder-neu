@@ -1,10 +1,9 @@
 ---
 title: Das TwinPanes-Blog ist gestartet
-date: 2026-12-10
+date: 2026-12-06
 lang: de
 summary: Hier erscheinen Neuigkeiten zu TwinPanes: neue Versionen, Funktionen und Hintergründe zur Entwicklung.
 translation: blog-launched
-draft: true
 ---
 TwinPanes erscheint im Januar 2027. Bis dahin und danach berichte ich hier über neue Versionen, einzelne Funktionen und darüber, wie die App entsteht.
 
