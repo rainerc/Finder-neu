@@ -8,8 +8,10 @@ Reihenfolge: A bis C lassen sich vorab erledigen, ohne dass Kunden etwas sehen. 
 ## A. Vorab klären (Dezember)
 
 - [ ] **Paddle-Konto freischalten lassen:** Verifizierung (Identität, Bankverbindung für Auszahlungen) und Prüfung der Domain twinpanes.com. Paddle verlangt dafür auf der Website Preis, Produktbeschreibung, AGB, Rückerstattung, Datenschutz und Impressum. Alles ist vorhanden: `agb.html`, `rueckerstattung.html`, `datenschutz.html`, `impressum.html` und die englischen Seiten.
-- [ ] **Datenschutzerklärung fertigstellen:** CDCK-Anschrift und DPF-Status klären (HTML-Kommentar in `datenschutz.html`), Satz zum Zählbild nach Brevos Antwort auf Ticket #5714898 anpassen
-- [ ] **Zustellung der Mails:** Brevo-Mails landeten bei iCloud im Junk. Mit Gmail und iCloud erneut testen; wenn sie weiter dort landen, Brevo-Support fragen oder den Anbieter wechseln (z. B. Postmark)
+- [ ] **Datenschutzerklärung fertigstellen:** CDCK-Anschrift und DPF-Status klären, Speicherdauer der Versandprotokolle bei Scaleway erfragen und den AV-Vertrag in der Scaleway-Konsole prüfen (HTML-Kommentare in `datenschutz.html`/`privacy.html`)
+- [ ] **Zustellung der Mails:** seit 05.12.2026 Scaleway (Gmail Posteingang, mail-tester 9,6/10). iCloud sortiert Mails an support@twinpanes.com weiter in den Junk (gleicher Score wie bei Brevo). Mit einer echten @icloud.com-Adresse testen; vor dem Start erneut prüfen
+- [ ] **Brevo abbauen** nach erfolgreichem Testkauf über Scaleway: Secret `BREVO_API_KEY` löschen (`npx wrangler secret delete BREVO_API_KEY`), DNS-Einträge `brevo-code`, `brevo1/2._domainkey` entfernen, in `_dmarc` das `rua=mailto:rua@dmarc.brevo.com` streichen, Brevo-Konto kündigen
+- [ ] **Scaleway-Preise ab 01.01.2027** prüfen (Änderung angekündigt)
 - [ ] **Marke:** Recherche in DPMAregister/TMview (Klassen 9 und 42), dann Anmeldung DPMA
 - [ ] **Download zum Testen:** Auf der Website gibt es noch keinen Link zum Herunterladen. Festlegen, wo die DMG liegt (z. B. `twinpanes.com/download/TwinPanes-1.0.dmg` als statische Datei im Upload-Ordner; Cloudflare-Assets erlauben bis 25 MiB pro Datei) und einen Knopf „Kostenlos testen“ neben „Kaufen“ setzen
 
@@ -33,12 +35,12 @@ Reihenfolge: A bis C lassen sich vorab erledigen, ohne dass Kunden etwas sehen. 
 
 ## C. Lizenz-Worker live (vorab)
 
-- [ ] In `license-worker/wrangler.toml` eine Umgebung `[env.live]` anlegen: Name `twinpanes-license-live`, `PADDLE_ENV = "live"`, `PRICE_IDS` = Live-Preis (aus D), eigener KV-Namespace (`wrangler kv namespace create LICENSES --env live`), Cron wie bisher, Route `twinpanes.com/api/paddle-webhook`. Der Sandbox-Worker bleibt für Tests bestehen
-- [ ] Secrets für `--env live` setzen, per Pipe aus dem Schlüsselbund:
+- [ ] In `license-worker/wrangler.toml` eine Umgebung `[env.live]` anlegen: Name `twinpanes-license-live`, `PADDLE_ENV = "live"`, `PRICE_IDS` = Live-Preis (aus D), eigener KV-Namespace (`wrangler kv namespace create LICENSES --env live`), kein Cron, `SCW_PROJECT_ID`/`SCW_REGION` wie in der Sandbox, Route `twinpanes.com/api/paddle-webhook`. Der Sandbox-Worker bleibt für Tests bestehen
+- [ ] Secrets für `--env live` setzen, per Pipe aus dem Schlüsselbund, **mit `| tr -d '\n'` vor `npx wrangler secret put`** (sonst lehnt Scaleway den Schlüssel ab):
   - `twinpanes-license-live` → `LICENSE_PRIVATE_KEY`
   - `paddle-live-worker-api` → `PADDLE_API_KEY` (neuer Live-Schlüssel, nur Lesen: Customers, Transactions, Adjustments; **lange Laufzeit wählen** und das Ablaufdatum im Kalender eintragen)
   - `paddle-live-webhook-secret` → `PADDLE_WEBHOOK_SECRET` (der „Secret key“ `pdl_ntfset_…` des Live-Ziels, nicht die Ziel-ID)
-  - `brevo-api-twinpanes` → `BREVO_API_KEY` (derselbe wie in der Sandbox)
+  - `scaleway-tem-twinpanes` → `SCW_SECRET_KEY` (derselbe wie in der Sandbox)
 - [ ] `npm test`, dann `wrangler deploy --env live` (Rainer)
 
 ## D. Paddle live einrichten (nach Freigabe)
@@ -68,6 +70,6 @@ Reihenfolge: A bis C lassen sich vorab erledigen, ohne dass Kunden etwas sehen. 
 
 - [ ] **Vor dem 01.03.2027:** Rabatt-IDs aus `checkout.js` entfernen und Preistexte auf 29 € ändern (abgelaufene Rabatte lehnt der Checkout ab; `discountUntil` fängt das zwar ab, die Texte aber nicht)
 - [ ] **Rückerstattungen:** Lizenz-ID aus der Hinweismail in `LicenseBlocklist.revoked` eintragen; gilt ab der nächsten Version
-- [ ] **Ablaufdaten:** Paddle-API-Schlüssel (live und Sandbox, Sandbox am 05.03.2027). Brevo-Schlüssel bleibt durch den wöchentlichen Cron aktiv; Fehler erscheinen im Cloudflare-Protokoll
+- [ ] **Ablaufdaten:** Paddle-API-Schlüssel (live und Sandbox, Sandbox am 05.03.2027). Scaleway-Schlüssel läuft am **05.12.2027** ab (höchstens 1 Jahr möglich): vorher neuen Schlüssel für `twinpanes-license` anlegen, in den Schlüsselbund und als Secret setzen. Ohne gültigen Schlüssel scheitert der Mailversand (Worker 500, Paddle wiederholt)
 - [ ] **Blog und Forum** auf der Website verlinken, sobald der erste echte Beitrag steht
 - [ ] **Später, Version 2.0:** Laut Website ist das Upgrade gratis für Käufe in den drei Monaten davor. Dafür muss die App das Kaufdatum `d` auswerten, nicht nur die Hauptversion `m` (`License.currentMajor`)

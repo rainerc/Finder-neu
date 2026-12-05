@@ -11,6 +11,9 @@ preview_urls = false
 [vars]
 PADDLE_ENV = "sandbox"
 PRICE_IDS = "pri_01m93nh1frda12fscx45mz6hc4"
+# Mailversand über Scaleway Transactional Email (Secret SCW_SECRET_KEY). Project ID ist nicht geheim.
+SCW_PROJECT_ID = "9d415e54-e490-4863-a7d3-7e0c9352b301"
+SCW_REGION = "fr-par"
 MAIL_FROM = "lizenz@twinpanes.com"
 MAIL_FROM_NAME = "TwinPanes"
 MAIL_REPLY_TO = "support@twinpanes.com"
@@ -18,9 +21,9 @@ NOTIFY_TO = "support@twinpanes.com"
 LICENSE_LINK = "https://twinpanes.com/license#"
 LICENSE_LINK_DE = "https://twinpanes.com/lizenz#"
 
-# Montags 06:17 UTC: hält den Brevo-API-Schlüssel aktiv (verfällt sonst nach 90 Tagen ohne Nutzung).
+# Kein Zeitauslöser mehr (früher: Brevo-Schlüssel aktiv halten). Leere Liste entfernt den alten Cron beim Hochladen.
 [triggers]
-crons = ["17 6 * * 1"]
+crons = []
 
 # KV-Speicher für bereits verarbeitete Transaktionen (nur IDs, keine Personendaten).
 # id wird nach "npx wrangler kv namespace create LICENSES" eingetragen.

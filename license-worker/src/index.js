@@ -1,14 +1,15 @@
 // TwinPanes-Lizenz-Worker
 //
 // Nimmt Paddle-Webhooks entgegen:
-//   transaction.completed  -> Lizenzschlüssel (Ed25519) erzeugen und per Brevo an den Käufer schicken
+//   transaction.completed  -> Lizenzschlüssel (Ed25519) erzeugen und per Scaleway Transactional Email an den Käufer schicken
 //   adjustment.created/updated (Rückerstattung genehmigt) -> Hinweis-Mail an den Verkäufer
 //
 // Secrets (wrangler secret put …), nie im Repo:
 //   PADDLE_WEBHOOK_SECRET   Secret der Paddle-Benachrichtigung (pdl_ntfset_…)
 //   PADDLE_API_KEY          Paddle-API-Schlüssel, nur Lesen: Customers, Transactions, Adjustments
 //   LICENSE_PRIVATE_KEY     Ed25519, PKCS#8 DER als Base64
-//   BREVO_API_KEY           Brevo-API-Schlüssel (Transaktionsmails)
+//   SCW_SECRET_KEY          Scaleway-API-Schlüssel (Secret Key der IAM-Application twinpanes-license, nur Mailversand;
+//                           läuft nach höchstens einem Jahr ab, aktuell am 05.12.2027)
 // Variablen und KV-Bindung: siehe wrangler.toml
 
 const LICENSE_FORMAT = 1;
@@ -46,23 +47,8 @@ export default {
       console.error(event.event_type, event.data?.id, e?.message ?? e);
       return new Response('Error', { status: 500 });
     }
-  },
-
-  // Wöchentlicher Zeitauslöser (wrangler.toml [triggers]): Ein Brevo-API-Schlüssel
-  // verfällt nach 90 Tagen ohne Benutzung. Eine kleine Statistik-Abfrage hält ihn aktiv;
-  // schlägt sie fehl, erscheint das als Fehler im Cloudflare-Protokoll.
-  async scheduled(controller, env) {
-    await brevoKeepAlive(env);
   }
 };
-
-export async function brevoKeepAlive(env) {
-  const res = await fetch('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=7', {
-    headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json' }
-  });
-  if (!res.ok) throw new Error(`Brevo-Abfrage fehlgeschlagen: HTTP ${res.status}`);
-  console.log('Brevo-Schlüssel aktiv');
-}
 
 // ---------- Paddle-Signatur ----------
 // Header: "ts=1671552777;h1=<hex>" (bei Secret-Wechsel auch mehrere h1).
@@ -202,24 +188,24 @@ async function paddleGet(env, path) {
   return (await res.json()).data;
 }
 
-// ---------- Brevo ----------
-// Nur Text, kein HTML: Brevo schreibt in HTML-Mails Links auf seinen Weiterleitungsserver um,
-// der Lizenzschlüssel im Link liefe dann über Brevo. Links im Text bleiben unverändert
-// (geprüft 05.12.2026). Brevo setzt trotzdem ein Zählpixel ein, solange der Support das
-// Tracking nicht abschaltet.
+// ---------- Mailversand: Scaleway Transactional Email ----------
+// Nur Text: Scaleway verschickt die Mail unverändert als text/plain, ohne Zählbild und ohne
+// umgeschriebene Links (geprüft 05.12.2026). Server in Frankreich (Region fr-par).
 async function sendMail(env, { to, toName, subject, text }) {
-  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+  const region = env.SCW_REGION || 'fr-par';
+  const res = await fetch(`https://api.scaleway.com/transactional-email/v1alpha1/regions/${region}/emails`, {
     method: 'POST',
-    headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    headers: { 'X-Auth-Token': env.SCW_SECRET_KEY, 'content-type': 'application/json' },
     body: JSON.stringify({
-      sender: { email: env.MAIL_FROM, name: env.MAIL_FROM_NAME },
+      from: { email: env.MAIL_FROM, name: env.MAIL_FROM_NAME },
       to: [{ email: to, ...(toName ? { name: toName } : {}) }],
-      replyTo: { email: env.MAIL_REPLY_TO },
       subject,
-      textContent: text
+      text,
+      project_id: env.SCW_PROJECT_ID,
+      additional_headers: [{ key: 'Reply-To', value: env.MAIL_REPLY_TO }]
     })
   });
-  if (!res.ok) throw new Error(`Brevo: HTTP ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`Scaleway: HTTP ${res.status} ${await res.text()}`);
 }
 
 // ---------- Hilfen ----------

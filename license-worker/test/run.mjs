@@ -1,4 +1,4 @@
-// Lokaler Test des Lizenz-Workers ohne Netz: Paddle, Brevo und KV sind Attrappen,
+// Lokaler Test des Lizenz-Workers ohne Netz: Paddle, Scaleway und KV sind Attrappen,
 // das Schlüsselpaar wird für jeden Lauf neu erzeugt.
 // Aufruf: node test/run.mjs [Ausgabeordner für den Swift-Test]
 import worker, { verifyPaddleSignature, compactKey } from '../src/index.js';
@@ -23,7 +23,7 @@ const env = {
   PADDLE_WEBHOOK_SECRET: 'pdl_ntfset_test_secret',
   PADDLE_API_KEY: 'test_api_key',
   LICENSE_PRIVATE_KEY: privB64,
-  BREVO_API_KEY: 'test_brevo',
+  SCW_SECRET_KEY: 'test_scw', SCW_PROJECT_ID: 'proj-1', SCW_REGION: 'fr-par',
   LICENSES: { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } }
 };
 
@@ -34,10 +34,13 @@ globalThis.fetch = async (url, init = {}) => {
     assert.equal(init.headers.Authorization, 'Bearer test_api_key');
     return new Response(JSON.stringify({ data: customer }), { status: 200 });
   }
-  if (url === 'https://api.brevo.com/v3/smtp/email') {
-    assert.equal(init.headers['api-key'], 'test_brevo');
-    mails.push(JSON.parse(init.body));
-    return new Response('{"messageId":"x"}', { status: 201 });
+  if (url === 'https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails') {
+    assert.equal(init.headers['X-Auth-Token'], 'test_scw');
+    const m = JSON.parse(init.body);
+    assert.equal(m.project_id, 'proj-1');
+    assert.equal(m.html, undefined, 'nur Textmail');
+    mails.push(m);
+    return new Response('{"emails":[]}', { status: 200 });
   }
   throw new Error('Unerwarteter Aufruf: ' + url);
 };
@@ -87,23 +90,23 @@ check('Kauf -> Mail mit gültigem Schlüssel (DE)', async () => {
   assert.equal(mails.length, 1);
   const m = mails[0];
   assert.equal(m.to[0].email, 'käufer@example.com');
-  assert.equal(m.sender.email, 'lizenz@twinpanes.com');
-  assert.equal(m.replyTo.email, 'support@twinpanes.com');
+  assert.equal(m.from.email, 'lizenz@twinpanes.com');
+  assert.equal(m.from.name, 'TwinPanes');
+  assert.deepEqual(m.additional_headers, [{ key: 'Reply-To', value: 'support@twinpanes.com' }]);
   assert.equal(m.subject, 'Dein Lizenzschlüssel für TwinPanes');
-  assert.equal(m.htmlContent, undefined, 'nur Textmail');
-  assert.ok(m.textContent.startsWith('Hallo Erika <Muster>,'));
-  assert.ok(!/[—–]/.test(m.textContent), 'Gedankenstrich im Text');
-  const key = m.textContent.match(/-----BEGIN TWINPANES LICENSE-----[\s\S]+?-----END TWINPANES LICENSE-----/)[0];
+  assert.ok(m.text.startsWith('Hallo Erika <Muster>,'));
+  assert.ok(!/[—–]/.test(m.text), 'Gedankenstrich im Text');
+  const key = m.text.match(/-----BEGIN TWINPANES LICENSE-----[\s\S]+?-----END TWINPANES LICENSE-----/)[0];
   const [p, s] = compactKey(key).split('.');
   const payload = b64urlDecode(p);
   assert.ok(await crypto.subtle.verify({ name: 'Ed25519' }, pair.publicKey, b64urlDecode(s), payload));
   const lic = JSON.parse(payload.toString('utf8'));
   assert.deepEqual(lic, { v: 1, id: 'txn_01abc', e: 'käufer@example.com', n: 'Erika <Muster>', d: '2027-01-15', m: 1 });
-  assert.ok(m.textContent.includes('\nhttps://twinpanes.com/lizenz#' + compactKey(key) + '\n'), 'Link auf eigener Zeile');
+  assert.ok(m.text.includes('\nhttps://twinpanes.com/lizenz#' + compactKey(key) + '\n'), 'Link auf eigener Zeile');
   if (process.argv[2]) {
     writeFileSync(process.argv[2] + '/key.txt', key);
     writeFileSync(process.argv[2] + '/pub.txt', b64(pubRaw));
-    writeFileSync(process.argv[2] + '/mail.txt', m.textContent);
+    writeFileSync(process.argv[2] + '/mail.txt', m.text);
   }
 });
 check('Wiederholter Webhook -> keine zweite Mail', async () => {
@@ -115,13 +118,13 @@ check('Kauf ohne Namen, englisch', async () => {
   assert.equal((await post(txn('txn_02'))).status, 200);
   const m = mails.at(-1);
   assert.equal(m.subject, 'Your TwinPanes licence key');
-  assert.ok(m.textContent.startsWith('Hello,'));
+  assert.ok(m.text.startsWith('Hello,'));
   assert.equal(m.to[0].name, undefined);
-  assert.ok(m.textContent.includes('\nhttps://twinpanes.com/license#'), 'englischer Link');
+  assert.ok(m.text.includes('\nhttps://twinpanes.com/license#'), 'englischer Link');
 });
-check('Brevo-Fehler -> 500 und nicht als erledigt markiert', async () => {
+check('Scaleway-Fehler -> 500 und nicht als erledigt markiert', async () => {
   const orig = globalThis.fetch;
-  globalThis.fetch = async (url, init) => url.includes('brevo') ? new Response('nope', { status: 401 }) : orig(url, init);
+  globalThis.fetch = async (url, init) => url.includes('scaleway') ? new Response('nope', { status: 401 }) : orig(url, init);
   const origErr = console.error; console.error = () => {};
   assert.equal((await post(txn('txn_03'))).status, 500);
   console.error = origErr;
@@ -135,25 +138,12 @@ check('Rückerstattung genehmigt -> Hinweis an Verkäufer, einmal', async () => 
   assert.equal((await post(adj)).status, 200);
   assert.equal(mails.length, n + 1);
   assert.equal(mails.at(-1).to[0].email, 'support@twinpanes.com');
-  assert.ok(mails.at(-1).textContent.includes('txn_01abc'));
-  assert.equal(mails.at(-1).htmlContent, undefined);
+  assert.ok(mails.at(-1).text.includes('txn_01abc'));
 });
 check('Rückerstattung offen -> ignoriert', async () => {
   const n = mails.length;
   await post({ event_type: 'adjustment.created', data: { id: 'adj_2', action: 'refund', status: 'pending_approval', transaction_id: 'txn_02' } });
   assert.equal(mails.length, n);
-});
-
-check('Wöchentliche Brevo-Abfrage', async () => {
-  const orig = globalThis.fetch; let seen;
-  globalThis.fetch = async (url, init) => { seen = [url, init.headers['api-key']]; return new Response('{}', { status: 200 }); };
-  const log = console.log; console.log = () => {};
-  await worker.scheduled({}, env);
-  globalThis.fetch = async () => new Response('', { status: 401 });
-  await assert.rejects(worker.scheduled({}, env));
-  console.log = log; globalThis.fetch = orig;
-  assert.ok(seen[0].startsWith('https://api.brevo.com/v3/smtp/statistics/'));
-  assert.equal(seen[1], 'test_brevo');
 });
 
 let failed = 0;
