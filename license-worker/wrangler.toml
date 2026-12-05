@@ -1,0 +1,29 @@
+# TwinPanes-Lizenz-Worker. Secrets: siehe Kopf von src/index.js (wrangler secret put …).
+# Standard = Sandbox. Live später als [env.live] mit eigenem Schlüsselpaar und eigenen Secrets.
+name = "twinpanes-license"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+# Nach dem ersten Test aktivieren, dann läuft der Webhook unter twinpanes.com:
+# routes = [{ pattern = "twinpanes.com/api/paddle-webhook", zone_name = "twinpanes.com" }]
+
+[vars]
+PADDLE_ENV = "sandbox"
+PRICE_IDS = "pri_01m93nh1frda12fscx45mz6hc4"
+MAIL_FROM = "lizenz@twinpanes.com"
+MAIL_FROM_NAME = "TwinPanes"
+MAIL_REPLY_TO = "support@twinpanes.com"
+NOTIFY_TO = "support@twinpanes.com"
+LICENSE_LINK = "https://twinpanes.com/license#"
+LICENSE_LINK_DE = "https://twinpanes.com/lizenz#"
+
+# Montags 06:17 UTC: hält den Brevo-API-Schlüssel aktiv (verfällt sonst nach 90 Tagen ohne Nutzung).
+[triggers]
+crons = ["17 6 * * 1"]
+
+# KV-Speicher für bereits verarbeitete Transaktionen (nur IDs, keine Personendaten).
+# id wird nach "npx wrangler kv namespace create LICENSES" eingetragen.
+[[kv_namespaces]]
+binding = "LICENSES"
+id = "e902a5a76df947bb98ec030ca91de442"

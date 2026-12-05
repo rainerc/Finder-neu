@@ -1,0 +1,16 @@
+---
+title: Dateien mit regulären Ausdrücken umbenennen
+date: 2026-12-12
+lang: de
+summary: Beispielbeitrag nur auf Deutsch, um die Übersicht zu testen.
+draft: true
+---
+Beispiel mit Code: `^(\d{4})-(\d{2})-(\d{2})` wird zu `$3.$2.$1`.
+
+```
+2026-12-12 Rechnung.pdf  ->  12.12.2026 Rechnung.pdf
+```
+
+1. Dateien auswählen
+2. „Stapel-Umbenennen“ öffnen
+3. Modus „Regex“ wählen

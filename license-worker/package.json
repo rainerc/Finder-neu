@@ -1,0 +1,11 @@
+{
+  "name": "twinpanes-license-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
