@@ -30,7 +30,18 @@ echo "▸ Stand: Commit $COMMIT"
 APP="build/TwinPanes.app"
 PLIST="$APP/Contents/Info.plist"
 
+# Version aus project.yml (MARKETING_VERSION des Ziels TwinPanes); release.sh kann sie per APP_VERSION vorgeben.
+# Beta-Versionen (1.0b1, 1.0b2 …) schalten den Kompilierschalter BETA ein: „Beta“ im Fenstertitel und
+# Über-Dialog, Laufzeit bis 31.03.2027, keine Lizenzprüfung (siehe Sources/FinderErsatz/App/Beta.swift).
+VERSION="${APP_VERSION:-$(awk -F'"' '/MARKETING_VERSION/ { print $2; exit }' project.yml)}"
+[[ -n "$VERSION" ]] || { echo "✗ Keine MARKETING_VERSION in project.yml gefunden"; false; }
 SWIFT_ARGS=(-c release)
+if [[ "$VERSION" == *[0-9]b[0-9]* || "$VERSION" == *[Bb]eta* ]]; then
+  SWIFT_ARGS+=(-Xswiftc -DBETA)
+  echo "▸ Version $VERSION (Beta)"
+else
+  echo "▸ Version $VERSION"
+fi
 # Veröffentlichte Versionen (release.sh) nehmen nur Live-Lizenzen an, keine aus der Paddle-Sandbox
 if [[ "${LIVE_LICENSE_ONLY:-0}" == 1 ]]; then
   SWIFT_ARGS+=(-Xswiftc -DLIVE_LICENSE_ONLY)
@@ -68,7 +79,7 @@ pb "Add :CFBundleExecutable string FinderErsatz"
 pb "Add :CFBundlePackageType string APPL"
 pb "Add :CFBundleDisplayName string TwinPanes"
 pb "Add :CFBundleIconFile string AppIcon"
-pb "Add :CFBundleShortVersionString string 0.5"
+pb "Add :CFBundleShortVersionString string $VERSION"
 pb "Add :CFBundleVersion string $(git rev-list --count HEAD 2>/dev/null || echo 1)"
 pb "Add :FEGitCommit string $COMMIT"
 pb "Add :LSMinimumSystemVersion string 14.0"   # wie Package.swift (macOS 14 Sonoma)

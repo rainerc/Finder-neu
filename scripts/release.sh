@@ -2,8 +2,9 @@
 # Erstellt eine weitergebbare TwinPanes-Version: mit „Developer ID Application“ signiert,
 # von Apple notarisiert, Ticket angeheftet, als DMG.
 #
+#   ./scripts/release.sh              → Version aus project.yml, z. B. build/release/TwinPanes-1.0b1.dmg
 #   ./scripts/release.sh 1.0          → build/release/TwinPanes-1.0.dmg
-#   ./scripts/release.sh 1.0 --no-notarize   → nur signieren (zum Testen)
+#   ./scripts/release.sh --no-notarize → nur signieren (zum Testen)
 #
 # Einmalig vorher (siehe docs/RELEASE.md):
 #   1. Zertifikat „Developer ID Application“ anlegen (Xcode → Einstellungen → Accounts → Zertifikate verwalten → +)
@@ -13,12 +14,23 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${1:-}"
-if [[ -z "$VERSION" || "$VERSION" == --* ]]; then
-  echo "Aufruf: ./scripts/release.sh <Version> [--no-notarize]   z. B. ./scripts/release.sh 1.0"; exit 1
-fi
+# Version: Standard ist MARKETING_VERSION aus project.yml (z. B. 1.0b1 = Beta, 1.0 = Vollversion)
+PROJECT_VERSION="$(awk -F'"' '/MARKETING_VERSION/ { print $2; exit }' project.yml)"
+VERSION="$PROJECT_VERSION"
 NOTARIZE=1
-[[ "${2:-}" == "--no-notarize" ]] && NOTARIZE=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-notarize) NOTARIZE=0 ;;
+    --*) echo "Aufruf: ./scripts/release.sh [Version] [--no-notarize]   z. B. ./scripts/release.sh 1.0b1"; exit 1 ;;
+    *) VERSION="$arg" ;;
+  esac
+done
+if [[ -z "$VERSION" ]]; then
+  echo "✗ Keine Version: MARKETING_VERSION in project.yml fehlt"; exit 1
+fi
+if [[ "$VERSION" != "$PROJECT_VERSION" ]]; then
+  echo "⚠︎ Version $VERSION weicht von project.yml ($PROJECT_VERSION) ab – baue trotzdem $VERSION."
+fi
 PROFILE="${NOTARY_PROFILE:-twinfold}"
 ENTITLEMENTS="Support/TwinPanes.entitlements"
 OUT="build/release"
@@ -44,7 +56,7 @@ fi
 
 # 2. App als Universal-Build (Apple Silicon + Intel) bauen, ohne Installieren/Starten;
 #    build-app.sh beendet dabei eine laufende TwinPanes-App
-LIVE_LICENSE_ONLY=1 ./scripts/build-app.sh --no-install --no-open --universal
+APP_VERSION="$VERSION" LIVE_LICENSE_ONLY=1 ./scripts/build-app.sh --no-install --no-open --universal
 rm -rf "$OUT"; mkdir -p "$OUT"
 ditto build/TwinPanes.app "$APP"
 

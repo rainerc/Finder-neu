@@ -1,9 +1,13 @@
 # License and Trial
 @symbol: checkmark.seal
 @section: Settings and Help
-@keywords: license, license key, key, buy, purchase, trial, test, 30 days, Paddle, refund, another Mac
+@keywords: beta, license, license key, key, buy, purchase, trial, test, 30 days, Paddle, refund, another Mac
 
 This page applies to the version from the twinpanes.com website. The App Store version needs no license key.
+
+## Beta version
+
+The beta (marked “Beta” in the window title and under **TwinPanes → About TwinPanes**) is free and needs no license key. It runs until March 31, 2027. After that a notice appears at launch, and the current version is available at twinpanes.com. The 30-day trial starts with version 1.0.
 
 ## Trial period
 
