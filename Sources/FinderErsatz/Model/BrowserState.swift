@@ -205,10 +205,32 @@ final class BrowserState {
     func open(_ item: FileItem, in pane: PaneState) {
         if item.isBrowsableFolder {
             pane.navigate(to: item.url)
+        } else if item.isAlias {
+            openAlias(item, in: pane)
         } else if ArchiveService.isArchive(item.url) {
             browseArchive(item.url, in: pane)
         } else {
             NSWorkspace.shared.open(item.url)
+        }
+    }
+
+    /// Alias/Symlink: Ordner im selben Fenster öffnen (wie im Finder), Dateien mit ihrer App.
+    /// Neu aufgelöst, weil das Original seit dem Laden verschoben oder gelöscht sein kann.
+    private func openAlias(_ item: FileItem, in pane: PaneState) {
+        if let folder = FileItem.resolvedFolder(ofAlias: item.url) {
+            pane.navigate(to: folder)
+        } else if FileItem.resolveAlias(item.url) != nil {
+            NSWorkspace.shared.open(item.url)
+        } else {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Das Original von „\(item.name)“ wurde nicht gefunden.")
+            alert.informativeText = String(localized: "Es wurde vielleicht gelöscht oder verschoben, oder es liegt auf einem Volume, das gerade nicht verbunden ist.")
+            alert.addButton(withTitle: String(localized: "OK"))
+            alert.addButton(withTitle: String(localized: "Im Finder öffnen"))
+            if alert.runModal() == .alertSecondButtonReturn {
+                // Der Finder kann Volumes einhängen und bietet „Neues Original wählen“ an
+                NSWorkspace.shared.open(item.url)
+            }
         }
     }
 
@@ -288,7 +310,7 @@ final class BrowserState {
     var folderPreviewURL: URL?
 
     func openTerminal() {
-        let folder = activePane.selectedItems.first(where: \.isBrowsableFolder)?.url ?? activePane.currentURL
+        let folder = activePane.selectedItems.lazy.compactMap(\.folderTarget).first ?? activePane.currentURL
         AppLauncher.openTerminal(at: folder)
     }
 
@@ -335,14 +357,41 @@ final class BrowserState {
         enqueue(title: "\(verb) nach „\(folder.lastPathComponent)“", items: items, afterSheet: true)
     }
 
-    /// Drag & Drop: gleiches Volume → verschieben, anderes Volume → kopieren (wie im Finder).
+    /// Drag & Drop in den aktuellen Ordner des Fensters.
     func drop(_ urls: [URL], into pane: PaneState) -> Bool {
-        let folder = pane.currentURL
-        let sources = urls.filter { $0.deletingLastPathComponent().normalizedFileURL != folder }
+        drop(urls, intoFolder: pane.currentURL)
+    }
+
+    /// Quellen, die sich sinnvoll in `folder` ablegen lassen: nicht schon darin, nicht der Ordner selbst
+    /// und kein Ordner, der `folder` enthält.
+    static func droppableSources(_ urls: [URL], into folder: URL) -> [URL] {
+        let folder = folder.normalizedFileURL
+        return urls.map(\.normalizedFileURL).filter { source in
+            source.deletingLastPathComponent().normalizedFileURL != folder
+                && source != folder
+                && !folder.path.hasPrefix(source.path + "/")
+        }
+    }
+
+    /// Ob beim Ablegen verschoben wird – wie im Finder: ⌥ kopiert, ⌘ verschiebt,
+    /// sonst gleiches Volume → verschieben, anderes Volume → kopieren.
+    static func dropMoves(_ source: URL, to folder: URL, modifiers: NSEvent.ModifierFlags = NSEvent.modifierFlags) -> Bool {
+        if modifiers.contains(.option) { return false }
+        if modifiers.contains(.command) { return true }
+        return FileService.sameVolume(source, folder)
+    }
+
+    /// Drag & Drop in einen bestimmten Ordner (aktueller Ordner oder Ordnerzeile/Alias in der Liste).
+    /// `copyOnly`: die Quelle erlaubt nur Kopieren.
+    @discardableResult
+    func drop(_ urls: [URL], intoFolder folder: URL, copyOnly: Bool = false) -> Bool {
+        let folder = folder.normalizedFileURL
+        let sources = Self.droppableSources(urls, into: folder)
         guard !sources.isEmpty else { return false }
+        let modifiers = NSEvent.modifierFlags
         let items = sources.map {
             TransferItem(source: $0, destination: folder.appending(path: $0.lastPathComponent),
-                         move: FileService.sameVolume($0, folder))
+                         move: !copyOnly && Self.dropMoves($0, to: folder, modifiers: modifiers))
         }
         enqueue(title: "Ablegen in „\(folder.lastPathComponent)“", items: items)
         return true

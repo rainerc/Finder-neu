@@ -8,6 +8,7 @@
 | Aufgabe | So geht's |
 |---|---|
 | Ordner öffnen | Doppelklick oder Return |
+| Alias auf einen Ordner öffnen | Doppelklick oder Return – das Original öffnet im selben Fenster |
 | Übergeordneter Ordner | {{key:up}}, Rücktaste ⌫ |
 | Zurück / Vorwärts | {{key:back}} / {{key:forward}} |
 | Gehe zu Ordner (Pfad eintippen) | {{key:goToFolder}} |

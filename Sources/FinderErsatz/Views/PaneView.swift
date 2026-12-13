@@ -220,8 +220,8 @@ struct PaneView: View {
                 } else if pane.viewMode == .columns, press.key == .rightArrow {
                     // Spalte nach rechts: in den markierten Ordner, erstes Objekt auswählen
                     let selected = pane.selectedItems
-                    guard selected.count == 1, selected[0].isBrowsableFolder else { return .handled }
-                    pane.navigate(to: selected[0].url)
+                    guard selected.count == 1, let folder = selected[0].folderTarget else { return .handled }
+                    pane.navigate(to: folder)
                     if let first = pane.items.first { pane.selection = [first.id] }
                 } else {
                     moveSelection(in: pane, forward: press.key == .rightArrow || press.key == .downArrow)
@@ -262,7 +262,11 @@ struct PaneView: View {
             outline: pane.canExpandFolders,
             expandedFolders: pane.expandedFolders,
             onToggleExpand: { item, recursive in pane.toggleExpanded(item.url, recursive: recursive) },
-            onSetExpanded: { item, expand, recursive in pane.setExpanded(item.url, expand, recursive: recursive) }
+            onSetExpanded: { item, expand, recursive in pane.setExpanded(item.url, expand, recursive: recursive) },
+            dropFolder: pane.currentURL,
+            onDropFiles: { urls, folder, copyOnly in
+                browser.drop(urls, intoFolder: folder, copyOnly: copyOnly)
+            }
         )
     }
 
@@ -351,7 +355,7 @@ struct PaneView: View {
         }
 
         entries.append(.action("Öffnen") { open(ids, in: pane) })
-        let folderURLs = selected.filter(\.isBrowsableFolder).map(\.url)
+        let folderURLs = selected.compactMap(\.folderTarget)
         if !folderURLs.isEmpty {
             entries.append(.action("In neuem Tab öffnen") {
                 browser.activeSide = side
@@ -594,10 +598,11 @@ struct PaneView: View {
         browser.activeSide = side
         let items = pane.items.filter { ids.contains($0.id) }
         // Mehrere Ordner: nur den ersten betreten; Dateien alle öffnen.
-        if let folder = items.first(where: \.isBrowsableFolder), items.count == 1 || items.allSatisfy(\.isBrowsableFolder) {
+        // Aliasse/Symlinks auf Ordner zählen wie Ordner.
+        if let folder = items.first(where: \.opensAsFolder), items.count == 1 || items.allSatisfy(\.opensAsFolder) {
             browser.open(folder, in: pane)
         } else {
-            items.filter { !$0.isBrowsableFolder }.forEach { browser.open($0, in: pane) }
+            items.filter { !$0.opensAsFolder }.forEach { browser.open($0, in: pane) }
         }
     }
 }
