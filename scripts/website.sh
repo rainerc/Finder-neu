@@ -41,8 +41,19 @@ case "${1:-}" in
   --vorschau)
     PORT=8788
     URL="http://localhost:$PORT/"
+    # Eine alte Vorschau dieses Skripts wird beendet, alles andere auf dem Port nicht
+    for pid in $(lsof -nP -t -iTCP:$PORT -sTCP:LISTEN 2>/dev/null); do
+      if ps -o command= -p $pid | grep -q "http.server $PORT .*twinpanes-website"; then
+        print "Beende alte Vorschau (PID $pid)"
+        kill $pid
+      fi
+    done
+    for i in {1..30}; do
+      lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1 || break
+      sleep 0.1
+    done
     if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
-      print -u2 "Port $PORT ist schon belegt (läuft noch eine alte Vorschau?):"
+      print -u2 "Port $PORT ist von einem anderen Programm belegt:"
       lsof -nP -iTCP:$PORT -sTCP:LISTEN >&2
       exit 1
     fi
