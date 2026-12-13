@@ -9,6 +9,10 @@ struct SettingsView: View {
                 .tabItem { Label("Darstellung", systemImage: "paintpalette") }
             ShortcutSettings()
                 .tabItem { Label("Tastenkürzel", systemImage: "keyboard") }
+            if AppUpdater.shared.isAvailable {
+                UpdateSettings()
+                    .tabItem { Label("Updates", systemImage: "arrow.down.circle") }
+            }
             if Distribution.isSandboxed {
                 // Store-Version: freigegebene Orte (Security-Scoped Bookmarks)
                 VolumeAccessSettings()

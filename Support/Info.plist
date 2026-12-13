@@ -77,5 +77,7 @@
 	</array>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>TwinPanes steuert das Terminal, um Befehle aus der Befehlszeile dort auszuführen, und den Finder für das Informationsfenster.</string>
+	<key>SUPublicEDKey</key>
+	<string>YQ4cweXsr8ib6ua2CIG7JjuPL4t/f3joLlvnVO54JZw=</string>
 </dict>
 </plist>

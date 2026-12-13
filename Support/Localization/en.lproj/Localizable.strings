@@ -402,3 +402,14 @@
 "Apple Silicon (arm64)" = "Apple Silicon (arm64)";
 "Apple Silicon, App läuft unter Rosetta (x86_64)" = "Apple Silicon, app running under Rosetta (x86_64)";
 "Intel (x86_64)" = "Intel (x86_64)";
+
+/* Updates (Sparkle) */
+"Nach Updates suchen …" = "Check for Updates …";
+"Updates" = "Updates";
+"Automatisch nach Updates suchen (einmal am Tag)" = "Automatically check for updates (once a day)";
+"Updates automatisch laden und beim Beenden installieren" = "Automatically download updates and install them on quit";
+"Jetzt nach Updates suchen" = "Check for Updates Now";
+"Zuletzt geprüft: %@" = "Last checked: %@";
+"TwinPanes arbeitet lokal und sendet keine Daten. Die Update-Prüfung ist die einzige Ausnahme: Die App lädt die Versionsliste von twinpanes.com. Dabei erfährt der Server deine IP-Adresse und die Version von TwinPanes, aber nichts über deine Dateien oder deinen Mac." = "TwinPanes works locally and sends no data. The update check is the only exception: the app loads the list of versions from twinpanes.com. The server learns your IP address and the version of TwinPanes, but nothing about your files or your Mac.";
+"Als Beta-Tester bekommst du neue Beta-Versionen und am Ende Version 1.0." = "As a beta tester you receive new beta versions and finally version 1.0.";
+"Nach Update suchen" = "Check for Update";

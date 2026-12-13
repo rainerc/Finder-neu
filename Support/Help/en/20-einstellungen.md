@@ -1,7 +1,7 @@
 # Settings
 @symbol: gearshape
 @section: Settings and Help
-@keywords: settings, preferences, appearance, layout, calm, classic, colors, font size, Hookmark, AppleScript, Dock, language, German
+@keywords: settings, preferences, appearance, layout, calm, classic, colors, font size, Hookmark, AppleScript, Dock, language, German, updates, update, Sparkle, new version
 
 Open Settings with `⌘,`.
 
@@ -18,6 +18,17 @@ Open Settings with `⌘,`.
 ## Keyboard shortcuts
 
 Click a field and press the new key combination. ⌫ removes the shortcut, Esc cancels. If the combination is already taken, it is removed there. Overview: [Keyboard Shortcuts](help:tastenkuerzel).
+
+## Updates
+
+Only in the version from twinpanes.com. **TwinPanes → Check for Updates …** looks for a new version right away. On the second launch TwinPanes asks once whether it should check by itself; you can change this in **Settings → Updates**:
+
+- **Automatically check for updates**: once a day
+- **Automatically download updates**: the new version is downloaded in the background and installed when you quit
+
+The update check is the only connection TwinPanes makes on its own. The app loads the list of versions from twinpanes.com. The server learns your IP address and the version of TwinPanes, but nothing about your files. Updates are digitally signed; TwinPanes only installs versions with a matching signature.
+
+During the beta you receive new beta versions and finally version 1.0. The App Store version is updated through the App Store.
 
 ## Language
 

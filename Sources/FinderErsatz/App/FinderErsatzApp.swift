@@ -57,6 +57,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // TwinPanes-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
         MenuBarController.shared.appDelegate = self
         MenuBarController.shared.apply()
+        // Updates (Sparkle): startet nur in der direkten Version mit Schlüssel und Feed im Info.plist
+        AppUpdater.shared.start()
         if Beta.isBeta {
             // Beta: keine Lizenzprüfung (LicenseManager wird gar nicht erst angelegt, sonst begänne die Testzeit),
             // aber feste Laufzeit – nach dem letzten Tag Hinweis und Beenden
@@ -338,6 +340,11 @@ struct BrowserCommands: Commands {
         CommandGroup(after: .appInfo) {
             if !Distribution.isAppStore && !Beta.isBeta {
                 item(.license) { LicenseWindowController.shared.show() }
+            }
+            // Updates über Sparkle (nur direkte Version, nur mit Schlüssel im Info.plist)
+            if AppUpdater.shared.isAvailable {
+                item(.checkForUpdates) { AppUpdater.shared.checkForUpdates() }
+                    .disabled(!AppUpdater.shared.canCheck)
             }
         }
         // Ersetzt den Standardeintrag („Hilfe für TwinPanes ist nicht verfügbar“)

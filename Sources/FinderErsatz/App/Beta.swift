@@ -105,9 +105,20 @@ enum Beta {
         alert.informativeText = String(localized: "Die Beta-Version \(displayVersion) lief bis zum \(lastDayText). Danke fürs Testen! Die aktuelle Version gibt es auf twinpanes.com.")
         alert.addButton(withTitle: String(localized: "Website öffnen"))
         alert.addButton(withTitle: String(localized: "Beenden"))
+        // Mit Sparkle: neue Version direkt laden (der Beta-Feed endet mit 1.0). Die App bleibt dafür
+        // in dieser Sitzung offen; beim nächsten Start erscheint der Hinweis wieder.
+        if AppUpdater.shared.isAvailable {
+            alert.addButton(withTitle: String(localized: "Nach Update suchen"))
+        }
         NSApp.activate()
-        if alert.runModal() == .alertFirstButtonReturn {
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
             NSWorkspace.shared.open(websiteURL)
+        case .alertThirdButtonReturn:
+            AppUpdater.shared.checkForUpdates()
+            return
+        default:
+            break
         }
         NSApp.terminate(nil)
     }

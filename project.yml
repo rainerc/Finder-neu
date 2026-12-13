@@ -7,11 +7,17 @@ options:
   bundleIdPrefix: de.clodius
   deploymentTarget:
     macOS: "14.0"   # wie Package.swift; darunter fehlt @Observable
+packages:
+  Sparkle:          # Updates, nur direkte Version (wie Package.swift)
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 targets:
   FinderErsatz:
     type: application
     platform: macOS
     scheme: {}
+    dependencies:
+      - package: Sparkle   # Xcode-Builds haben keinen SUFeedURL im Info.plist → Updates bleiben dort aus
     sources:
       - Sources/FinderErsatz
       - path: Support/FinderErsatz.sdef

@@ -11,6 +11,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+source scripts/sparkle-lib.sh   # Updates (Sparkle): Einbetten, Signieren, Feed-Adressen
 
 INSTALL=1; OPEN=1; UNIVERSAL=0
 for arg in "$@"; do
@@ -36,8 +37,10 @@ PLIST="$APP/Contents/Info.plist"
 VERSION="${APP_VERSION:-$(awk -F'"' '/MARKETING_VERSION/ { print $2; exit }' project.yml)}"
 [[ -n "$VERSION" ]] || { echo "✗ Keine MARKETING_VERSION in project.yml gefunden"; false; }
 SWIFT_ARGS=(-c release)
+FEED_URL="$SPARKLE_FEED_RELEASE"
 if [[ "$VERSION" == *[0-9]b[0-9]* || "$VERSION" == *[Bb]eta* ]]; then
   SWIFT_ARGS+=(-Xswiftc -DBETA)
+  FEED_URL="$SPARKLE_FEED_BETA"
   echo "▸ Version $VERSION (Beta)"
 else
   echo "▸ Version $VERSION"
@@ -70,6 +73,7 @@ cp Support/FinderErsatz.sdef "$APP/Contents/Resources/"   # AppleScript-Schnitts
 cp Support/AppIcon.icns "$APP/Contents/Resources/"        # App-Icon (Quelle: Support/Icon/AppIcon.svg)
 cp -R Support/Localization/*.lproj "$APP/Contents/Resources/"   # Sprachen (de = Ausgangssprache, en)
 cp -R Support/Help "$APP/Contents/Resources/"   # Hilfe (Hilfe → TwinPanes-Hilfe, ⌘?): Markdown je Sprache
+sparkle_embed "$APP" "$(dirname "$BIN")"   # Updates: Sparkle.framework nach Contents/Frameworks
 for STRINGS in "$APP"/Contents/Resources/*.lproj/*.strings; do
   plutil -lint -s "$STRINGS" || { echo "✗ Übersetzungsdatei fehlerhaft: $STRINGS"; false; }
 done
@@ -85,6 +89,15 @@ pb "Add :FEGitCommit string $COMMIT"
 pb "Add :LSMinimumSystemVersion string 14.0"   # wie Package.swift (macOS 14 Sonoma)
 pb "Add :LSApplicationCategoryType string public.app-category.productivity"
 pb "Add :NSHighResolutionCapable bool true"
+# Updates (Sparkle): Feed je nach Beta/Vollversion. SUPublicEDKey steht in Support/Info.plist
+# (öffentlicher Schlüssel, darf ins Repo); fehlt er, bleibt die Update-Prüfung in der App aus.
+pb "Add :SUFeedURL string $FEED_URL"
+pb "Add :SUEnableSystemProfiling bool false"
+if /usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$PLIST" >/dev/null 2>&1; then
+  echo "▸ Updates: $FEED_URL"
+else
+  echo "⚠︎ Updates aus: kein SUPublicEDKey in Support/Info.plist (siehe docs/UPDATES.md)"
+fi
 
 # AppleScript-Wörterbuch prüfen (für Hookmark)
 if sdef "$APP" >/dev/null 2>&1; then
@@ -116,10 +129,12 @@ fi
 IDENTITY_NAME="$(echo "$IDENTITIES" | grep "$IDENTITY_HASH" | sed -E 's/.*"(.*)"/\1/' | head -1)"
 if [[ -n "$IDENTITY_HASH" ]]; then
   echo "▸ Signiere mit: $IDENTITY_NAME ($IDENTITY_HASH)"
+  sparkle_sign "$APP" "$IDENTITY_HASH" --timestamp=none
   codesign --force --options runtime --timestamp=none --entitlements Support/TwinPanes.entitlements --identifier "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Support/Info.plist)" --sign "$IDENTITY_HASH" "$APP"
 else
   echo "⚠︎ Kein Entwicklerzertifikat gefunden – ad-hoc-Signatur. Berechtigungen gehen bei jedem Neubau verloren!"
   echo "  (Xcode → Einstellungen → Accounts → Zertifikate verwalten → „Apple Development“ anlegen)"
+  sparkle_sign "$APP" -
   codesign --force --sign - "$APP"
 fi
 DR="$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => //p')"
