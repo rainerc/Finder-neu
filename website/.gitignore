@@ -1,2 +1,4 @@
 .wrangler/
 .DS_Store
+# Update-DMGs (scripts/appcast.sh kopiert sie hierher; werden hochgeladen, aber nicht versioniert)
+public/downloads/
