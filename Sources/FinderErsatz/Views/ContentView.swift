@@ -14,7 +14,7 @@ struct ContentView: View {
             .frame(minWidth: browser.layoutMinWidth, minHeight: 500)
         .preferredColorScheme(browser.settings.appearance.colorScheme)
         // Fenstertitel wie im Finder: Ordner des aktiven Fensters, darunter der volle Pfad
-        .navigationTitle(browser.activePane.title)
+        .navigationTitle(Beta.windowTitle(browser.activePane.title))
         .navigationSubtitle(windowSubtitle)
         .onAppear {
             BrowserState.current = browser

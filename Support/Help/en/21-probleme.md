@@ -1,7 +1,7 @@
 # Troubleshooting
 @symbol: stethoscope
 @section: Settings and Help
-@keywords: error, permission, access denied, Full Disk Access, network volumes, slow, XRay, diagnostics, function keys, Spotlight
+@keywords: feedback, mail, error, permission, access denied, Full Disk Access, network volumes, slow, XRay, diagnostics, function keys, Spotlight
 
 ## “Access denied” or empty folders
 
@@ -33,3 +33,7 @@ Some combinations are taken system-wide by other apps (e.g. Alfred, Raycast, Hoo
 ## Bug reports
 
 In the **Help → Diagnostics** menu, “Such-Diagnose”, “Kopier-Diagnose” and “Layout-Diagnose” copy technical details to the clipboard that you can attach to a bug report. The [log](help:befehlszeile) shows all file actions and errors.
+
+## Send feedback
+
+**Help → Send Feedback …** opens a new message to support@twinpanes.com in your mail app. The app version, macOS version, Mac model and architecture (Apple Silicon or Intel) are already filled in at the bottom. You can change or delete anything before sending; TwinPanes itself sends nothing. If no mail app is set up, TwinPanes can copy the address and details to the clipboard.

@@ -375,3 +375,30 @@
 "Aus Zwischenablage einfügen" = "Paste from Clipboard";
 "Eintragen" = "Enter";
 "Keine E-Mail bekommen? Sieh im Werbung- oder Spam-Ordner nach, Absender ist lizenz@twinpanes.com. Schlüssel verloren? Schreib an support@twinpanes.com, mit der E-Mail-Adresse, die du beim Kauf angegeben hast." = "No email? Check your junk or spam folder, the sender is lizenz@twinpanes.com. Lost your key? Write to support@twinpanes.com from the email address you used for the purchase.";
+
+/* Beta (App/Beta.swift) */
+"Über TwinPanes" = "About TwinPanes";
+"%@ Beta %@" = "%1$@ Beta %2$@";
+"%@ Beta" = "%@ Beta";
+"%@ (Beta)" = "%@ (Beta)";
+"Beta-Version, läuft bis zum %@.\nRückmeldungen bitte an %@." = "Beta version, runs until %1$@.\nPlease send feedback to %2$@.";
+"Diese Beta von TwinPanes ist abgelaufen" = "This TwinPanes beta has expired";
+"Die Beta-Version %@ lief bis zum %@. Danke fürs Testen! Die aktuelle Version gibt es auf twinpanes.com." = "Beta version %1$@ ran until %2$@. Thanks for testing! You can get the current version at twinpanes.com.";
+"Website öffnen" = "Open Website";
+"Beenden" = "Quit";
+
+/* Feedback senden */
+"Feedback senden …" = "Send Feedback …";
+"Feedback zu TwinPanes %@" = "Feedback on TwinPanes %@";
+"(Bitte hier beschreiben, was dir aufgefallen ist. Bei Fehlern hilft: Was hast du gemacht, was ist passiert, was hättest du erwartet?)" = "(Please describe what you noticed. For bugs it helps to know: What did you do, what happened, what did you expect?)";
+"Kein Mailprogramm gefunden" = "No mail app found";
+"Schick dein Feedback bitte an %@. TwinPanes kann die Adresse und die Angaben zu App und Mac in die Zwischenablage kopieren." = "Please send your feedback to %@. TwinPanes can copy the address and the details about the app and your Mac to the clipboard.";
+"Adresse und Angaben kopieren" = "Copy Address and Details";
+"App: %@" = "App: %@";
+"System: %@" = "System: %@";
+"Mac: %@" = "Mac: %@";
+"Architektur: %@" = "Architecture: %@";
+"Sprache: %@" = "Language: %@";
+"Apple Silicon (arm64)" = "Apple Silicon (arm64)";
+"Apple Silicon, App läuft unter Rosetta (x86_64)" = "Apple Silicon, app running under Rosetta (x86_64)";
+"Intel (x86_64)" = "Intel (x86_64)";

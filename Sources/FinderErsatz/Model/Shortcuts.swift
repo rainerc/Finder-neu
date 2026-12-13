@@ -15,7 +15,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
     case addToDropStack, toggleDropStack, toggleDropShelf, manageTemplates, saveAsTemplate
     case showTrash, putBack, deleteImmediately, emptyTrash, sizeBrowser, saveWorkspace, manageWorkspaces, foldersFirst
     case viewList, viewBrief, viewIcons, viewColumns, viewGallery, toggleSidebar, toggleInspector, togglePanePreview, toggleHidden, reload
-    case help, license
+    case help, license, feedback
 
     var id: String { rawValue }
 
@@ -115,6 +115,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .reload: String(localized: "Aktualisieren")
         case .help: String(localized: "TwinPanes-Hilfe")
         case .license: String(localized: "Lizenz …")
+        case .feedback: String(localized: "Feedback senden …")
         }
     }
 
@@ -214,6 +215,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .reload: Shortcut("r", .command)
         case .help: Shortcut("?", .command)
         case .license: nil
+        case .feedback: nil
         }
     }
 }

@@ -162,7 +162,8 @@ final class LicenseManager {
             trialStart = start
         } else {
             trialStart = Date()
-            defaults.set(trialStart, forKey: Self.trialStartDefaults)
+            // Die Beta startet den Testzeitraum nicht: die 30 Tage beginnen erst mit der ersten Version ab 1.0
+            if !Beta.isBeta { defaults.set(trialStart, forKey: Self.trialStartDefaults) }
         }
         if let stored = defaults.string(forKey: Self.keyDefaults) {
             do {
@@ -175,7 +176,8 @@ final class LicenseManager {
         }
     }
 
-    var needsLicense: Bool { !Distribution.isAppStore }
+    /// Store-Version verkauft Apple; die Beta ist kostenlos (Lizenz und Testzeit erst ab 1.0)
+    var needsLicense: Bool { !Distribution.isAppStore && !Beta.isBeta }
     var isLicensed: Bool { !needsLicense || license != nil }
 
     var trialDaysLeft: Int {

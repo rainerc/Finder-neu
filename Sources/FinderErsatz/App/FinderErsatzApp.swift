@@ -57,6 +57,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // TwinPanes-Symbol in der Menüleiste; richtet auch die schwebende Ablage (Sammelablage wie Yoink) ein
         MenuBarController.shared.appDelegate = self
         MenuBarController.shared.apply()
+        if Beta.isBeta {
+            // Beta: keine Lizenzprüfung (LicenseManager wird gar nicht erst angelegt, sonst begänne die Testzeit),
+            // aber feste Laufzeit – nach dem letzten Tag Hinweis und Beenden
+            DispatchQueue.main.async { Beta.checkExpiry() }
+            NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { Beta.checkExpiry() }
+            }
+            return
+        }
         // Lizenz: nach dem Testzeitraum Hinweis beim Start und höchstens einmal am Tag
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
             LicenseManager.shared.remindIfNeeded()
@@ -321,9 +330,13 @@ struct BrowserCommands: Commands {
                 item(.manageWorkspaces) { browser.showWorkspaces = true }
             }
         }
-        // App-Menü: Lizenz (nur direkte Version, die App-Store-Version verkauft Apple)
+        // Über TwinPanes: in der Beta mit „Version 1.0 Beta 1“ und Laufzeit (sonst Standardfenster)
+        CommandGroup(replacing: .appInfo) {
+            Button("Über TwinPanes") { Beta.showAboutPanel() }
+        }
+        // App-Menü: Lizenz (nur direkte Version, die App-Store-Version verkauft Apple; nicht in der Beta)
         CommandGroup(after: .appInfo) {
-            if !Distribution.isAppStore {
+            if !Distribution.isAppStore && !Beta.isBeta {
                 item(.license) { LicenseWindowController.shared.show() }
             }
         }
@@ -333,6 +346,8 @@ struct BrowserCommands: Commands {
             Button("Tastenkürzel-Übersicht") { openHelp(topic: "tastenkuerzel") }
             Button("Erste Schritte") { openHelp(topic: "erste-schritte") }
             Button("Probleme lösen") { openHelp(topic: "probleme") }
+            Divider()
+            item(.feedback) { Feedback.compose() }
             Divider()
             Menu("Diagnose") {
                 diagnosticItems

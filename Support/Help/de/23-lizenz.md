@@ -1,9 +1,13 @@
 # Lizenz und Testzeitraum
 @symbol: checkmark.seal
 @section: Einstellungen und Hilfe
-@keywords: Lizenz, Lizenzschlüssel, Schlüssel, kaufen, Kauf, Testzeitraum, Test, 30 Tage, Paddle, Rückerstattung, anderer Mac
+@keywords: Beta, Lizenz, Lizenzschlüssel, Schlüssel, kaufen, Kauf, Testzeitraum, Test, 30 Tage, Paddle, Rückerstattung, anderer Mac
 
 Diese Seite betrifft die Version von der Website twinpanes.com. Die App-Store-Version braucht keinen Lizenzschlüssel.
+
+## Beta-Version
+
+Die Beta (erkennbar an „Beta“ im Fenstertitel und unter **TwinPanes → Über TwinPanes**) ist kostenlos und braucht keinen Lizenzschlüssel. Sie läuft bis zum 31. März 2027. Danach erscheint beim Start ein Hinweis, und die aktuelle Version gibt es auf twinpanes.com. Der Testzeitraum von 30 Tagen beginnt erst mit Version 1.0.
 
 ## Testzeitraum
 
