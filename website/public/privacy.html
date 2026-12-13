@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy – TwinPanes</title>
+<meta name="robots" content="noindex">
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#0b1f24);--ink:light-dark(#10282e,#efe9dc);--mute:light-dark(#4b6066,#a7bab7);--amb:#f2a922;--line:light-dark(#ddd6c6,#23393e)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-decoration-color:var(--amb);text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.top .home{margin-bottom:0}.other{font-weight:600;font-size:15px}
+.home{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;margin-bottom:32px}
+.home img{width:36px;height:36px}
+h1{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-.03em;font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 24px}
+h2{font-size:20px;margin:36px 0 8px}
+p,li{color:var(--ink)}
+.note{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:16px;margin-top:48px}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="./"><img src="icon.png" alt="">TwinPanes</a><a title="Deutsch" aria-label="Deutsch" class="other" href="datenschutz.html" hreflang="de" lang="de" style="display:inline-flex;align-items:center"><svg viewBox="0 0 5 3" style="display:block;height:18px;width:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)" aria-hidden="true"><rect width="5" height="1"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></a></nav>
+<h1>Privacy</h1>
+<p class="lead"><em>This is a courtesy translation. The <a href="datenschutz.html" hreflang="de">German version</a> is legally binding.</em></p>
+<p>In short: this website sets no cookies, uses no analytics or advertising services and loads nothing from third-party servers while you read it. Even the fonts are hosted here. Only when you buy do the payment service Paddle and the mail service Scaleway come in (section 4). The forum is a separate service run by another provider (section 5).</p>
+<h2>1. Controller</h2>
+<p>Rainer Clodius, Ihmepassage 2, 30449 Hannover, Germany<br>
+Email: <a href="mailto:support@twinpanes.com">support@twinpanes.com</a></p>
+<h2>2. Hosting and server logs</h2>
+<p>This website is hosted by Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA (Cloudflare Workers). When you visit it, Cloudflare processes technically necessary data: IP address, date and time, page requested, browser and operating system. This is required to deliver the site and protect it against attacks. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in a secure, working website).</p>
+<p>Cloudflare is certified under the EU-US Data Privacy Framework; transfers to the USA are based on the European Commission's adequacy decision (Art. 45 GDPR). A data processing agreement with Cloudflare is in place. More: <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p>
+<h2>3. Contact by email</h2>
+<p>If you write to me, I process your details to answer your request (Art. 6(1)(b) or (f) GDPR). Emails to addresses at this domain are received and stored via iCloud Mail of Apple Distribution International Ltd., Hollyhill Industrial Estate, Cork, Ireland. I delete emails once they are no longer needed and no statutory retention periods apply.</p>
+<h2>4. Purchases via Paddle and licence keys</h2>
+<p>TwinPanes is sold through the online reseller Paddle, which acts as Merchant of Record and is your contractual partner for the purchase (for customers outside the USA and Canada: Paddle.com Market Limited, Judd House, 18–29 Mora Street, London EC1V 8BT, United Kingdom). When you start a purchase, Paddle's checkout opens and content is loaded from servers of the Paddle group. Paddle processes your order and payment details (for example name, email address, country, payment data) as an independent controller. See the <a href="https://www.paddle.com/legal/privacy">Paddle privacy notice</a> for details.</p>
+<p>From Paddle I receive the data needed to fulfil your order: name, email address, country and order details, but no payment data. I use them to send you your licence key by email, to provide support and to process refunds (Art. 6(1)(b) GDPR). I keep the data for as long as statutory retention periods, in particular under tax law, require.</p>
+<p><strong>Licence key.</strong> After the purchase, Paddle reports the order to a service running on Cloudflare (see section 2, Cloudflare Workers). This service fetches your name, email address and language from Paddle, creates your licence key from them and sends it by email. Cloudflare stores only the order number and the time of sending, so that the same key is not sent twice; your name and email address are not stored there. The legal basis is Art. 6(1)(b) GDPR.</p>
+<p><strong>Sending the email.</strong> The email with your licence key is sent via the Transactional Email service of Scaleway (Scaleway SAS, 8 rue de la Ville-l’Évêque, 75008 Paris, France), from servers in Paris. Scaleway processes your email address, your name and the content of the email as my processor; a data processing agreement is in place. Scaleway keeps sending logs (recipient, subject, time, delivery status). The email is plain text, with no tracking pixel and no tracked links. More: <a href="https://www.scaleway.com/en/privacy-policy/">Scaleway privacy policy</a>.</p>
+<!-- [Ask Scaleway how long sending logs are kept and add it; check the DPA in the Scaleway console] -->
+<p><strong>The “Enter licence” page.</strong> The link in the email leads to twinpanes.com/license. The licence key is part of the address after the “#” sign. Your browser does not send this part to the server; the page reads it only in your browser.</p>
+<p><strong>Refunds.</strong> When a purchase is refunded, Paddle notifies me with the order number. The order number may be added to a block list that ships with later versions of the app; the app checks it locally and sends nothing for this.</p>
+<h2>5. Forum</h2>
+<p>The forum at <a href="https://twinpanes.discourse.group">twinpanes.discourse.group</a> (also reachable via forum.twinpanes.com, redirected by Cloudflare) is run by Civilized Discourse Construction Kit, Inc., USA, using the Discourse software. You can read it without an account. If you create an account, your email address, user name, optionally your name and profile picture, and your posts are processed; posts, user name and profile are publicly visible. When you visit, the provider processes technically necessary data such as IP address and browser details and sets cookies that are technically necessary for signing in.</p>
+<p>New posts are checked automatically for spam by a language model that the provider runs itself; posts are not passed on to any other provider. Other AI features are switched off.</p>
+<p>I am the controller for the forum; the provider processes the data on my behalf under its data processing agreement. Transfers to the USA are based on the European Commission's standard contractual clauses (Art. 46(2)(c) GDPR). The legal basis is Art. 6(1)(b) GDPR (use of the forum) or (f) (secure operation, spam protection). You can delete your account and posts in your account settings or ask me to do so. More: <a href="https://www.discourse.org/privacy">Discourse privacy policy</a>.</p>
+<h2>6. The TwinPanes app</h2>
+<p>TwinPanes works locally on your Mac. The app collects no usage data and sends no files, file names or contents to me or to third parties.</p>
+<h2>7. Your rights</h2>
+<p>You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing based on legitimate interests (Art. 21). Just write to the address above.</p>
+<p>You may also lodge a complaint with a data protection supervisory authority.</p>
+<p class="note">Last updated: December 5, 2026</p>
+</main>
+</body>
+</html>

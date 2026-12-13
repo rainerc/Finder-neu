@@ -38,7 +38,7 @@ Preisvorschau geprüft: DE 29,00 € bzw. 19,00 €; US 29,00 $ bzw. 19,00 $; AT
 
 ## Website hochladen (seit 05.12.2026 mit wrangler)
 - Worker `solitary-mountain-3734` (nur statische Dateien), Domains twinpanes.com/.de mit und ohne www
-- Upload-Ordner `~/Downloads/twinpanes-website-upload/` mit `wrangler.toml` und `public/`; `cd ~/Downloads/twinpanes-website-upload && WRANGLER_SEND_METRICS=false ~/finder-neu/license-worker/node_modules/.bin/wrangler deploy`. **Ersetzt alle Dateien** durch `public/`
+- Seit 13.12.2026 liegt die Website im Repo: `website/` mit `wrangler.toml` und `public/` (Arbeitsordner, Upload-Ordner und Sicherungen in ~/Downloads sind abgelöst, Sicherung = Git). `checkout.js` enthält nur den Platzhalter `__PADDLE_CLIENT_TOKEN__`; der Token liegt in `~/.config/twinpanes/paddle-client-token` (600). `./scripts/website.sh` baut in einen temporären Ordner und setzt ihn ein, `--vorschau` zeigt das Ergebnis auf localhost:8788, `--hochladen` fragt nach und ruft `wrangler deploy` auf. **Ersetzt alle Dateien** der Live-Seite
 - `public/` = Live-Stand ohne Checkout; der Arbeitsordner `~/Downloads/twinpanes-website/` enthält schon `checkout.js` und den Kaufen-Knopf (Sandbox) und kommt erst zum Start hoch
 - Rückweg: Cloudflare-Dashboard → Worker → Deployments → frühere Version
 

@@ -55,9 +55,9 @@ Reihenfolge: A bis C lassen sich vorab erledigen, ohne dass Kunden etwas sehen. 
 
 - [ ] App auf Version 1.0 setzen, `./scripts/release.sh 1.0` (universal, notarisiert, nur Live-Lizenzen). Prüfen: Lizenzfenster nimmt die Probelizenz aus B an, lehnt den Sandbox-Schlüssel ab
 - [ ] `checkout.js` im Arbeitsordner auf live umstellen: `token` → `live_…`, `priceId` und `discounts` → Live-IDs. `Environment.set('sandbox')` greift dann nicht mehr, weil der Token nicht mit `test_` beginnt
-- [ ] Arbeitsordner `~/Downloads/twinpanes-website/` mit `checkout.js`, Kaufen-Knopf und DMG in den Upload-Ordner `public/` übernehmen; vorher den Live-Stand sichern
+- [ ] In `website/public/` Kaufen-Knopf einsetzen (TODO-Kommentare in `index.html` und `de/index.html`, auch den Satz zur Lizenzmail wieder einblenden), DMG ergänzen; Live-Stand ist per Git gesichert
 - [ ] Texte prüfen: „erscheint im Januar 2027“ → „ist erschienen“, Version und Download-Größe
-- [ ] Website hochladen (Rainer, `wrangler deploy` im Upload-Ordner)
+- [ ] Website hochladen (Rainer, `./scripts/website.sh --hochladen`; vorher Live-Token in `~/.config/twinpanes/paddle-client-token`)
 
 ## F. Starttag: Probe mit echtem Geld
 

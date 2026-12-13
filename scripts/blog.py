@@ -4,7 +4,7 @@
 Aufruf:
     python3 -I scripts/blog.py ZIELORDNER [--entwuerfe]
 
-ZIELORDNER ist der Website-Ordner, z. B. ~/Downloads/twinpanes-website-upload/public.
+ZIELORDNER ist der Website-Ordner, z. B. website/public.
 Geschrieben werden dort nur:  blog/  (englische Übersicht, Beiträge, Bilder, feed.xml)
                               de/blog/  (deutsche Übersicht)
 Beide Ordner werden vorher geleert. Alles andere bleibt unberührt.
