@@ -1,7 +1,7 @@
 # Einstellungen
 @symbol: gearshape
 @section: Einstellungen und Hilfe
-@keywords: Einstellungen, Darstellung, Layout, ruhig, klassisch, Farben, Schriftgröße, Hookmark, AppleScript, Dock, Sprache, Englisch
+@keywords: Einstellungen, Darstellung, Layout, ruhig, klassisch, Farben, Schriftgröße, Hookmark, AppleScript, Dock, Sprache, Englisch, Updates, Aktualisierung, Sparkle, neue Version
 
 Die Einstellungen öffnest du mit `⌘,`.
 
@@ -18,6 +18,17 @@ Die Einstellungen öffnest du mit `⌘,`.
 ## Tastenkürzel
 
 Feld anklicken und die neue Tastenkombination drücken. ⌫ entfernt das Kürzel, Esc bricht ab. Ist eine Kombination schon vergeben, wird sie dort entfernt. Übersicht: [Tastenkürzel](help:tastenkuerzel).
+
+## Updates
+
+Nur in der Version von twinpanes.com. **TwinPanes → Nach Updates suchen …** prüft sofort, ob es eine neue Version gibt. Beim zweiten Start fragt TwinPanes einmal, ob es das selbst erledigen soll; ändern kannst du das unter **Einstellungen → Updates**:
+
+- **Automatisch nach Updates suchen**: einmal am Tag
+- **Updates automatisch laden**: die neue Version wird im Hintergrund geladen und beim Beenden installiert
+
+Die Update-Prüfung ist die einzige Verbindung, die TwinPanes von sich aus aufbaut. Die App lädt dabei die Versionsliste von twinpanes.com. Der Server erfährt deine IP-Adresse und die Version von TwinPanes, aber nichts über deine Dateien. Updates sind digital signiert; TwinPanes installiert nur Versionen, deren Signatur passt.
+
+In der Beta bekommst du neue Beta-Versionen und zum Schluss Version 1.0. Die App-Store-Version wird über den App Store aktualisiert.
 
 ## Sprache
 

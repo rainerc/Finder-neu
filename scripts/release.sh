@@ -13,6 +13,7 @@
 #      (fragt nach einem app-spezifischen Passwort von account.apple.com)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/sparkle-lib.sh
 
 # Version: Standard ist MARKETING_VERSION aus project.yml (z. B. 1.0b1 = Beta, 1.0 = Vollversion)
 PROJECT_VERSION="$(awk -F'"' '/MARKETING_VERSION/ { print $2; exit }' project.yml)"
@@ -66,6 +67,7 @@ BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
 
 # 3. Mit Developer ID signieren: Hardened Runtime + sicherer Zeitstempel (Pflicht für die Notarisierung)
 echo "▸ Signiere $APP ($BUNDLE_ID) …"
+sparkle_sign "$APP" "$IDENTITY" --timestamp   # Sparkle.framework zuerst, sonst lehnt Apple die Notarisierung ab
 codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" \
   --identifier "$BUNDLE_ID" --sign "$IDENTITY" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"

@@ -42,6 +42,8 @@ Ergebnis: `build/release/TwinPanes-<Version>.dmg` (+ `.sha256`). Das Skript baut
 und Zeitstempel, lässt App und DMG notarisieren, heftet die Tickets an und prüft mit `spctl` wie Gatekeeper.
 Bei abgelehnter Notarisierung zeigt es Apples Protokoll.
 
+Danach Update-Feed eintragen: `./scripts/appcast.sh`, dann Website hochladen (siehe `docs/UPDATES.md`).
+
 Nur signieren, ohne Notarisierung (Test): `./scripts/release.sh --no-notarize`. Eine andere Version als in project.yml: `./scripts/release.sh 1.0b2` (warnt bei Abweichung).
 
 ## Hinweise
