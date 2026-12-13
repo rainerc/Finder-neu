@@ -58,8 +58,9 @@ final class AppUpdater {
         self.controller = controller
         isAvailable = true
         canCheck = controller.updater.canCheckForUpdates
-        observation = controller.updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] updater, _ in
-            let value = updater.canCheckForUpdates
+        // Sparkle ändert canCheckForUpdates auf dem Hauptthread
+        observation = controller.updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] _, change in
+            let value = change.newValue ?? false
             Task { @MainActor in self?.canCheck = value }
         }
         #endif
