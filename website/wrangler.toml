@@ -1,0 +1,20 @@
+# Website twinpanes.com: Cloudflare Worker nur mit statischen Dateien (bisher im Dashboard hochgeladen).
+# Hochladen nur über ~/finder-neu/scripts/website.sh --hochladen (setzt den Paddle-Token ein, baut in einen temporären Ordner).
+# Achtung: Ein Upload ersetzt ALLE Dateien der Website durch den Inhalt von ./public.
+# Einstellungen übernommen vom Dashboard-Stand (Version 7, 05.12.2026).
+name = "solitary-mountain-3734"
+compatibility_date = "2026-12-05"
+workers_dev = true
+preview_urls = false
+
+routes = [
+  { pattern = "twinpanes.com", custom_domain = true },
+  { pattern = "www.twinpanes.com", custom_domain = true },
+  { pattern = "twinpanes.de", custom_domain = true },
+  { pattern = "www.twinpanes.de", custom_domain = true },
+]
+
+[assets]
+directory = "./public"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Add your licence – TwinPanes</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#0b1f24);--ink:light-dark(#10282e,#efe9dc);--mute:light-dark(#4b6066,#a7bab7);--amb:#f2a922;--line:light-dark(#ddd6c6,#23393e)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-decoration-color:var(--amb);text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.top .home{margin-bottom:0}.other{font-weight:600;font-size:15px}
+.home{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;margin-bottom:32px}
+.home img{width:36px;height:36px}
+h1{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-.03em;font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 24px}
+h2{font-size:20px;margin:36px 0 8px}
+p,li{color:var(--ink)}
+ul{padding-left:22px}li{margin:6px 0}
+.legal-links{color:var(--mute);font-size:15px;margin-top:8px}
+.note{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:16px;margin-top:48px}
+.btn{display:inline-block;background:var(--amb);color:#1d1205;font:700 16px/1 Inter,sans-serif;text-decoration:none;padding:14px 22px;border-radius:999px;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;padding:10px 16px}
+pre{margin:0;padding:16px;background:light-dark(#fffdf8,#0f282e);border:1px solid var(--line);border-radius:10px;font:13px/1.5 'JetBrains Mono',ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0 8px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:20px 0 0}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.small{color:var(--mute);font-size:15px}
+.warn{border-left:3px solid var(--amb);padding-left:14px}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="./"><img src="icon.png" alt="">TwinPanes</a><a title="Deutsch" aria-label="Deutsch" class="other" id="other" href="lizenz.html" hreflang="de" lang="de" style="display:inline-flex;align-items:center"><svg viewBox="0 0 5 3" style="display:block;height:18px;width:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)" aria-hidden="true"><rect width="5" height="1"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></a></nav>
+<h1>Add your licence</h1>
+
+<section id="has-key" hidden>
+<p>Here is your TwinPanes licence key.</p>
+<div class="row"><a class="btn" id="open" href="#">Add to TwinPanes</a></div>
+<p class="small">The button opens TwinPanes and enters the key. If your browser asks whether it may open TwinPanes, allow it. If that does not work, copy the key and paste it in TwinPanes under “TwinPanes > Licence …”, including the BEGIN and END lines.</p>
+<pre id="block"></pre>
+<div class="row"><button class="btn ghost" id="copy" type="button">Copy key</button><span class="small" id="copy-msg" role="status"></span></div>
+<dl id="facts"></dl>
+<p class="note">The key is part of this page’s address, after the “#” sign. Your browser does not send that part to our server; the page only reads it here in your browser. TwinPanes checks whether the key is genuine by itself, without an internet connection.</p>
+</section>
+
+<section id="no-key">
+<p class="warn" id="bad" hidden>This link does not contain a complete licence key. Open it again from the email, or copy the key block straight from the email.</p>
+<p>This page adds your licence key to TwinPanes. Open it with the link in the email you received after your purchase.</p>
+<h2>Enter the key by hand</h2>
+<ol><li>Open TwinPanes and choose “TwinPanes > Licence …” from the menu.</li><li>Copy the whole block from the email, including the BEGIN and END lines, and paste it.</li></ol>
+<h2>Cannot find the email?</h2>
+<p>Write to <a href="mailto:support@twinpanes.com">support@twinpanes.com</a> with the email address you used for the purchase and we will send the key again. Please check your junk folder first.</p>
+</section>
+</main>
+<script>
+(() => {
+  const T = {"copied": "Copied", "copy": "Copy key", "copy_fail": "Please select the block and copy it with ⌘C.", "date_locale": "en-GB"};
+  const F = [["e", "Licensed to"], ["n", "Name"], ["id", "Licence ID"], ["d", "Purchase date"]];
+  const VALID = ["Valid for", "all 1.x versions, one person, all of your own Macs"];
+  let raw = '';
+  try { raw = decodeURIComponent(location.hash.slice(1)).replace(/\s+/g, ''); } catch {}
+  if (!raw) return;
+  // Sprachwechsel behält den Schlüssel.
+  document.getElementById('other').href += location.hash;
+  const m = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{80,})$/.exec(raw);
+  let lic = null;
+  if (m) try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    lic = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+  } catch {}
+  if (!lic || lic.v !== 1 || !lic.id || !lic.e) {
+    document.getElementById('bad').hidden = false;
+    return;
+  }
+  const block = '-----BEGIN TWINPANES LICENSE-----\n' + raw.match(/.{1,64}/g).join('\n') + '\n-----END TWINPANES LICENSE-----';
+  document.getElementById('block').textContent = block;
+  document.getElementById('open').href = 'twinpanes://license?key=' + encodeURIComponent(raw);
+  const dl = document.getElementById('facts');
+  const add = (k, v) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); };
+  for (const [key, label] of F) {
+    let v = lic[key];
+    if (!v) continue;
+    if (key === 'd') { const d = new Date(v + 'T12:00:00Z'); if (!isNaN(d)) v = d.toLocaleDateString(T.date_locale, { day: 'numeric', month: 'long', year: 'numeric' }); }
+    add(label, v);
+  }
+  if (lic.m === 1) add(VALID[0], VALID[1]);
+  document.getElementById('no-key').hidden = true;
+  document.getElementById('has-key').hidden = false;
+  const msg = document.getElementById('copy-msg');
+  document.getElementById('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(block); msg.textContent = T.copied; }
+    catch {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('block'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      msg.textContent = ok ? T.copied : T.copy_fail;
+    }
+  });
+})();
+</script>
+</body>
+</html>

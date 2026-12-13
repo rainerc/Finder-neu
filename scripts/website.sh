@@ -1,0 +1,50 @@
+#!/bin/zsh
+# Baut die Website aus website/ in einen temporären Ordner und setzt dabei den
+# Paddle-Client-Token ein. Der Token liegt nur in ~/.config/twinpanes/paddle-client-token
+# (chmod 600), nie in Git oder in website/.
+#
+#   ./scripts/website.sh              baut und zeigt den Ordner an
+#   ./scripts/website.sh --vorschau   baut und startet http://localhost:8788/
+#   ./scripts/website.sh --hochladen  baut, fragt nach und lädt mit wrangler hoch
+#                                     (ersetzt ALLE Dateien auf twinpanes.com)
+set -euo pipefail
+
+REPO=${0:A:h:h}
+SRC="$REPO/website"
+TOKEN_FILE="$HOME/.config/twinpanes/paddle-client-token"
+PLACEHOLDER="__PADDLE_CLIENT_TOKEN__"
+
+[[ -r "$TOKEN_FILE" ]] || { print -u2 "Token-Datei fehlt: $TOKEN_FILE"; exit 1; }
+TOKEN=$(<"$TOKEN_FILE")
+[[ "$TOKEN" =~ '^(test|live)_[A-Za-z0-9]+$' ]] || { print -u2 "Token in $TOKEN_FILE hat ein unerwartetes Format"; exit 1; }
+
+OUT=$(mktemp -d "${TMPDIR:-/tmp}/twinpanes-website.XXXXXX")
+rsync -a --exclude .DS_Store --exclude .wrangler "$SRC/public" "$SRC/wrangler.toml" "$OUT/"
+
+# Token einsetzen, ohne ihn auszugeben
+TOKEN="$TOKEN" /usr/bin/python3 -I - "$OUT/public/checkout.js" "$PLACEHOLDER" <<'EOF'
+import os, pathlib, sys
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+if t.count(sys.argv[2]) != 1:
+    sys.exit("Platzhalter in checkout.js nicht genau einmal gefunden")
+p.write_text(t.replace(sys.argv[2], os.environ["TOKEN"]))
+EOF
+if grep -rq "$PLACEHOLDER" "$OUT/public"; then print -u2 "Platzhalter noch vorhanden"; exit 1; fi
+
+case "$TOKEN" in
+  test_*) print "Gebaut mit SANDBOX-Token: $OUT" ;;
+  live_*) print "Gebaut mit LIVE-Token: $OUT" ;;
+esac
+
+case "${1:-}" in
+  --vorschau)
+    print "Vorschau: http://localhost:8788/ (Strg-C beendet)"
+    exec /usr/bin/python3 -m http.server 8788 --bind 127.0.0.1 --directory "$OUT/public" ;;
+  --hochladen)
+    read "antwort?Alle Dateien auf twinpanes.com durch $OUT/public ersetzen? (ja/nein) "
+    [[ "$antwort" == "ja" ]] || { print "Abgebrochen."; exit 0; }
+    cd "$OUT"
+    WRANGLER_SEND_METRICS=false "$REPO/license-worker/node_modules/.bin/wrangler" deploy ;;
+  "") ;;
+  *) print -u2 "Unbekannte Option: $1"; exit 1 ;;
+esac
