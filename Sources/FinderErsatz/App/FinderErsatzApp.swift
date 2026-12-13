@@ -4,7 +4,10 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var browser: BrowserState? {
-        didSet { openPendingURLs() }
+        didSet {
+            QuitController.shared.browser = browser
+            openPendingURLs()
+        }
     }
     private var keyMonitor: Any?
     /// Ordner/Dateien, die vor dem ersten Fenster ans Dock-Symbol übergeben wurden (siehe DockSupport.swift)
@@ -77,9 +80,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Mit Menüleisten-Symbol oder schwebender Ablage läuft die App ohne Fenster weiter (soll erreichbar bleiben)
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !DropShelfController.isEnabled && !MenuBarController.isEnabled
+    /// Beenden nach dem letzten *Dateifenster* übernimmt `QuitController` (Einstellungen, Hilfe usw. zählen nicht mit)
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Laufende Kopier-/Verschiebeaufträge nicht einfach abbrechen: nachfragen
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        QuitController.shared.shouldTerminate()
     }
 
     func applicationWillTerminate(_ notification: Notification) {

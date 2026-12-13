@@ -1,7 +1,7 @@
 # Settings
 @symbol: gearshape
 @section: Settings and Help
-@keywords: settings, preferences, appearance, layout, calm, classic, colors, font size, Hookmark, AppleScript, Dock, language, German, updates, update, Sparkle, new version
+@keywords: settings, quit, last window, menu bar, preferences, appearance, layout, calm, classic, colors, font size, Hookmark, AppleScript, Dock, language, German, updates, update, Sparkle, new version
 
 Open Settings with `⌘,`.
 
@@ -13,6 +13,8 @@ Open Settings with `⌘,`.
 - Alternating row colors, hidden files dimmed, folders first, folder sizes
 - Space on folders: fast overview or Quick Look/XRay
 - Restore panes and tabs on launch
+- **Quit TwinPanes when the last window is closed** (on by default): only file windows count, not Settings, Help or the floating shelf. If copy or move jobs are still running, TwinPanes asks first (also on ⌘Q): *Quit When Finished*, *Keep Running* or *Cancel and Quit*. With the floating shelf on, TwinPanes keeps running.
+- **Menu bar icon**: folders and commands while TwinPanes is running
 - **Colors**: highlight of the active pane, color of folder names
 
 ## Keyboard shortcuts

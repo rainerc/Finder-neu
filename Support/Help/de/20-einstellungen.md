@@ -1,7 +1,7 @@
 # Einstellungen
 @symbol: gearshape
 @section: Einstellungen und Hilfe
-@keywords: Einstellungen, Darstellung, Layout, ruhig, klassisch, Farben, Schriftgröße, Hookmark, AppleScript, Dock, Sprache, Englisch, Updates, Aktualisierung, Sparkle, neue Version
+@keywords: Einstellungen, beenden, letztes Fenster, Menüleiste, Darstellung, Layout, ruhig, klassisch, Farben, Schriftgröße, Hookmark, AppleScript, Dock, Sprache, Englisch, Updates, Aktualisierung, Sparkle, neue Version
 
 Die Einstellungen öffnest du mit `⌘,`.
 
@@ -13,6 +13,8 @@ Die Einstellungen öffnest du mit `⌘,`.
 - Abwechselnde Zeilenfarben, unsichtbare Dateien abgeblendet, Ordner zuerst, Ordnergrößen
 - Leertaste auf Ordnern: schnelle Übersicht oder Quick Look/XRay
 - Beim Start Fenster und Tabs wiederherstellen
+- **Beim Schließen des letzten Fensters TwinPanes beenden** (Standard an): Es zählen nur Fenster mit Dateien, nicht Einstellungen, Hilfe oder die schwebende Ablage. Laufen noch Kopier- oder Verschiebeaufträge, fragt TwinPanes vorher (auch bei ⌘Q): *Nach Abschluss beenden*, *Weiterlaufen lassen* oder *Abbrechen und beenden*. Ist die schwebende Ablage an, läuft TwinPanes weiter.
+- **Symbol in der Menüleiste**: Ordner und Befehle, solange TwinPanes läuft
 - **Farben**: Markierung des aktiven Fensters, Farbe der Ordnernamen
 
 ## Tastenkürzel

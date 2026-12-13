@@ -137,6 +137,8 @@ final class MainSplitViewController: NSSplitViewController {
 
     private func observeWindow() {
         guard let window = view.window, window !== observedWindow else { return }
+        // Zählt als Dateifenster fürs Beenden nach dem letzten Fenster
+        QuitController.shared.register(window)
         let center = NotificationCenter.default
         if let old = observedWindow {
             for name in [NSWindow.willStartLiveResizeNotification, NSWindow.didResizeNotification, NSWindow.didEndLiveResizeNotification] {

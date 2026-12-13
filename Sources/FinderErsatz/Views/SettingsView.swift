@@ -26,6 +26,7 @@ struct SettingsView: View {
 private struct AppearanceSettings: View {
     @AppStorage(DropShelfController.enabledKey) private var shelfEnabled = false
     @AppStorage(MenuBarController.enabledKey) private var menuBarEnabled = true
+    @AppStorage(QuitController.enabledKey) private var quitAfterLastWindow = true
     @AppStorage(DropShelfController.triggerKey) private var shelfTrigger = DropShelfController.Trigger.shake.rawValue
     @Environment(AppSettings.self) private var settings
 
@@ -51,9 +52,11 @@ private struct AppearanceSettings: View {
                 Toggle("Befehlszeile unter den Fenstern zeigen", isOn: $settings.showCommandLine)
             }
             Toggle("Sammelablage unter den Fenstern zeigen", isOn: $settings.showDropStack)
-            Toggle("TwinPanes-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)", isOn: $menuBarEnabled)
+            Toggle("Beim Schließen des letzten Fensters TwinPanes beenden", isOn: $quitAfterLastWindow)
+                .help("Zählt nur Fenster mit Dateien, nicht Einstellungen oder Hilfe. Laufen noch Aufträge, fragt TwinPanes vorher. Mit schwebender Ablage läuft die App weiter.")
+            Toggle("TwinPanes-Symbol in der Menüleiste", isOn: $menuBarEnabled)
                 .onChange(of: menuBarEnabled) { MenuBarController.shared.apply() }
-                .help("Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht.")
+                .help("Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern, solange die App läuft.")
             Toggle("Schwebende Ablage (wie Yoink, auch ohne App-Fenster)", isOn: $shelfEnabled)
                 .onChange(of: shelfEnabled) { DropShelfController.shared.apply() }
             Picker("Ablage automatisch zeigen:", selection: $shelfTrigger) {
