@@ -292,9 +292,9 @@
 "Ablage ausblenden" = "Hide Stash";
 "Automatisch zeigen" = "Show Automatically";
 "Sammelablage leeren" = "Clear Stash";
-"TwinPanes-Symbol in der Menüleiste (App bleibt ohne Fenster erreichbar)" = "TwinPanes icon in the menu bar (app stays reachable without a window)";
+"TwinPanes-Symbol in der Menüleiste" = "TwinPanes icon in the menu bar";
 "Schwebende Ablage (wie Yoink, auch ohne App-Fenster)" = "Floating Stash (like Yoink, even without an app window)";
-"Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern. Schließen des letzten Fensters beendet die App dann nicht." = "Menu with Show TwinPanes, New Tab, Downloads, favorites and recently visited folders. Closing the last window then does not quit the app.";
+"Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern, solange die App läuft." = "Menu with Show TwinPanes, New Tab, Downloads, favorites and recently visited folders while the app is running.";
 /* Hilfe-System (HelpView, HelpCenter, Hilfe-Menü) */
 "TwinPanes-Hilfe" = "TwinPanes Help";
 "Tastenkürzel-Übersicht" = "Keyboard Shortcuts";
@@ -417,3 +417,13 @@
 /* Aliasse */
 "Das Original von „%@“ wurde nicht gefunden." = "The original of “%@” can’t be found.";
 "Es wurde vielleicht gelöscht oder verschoben, oder es liegt auf einem Volume, das gerade nicht verbunden ist." = "It may have been deleted or moved, or it is on a volume that is not connected right now.";
+
+/* Beenden nach dem letzten Fenster (QuitController) */
+"Beim Schließen des letzten Fensters TwinPanes beenden" = "Quit TwinPanes when the last window is closed";
+"Zählt nur Fenster mit Dateien, nicht Einstellungen oder Hilfe. Laufen noch Aufträge, fragt TwinPanes vorher. Menüleisten-Symbol und schwebende Ablage verschwinden mit der App – wer sie ohne Fenster nutzen will, schaltet das hier ab." = "Only file windows count, not Settings or Help. If jobs are still running, TwinPanes asks first. The menu bar icon and floating shelf go away with the app – turn this off to use them without a window.";
+"Ein Auftrag läuft noch" = "A job is still running";
+"Es laufen noch %lld Aufträge" = "%lld jobs are still running";
+"Wird TwinPanes jetzt beendet, bleiben Dateien womöglich unvollständig." = "If TwinPanes quits now, files may be left incomplete.";
+"Nach Abschluss beenden" = "Quit When Finished";
+"Weiterlaufen lassen" = "Keep Running";
+"Abbrechen und beenden" = "Cancel and Quit";

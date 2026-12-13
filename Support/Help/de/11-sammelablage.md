@@ -21,6 +21,6 @@ Wie bei Yoink gibt es zusätzlich eine kleine schwebende Ablage am Bildschirmran
 - Sie erscheint automatisch, wenn du eine Datei beim Ziehen **kurz hin und her schüttelst** (oder wahlweise bei jedem Ziehen).
 - Das Symbol in der Menüleiste zeigt und versteckt sie; Rechtsklick öffnet ein Menü.
 - Ein-/ausblenden auch mit {{key:toggleDropShelf}}.
-- Ist sie eingeschaltet, läuft TwinPanes weiter, wenn du das letzte Fenster schließt.
+- Soll sie auch nach dem letzten Fenster bereitstehen, schalte in den [Einstellungen](help:einstellungen) „Beim Schließen des letzten Fensters TwinPanes beenden“ ab.
 
 Die Sammelablage gehört zu beiden Orten – was du in der schwebenden Ablage sammelst, steht auch in der Leiste.
