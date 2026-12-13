@@ -4,7 +4,8 @@
 # (chmod 600), nie in Git oder in website/.
 #
 #   ./scripts/website.sh              baut und zeigt den Ordner an
-#   ./scripts/website.sh --vorschau   baut und startet http://localhost:8788/
+#   ./scripts/website.sh --vorschau   baut, startet http://localhost:8788/ und öffnet
+#                                     die Seite im Standardbrowser
 #   ./scripts/website.sh --hochladen  baut, fragt nach und lädt mit wrangler hoch
 #                                     (ersetzt ALLE Dateien auf twinpanes.com)
 set -euo pipefail
@@ -38,8 +39,25 @@ esac
 
 case "${1:-}" in
   --vorschau)
-    print "Vorschau: http://localhost:8788/ (Strg-C beendet)"
-    exec /usr/bin/python3 -m http.server 8788 --bind 127.0.0.1 --directory "$OUT/public" ;;
+    PORT=8788
+    URL="http://localhost:$PORT/"
+    if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
+      print -u2 "Port $PORT ist schon belegt (läuft noch eine alte Vorschau?):"
+      lsof -nP -iTCP:$PORT -sTCP:LISTEN >&2
+      exit 1
+    fi
+    # Browser öffnen, sobald der Server antwortet (er läuft gleich im Vordergrund)
+    (
+      for i in {1..100}; do
+        if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/" 2>/dev/null; then
+          open "$URL"; exit 0
+        fi
+        sleep 0.1
+      done
+      print -u2 "Server antwortet nicht, Browser nicht geöffnet"
+    ) &!
+    print "Vorschau: $URL (Strg-C beendet)"
+    exec /usr/bin/python3 -m http.server $PORT --bind 127.0.0.1 --directory "$OUT/public" ;;
   --hochladen)
     read "antwort?Alle Dateien auf twinpanes.com durch $OUT/public ersetzen? (ja/nein) "
     [[ "$antwort" == "ja" ]] || { print "Abgebrochen."; exit 0; }
