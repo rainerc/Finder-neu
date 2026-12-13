@@ -386,3 +386,19 @@
 "Die Beta-Version %@ lief bis zum %@. Danke fürs Testen! Die aktuelle Version gibt es auf twinpanes.com." = "Beta version %1$@ ran until %2$@. Thanks for testing! You can get the current version at twinpanes.com.";
 "Website öffnen" = "Open Website";
 "Beenden" = "Quit";
+
+/* Feedback senden */
+"Feedback senden …" = "Send Feedback …";
+"Feedback zu TwinPanes %@" = "Feedback on TwinPanes %@";
+"(Bitte hier beschreiben, was dir aufgefallen ist. Bei Fehlern hilft: Was hast du gemacht, was ist passiert, was hättest du erwartet?)" = "(Please describe what you noticed. For bugs it helps to know: What did you do, what happened, what did you expect?)";
+"Kein Mailprogramm gefunden" = "No mail app found";
+"Schick dein Feedback bitte an %@. TwinPanes kann die Adresse und die Angaben zu App und Mac in die Zwischenablage kopieren." = "Please send your feedback to %@. TwinPanes can copy the address and the details about the app and your Mac to the clipboard.";
+"Adresse und Angaben kopieren" = "Copy Address and Details";
+"App: %@" = "App: %@";
+"System: %@" = "System: %@";
+"Mac: %@" = "Mac: %@";
+"Architektur: %@" = "Architecture: %@";
+"Sprache: %@" = "Language: %@";
+"Apple Silicon (arm64)" = "Apple Silicon (arm64)";
+"Apple Silicon, App läuft unter Rosetta (x86_64)" = "Apple Silicon, app running under Rosetta (x86_64)";
+"Intel (x86_64)" = "Intel (x86_64)";

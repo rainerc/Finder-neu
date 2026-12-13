@@ -347,6 +347,8 @@ struct BrowserCommands: Commands {
             Button("Erste Schritte") { openHelp(topic: "erste-schritte") }
             Button("Probleme lösen") { openHelp(topic: "probleme") }
             Divider()
+            item(.feedback) { Feedback.compose() }
+            Divider()
             Menu("Diagnose") {
                 diagnosticItems
             }
