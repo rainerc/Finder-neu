@@ -13,7 +13,7 @@ Open Settings with `⌘,`.
 - Alternating row colors, hidden files dimmed, folders first, folder sizes
 - Space on folders: fast overview or Quick Look/XRay
 - Restore panes and tabs on launch
-- **Quit TwinPanes when the last window is closed** (on by default): only file windows count, not Settings, Help or the floating shelf. If copy or move jobs are still running, TwinPanes asks first (also on ⌘Q): *Quit When Finished*, *Keep Running* or *Cancel and Quit*. With the floating shelf on, TwinPanes keeps running.
+- **Quit TwinPanes when the last window is closed** (on by default): only file windows count, not Settings, Help or the floating shelf. If copy or move jobs are still running, TwinPanes asks first (also on ⌘Q): *Quit When Finished*, *Keep Running* or *Cancel and Quit*. The menu bar icon and floating shelf go away with the app; to use them without a window, turn this setting off.
 - **Menu bar icon**: folders and commands while TwinPanes is running
 - **Colors**: highlight of the active pane, color of folder names
 

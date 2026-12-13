@@ -4,8 +4,8 @@ import AppKit
 ///
 /// - Nur Dateifenster (mit `MainSplitViewController`) zählen. Einstellungen, Hilfe, Über-, Lizenz- und
 ///   Update-Fenster sowie die schwebende Ablage halten die App nicht am Leben.
-/// - Einstellung `quitAfterLastWindow` (Standard an), unabhängig vom Menüleisten-Symbol.
-///   Ist die schwebende Ablage an, läuft die App weiter – die soll auch ohne Fenster funktionieren.
+/// - Einstellung `quitAfterLastWindow` (Standard an), unabhängig von Menüleisten-Symbol und schwebender Ablage
+///   (die verschwinden mit der App; wer sie ohne Fenster nutzen will, schaltet die Einstellung ab).
 /// - Laufen noch Kopier-/Verschiebeaufträge, fragt `applicationShouldTerminate` nach (gilt auch für ⌘Q).
 @MainActor
 final class QuitController {
@@ -39,7 +39,7 @@ final class QuitController {
         guard let window, browserWindows.contains(window) else { return }
         browserWindows.remove(window)
         let remaining = browserWindows.allObjects.filter { $0.isVisible || $0.isMiniaturized }
-        guard remaining.isEmpty, Self.isEnabled, !DropShelfController.isEnabled else { return }
+        guard remaining.isEmpty, Self.isEnabled else { return }
         // Erst nach dem Schließen beenden, damit eine Rückfrage zu laufenden Aufträgen nicht am schließenden Fenster hängt
         DispatchQueue.main.async { NSApp.terminate(nil) }
     }

@@ -420,7 +420,7 @@
 
 /* Beenden nach dem letzten Fenster (QuitController) */
 "Beim Schließen des letzten Fensters TwinPanes beenden" = "Quit TwinPanes when the last window is closed";
-"Zählt nur Fenster mit Dateien, nicht Einstellungen oder Hilfe. Laufen noch Aufträge, fragt TwinPanes vorher. Mit schwebender Ablage läuft die App weiter." = "Only file windows count, not Settings or Help. If jobs are still running, TwinPanes asks first. With the floating shelf on, the app keeps running.";
+"Zählt nur Fenster mit Dateien, nicht Einstellungen oder Hilfe. Laufen noch Aufträge, fragt TwinPanes vorher. Menüleisten-Symbol und schwebende Ablage verschwinden mit der App – wer sie ohne Fenster nutzen will, schaltet das hier ab." = "Only file windows count, not Settings or Help. If jobs are still running, TwinPanes asks first. The menu bar icon and floating shelf go away with the app – turn this off to use them without a window.";
 "Ein Auftrag läuft noch" = "A job is still running";
 "Es laufen noch %lld Aufträge" = "%lld jobs are still running";
 "Wird TwinPanes jetzt beendet, bleiben Dateien womöglich unvollständig." = "If TwinPanes quits now, files may be left incomplete.";

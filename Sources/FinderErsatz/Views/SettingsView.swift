@@ -53,7 +53,7 @@ private struct AppearanceSettings: View {
             }
             Toggle("Sammelablage unter den Fenstern zeigen", isOn: $settings.showDropStack)
             Toggle("Beim Schließen des letzten Fensters TwinPanes beenden", isOn: $quitAfterLastWindow)
-                .help("Zählt nur Fenster mit Dateien, nicht Einstellungen oder Hilfe. Laufen noch Aufträge, fragt TwinPanes vorher. Mit schwebender Ablage läuft die App weiter.")
+                .help("Zählt nur Fenster mit Dateien, nicht Einstellungen oder Hilfe. Laufen noch Aufträge, fragt TwinPanes vorher. Menüleisten-Symbol und schwebende Ablage verschwinden mit der App – wer sie ohne Fenster nutzen will, schaltet das hier ab.")
             Toggle("TwinPanes-Symbol in der Menüleiste", isOn: $menuBarEnabled)
                 .onChange(of: menuBarEnabled) { MenuBarController.shared.apply() }
                 .help("Menü mit TwinPanes zeigen, Neuer Tab, Downloads, Favoriten und zuletzt besuchten Ordnern, solange die App läuft.")
