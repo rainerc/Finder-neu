@@ -8,6 +8,7 @@
 | Task | How |
 |---|---|
 | Open a folder | Double-click or Return |
+| Open an alias to a folder | Double-click or Return – the original opens in the same pane |
 | Enclosing folder | {{key:up}}, Delete ⌫ |
 | Back / Forward | {{key:back}} / {{key:forward}} |
 | Go to folder (type a path) | {{key:goToFolder}} |

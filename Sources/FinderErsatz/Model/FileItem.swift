@@ -24,14 +24,38 @@ struct FileItem: Identifiable, Hashable, Sendable {
     let tagList: [String]
     let permissions: String
     let owner: String
+    /// Finder-Alias oder symbolischer Link
+    let isAlias: Bool
+    /// Bei einem Alias/Symlink auf einen Ordner: der aufgelöste Zielordner (sonst nil, auch bei defektem Alias)
+    let linkedFolderURL: URL?
 
     /// Ordner, in die man hineinnavigiert (Pakete wie .app gelten als Datei).
     var isBrowsableFolder: Bool { isDirectory && !isPackage }
 
+    /// Ordner, der beim Öffnen/Ablegen gemeint ist: der Ordner selbst oder das Ziel eines Alias/Symlinks.
+    var folderTarget: URL? { isBrowsableFolder ? url : linkedFolderURL }
+    var opensAsFolder: Bool { folderTarget != nil }
+
+    /// Löst einen Finder-Alias oder Symlink auf, ohne Dialoge und ohne Volumes einzuhängen.
+    /// Liefert nil, wenn das Original fehlt (defekter Alias).
+    static func resolveAlias(_ url: URL) -> URL? {
+        guard let target = try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting]),
+              FileManager.default.fileExists(atPath: target.path) else { return nil }
+        return target.normalizedFileURL
+    }
+
+    /// Ziel eines Alias/Symlinks, wenn es ein Ordner ist, in den man hineinnavigiert (keine Pakete).
+    static func resolvedFolder(ofAlias url: URL) -> URL? {
+        guard let target = resolveAlias(url),
+              let v = try? target.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]),
+              v.isDirectory == true, v.isPackage != true else { return nil }
+        return target
+    }
+
     static let resourceKeys: [URLResourceKey] = [
         .nameKey, .isDirectoryKey, .isPackageKey, .isHiddenKey,
         .fileSizeKey, .contentModificationDateKey, .localizedTypeDescriptionKey,
-        .creationDateKey, .contentAccessDateKey, .tagNamesKey,
+        .creationDateKey, .contentAccessDateKey, .tagNamesKey, .isAliasFileKey, .isSymbolicLinkKey,
     ]
 
     init?(url: URL) {
@@ -53,6 +77,9 @@ struct FileItem: Identifiable, Hashable, Sendable {
         let mode = (attributes[.posixPermissions] as? NSNumber)?.intValue ?? 0
         self.permissions = Self.permissionString(mode, isDirectory: isDirectory)
         self.owner = attributes[.ownerAccountName] as? String ?? ""
+        // isAliasFile ist auch bei Symlinks gesetzt; aufgelöst wird nur bei Aliassen (billig, ohne Einhängen)
+        self.isAlias = (v.isAliasFile ?? false) || (v.isSymbolicLink ?? false)
+        self.linkedFolderURL = isAlias && !isDirectory ? Self.resolvedFolder(ofAlias: url) : nil
     }
 
     /// z. B. „drwxr-xr-x (755)“

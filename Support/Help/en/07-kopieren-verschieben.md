@@ -36,7 +36,9 @@ When the cursor is in a text field, these commands act on the text as usual.
 
 ## Drag and drop
 
-Items can be dragged between the panes, onto folders, into the [Stash](help:sammelablage) and into other apps. On the same drive they are moved, onto another drive they are copied – just like in the Finder.
+Items can be dragged between the panes, onto folders, into the [Stash](help:sammelablage) and into other apps. On the same drive they are moved, onto another drive they are copied – just like in the Finder. Hold ⌥ to always copy, ⌘ to always move.
+
+In list view, items dropped onto a folder row go into that folder (the row is highlighted); this also works for aliases to folders. Dropped between rows or onto a file, they go into the folder being shown.
 
 ## Undo and log
 

@@ -37,6 +37,10 @@ struct NativeFileTable: NSViewRepresentable {
     /// Ordner auf-/zuklappen; Bool = mit Unterordnern (⌥)
     var onToggleExpand: ((FileItem, Bool) -> Void)? = nil
     var onSetExpanded: ((FileItem, Bool, Bool) -> Void)? = nil
+    /// Ablegen von Dateien: auf eine Ordnerzeile (oder einen Alias auf einen Ordner) → in diesen Ordner,
+    /// sonst in `dropFolder` (aktueller Ordner). Bool = die Quelle erlaubt nur Kopieren.
+    var dropFolder: URL? = nil
+    var onDropFiles: (([URL], URL, Bool) -> Bool)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
@@ -78,6 +82,8 @@ struct NativeFileTable: NSViewRepresentable {
         table.doubleAction = #selector(Coordinator.doubleClicked(_:))
         table.setDraggingSourceOperationMask([.copy, .move, .link, .generic], forLocal: false)
         table.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: true)
+        table.registerForDraggedTypes([.fileURL])
+        table.draggingDestinationFeedbackStyle = .regular
 
         let scrollView = NSScrollView()
         scrollView.documentView = table
@@ -287,6 +293,54 @@ struct NativeFileTable: NSViewRepresentable {
         func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (any NSPasteboardWriting)? {
             guard row < items.count else { return nil }
             return items[row].url as NSURL
+        }
+
+        // MARK: Ablegen
+
+        private func draggedFileURLs(_ info: NSDraggingInfo) -> [URL] {
+            let objects = info.draggingPasteboard.readObjects(
+                forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+            return objects ?? []
+        }
+
+        /// Zielordner für eine Zeile: Ordner selbst oder Ziel eines Alias/Symlinks
+        private func dropTarget(row: Int, operation: NSTableView.DropOperation) -> URL? {
+            guard operation == .on, row >= 0, row < items.count else { return nil }
+            return items[row].folderTarget
+        }
+
+        private func copyOnly(_ info: NSDraggingInfo) -> Bool {
+            info.draggingSourceOperationMask.isDisjoint(with: [.move, .generic])
+        }
+
+        func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
+                       proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
+            guard parent.onDropFiles != nil else { return [] }
+            let urls = draggedFileURLs(info)
+            guard !urls.isEmpty else { return [] }
+            let folder: URL
+            if let target = dropTarget(row: row, operation: dropOperation),
+               !BrowserState.droppableSources(urls, into: target).isEmpty {
+                folder = target   // Zeile wird hervorgehoben
+            } else if let current = parent.dropFolder,
+                      !BrowserState.droppableSources(urls, into: current).isEmpty {
+                // Zwischen Zeilen, auf Dateien oder freier Fläche: aktueller Ordner (ganze Liste markiert)
+                tableView.setDropRow(-1, dropOperation: .on)
+                folder = current
+            } else {
+                return []
+            }
+            if copyOnly(info) { return .copy }
+            let sources = BrowserState.droppableSources(urls, into: folder)
+            return sources.allSatisfy({ BrowserState.dropMoves($0, to: folder) }) ? .move : .copy
+        }
+
+        func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int,
+                       dropOperation: NSTableView.DropOperation) -> Bool {
+            let urls = draggedFileURLs(info)
+            guard let onDrop = parent.onDropFiles, !urls.isEmpty,
+                  let folder = dropTarget(row: row, operation: dropOperation) ?? parent.dropFolder else { return false }
+            return onDrop(urls, folder, copyOnly(info))
         }
 
         // MARK: Auswahl & Sortierung
