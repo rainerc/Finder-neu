@@ -433,3 +433,6 @@
 "F5 Kopieren ←" = "F5 Copy ←";
 "F6 Verschieben →" = "F6 Move →";
 "F6 Verschieben ←" = "F6 Move ←";
+
+"Nach links" = "Move Left";
+"Nach rechts" = "Move Right";

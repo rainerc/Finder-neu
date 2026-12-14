@@ -163,7 +163,7 @@ struct CommandOutputPanel: View {
 // MARK: - Knopfleiste
 
 /// Eigene Knopfleiste über den Fenstern. Programme hineinziehen fügt sie hinzu,
-/// Dateien auf einen Knopf ziehen übergibt sie dem Programm bzw. Befehl.
+/// Dateien auf einen Knopf ziehen übergibt sie dem Programm bzw. Befehl, Knöpfe ziehen sortiert sie um.
 struct ButtonBarView: View {
     @Environment(BrowserState.self) private var browser
     private var store: ButtonBarStore { .shared }
@@ -211,10 +211,12 @@ private struct ToolButtonView: View {
         }
         .buttonStyle(.borderless)
         .help(helpText)
-        .dropDestination(for: URL.self) { urls, _ in
-            browser.perform(button, files: urls)
-            return true
-        } isTargeted: { isTargeted = $0 }
+        .onDrag {
+            ButtonBarStore.shared.draggingID = button.id
+            return NSItemProvider(object: button.id.uuidString as NSString)
+        }
+        .onDrop(of: [.fileURL, .plainText],
+                delegate: ToolButtonDropDelegate(button: button, browser: browser, isTargeted: $isTargeted))
         .contextMenu {
             Button("Bearbeiten …") { browser.editButton(button) }
             Button("Nach links") { ButtonBarStore.shared.move(button.id, by: -1) }
@@ -239,6 +241,69 @@ private struct ToolButtonView: View {
         switch button.kind {
         case .app: button.passSelection ? "Öffnet die Auswahl mit \(button.title)" : "Startet \(button.title)"
         case .command: button.command + (button.runInTerminal ? "  (im Terminal)" : "")
+        }
+    }
+}
+
+/// Ablegen auf einem Knopf: Dateien → an Programm/Befehl übergeben; ein anderer Knopf → umsortieren (live beim Überfahren)
+private struct ToolButtonDropDelegate: DropDelegate {
+    let button: ToolButton
+    let browser: BrowserState
+    @Binding var isTargeted: Bool
+
+    private var store: ButtonBarStore { .shared }
+
+    private func isFileDrop(_ info: DropInfo) -> Bool {
+        info.hasItemsConforming(to: [.fileURL])
+    }
+
+    private func isButtonDrag(_ info: DropInfo) -> Bool {
+        !isFileDrop(info) && store.draggingID != nil && info.hasItemsConforming(to: [.plainText])
+    }
+
+    func validateDrop(info: DropInfo) -> Bool {
+        isFileDrop(info) || isButtonDrag(info)
+    }
+
+    func dropEntered(info: DropInfo) {
+        if isFileDrop(info) {
+            isTargeted = true
+        } else if isButtonDrag(info), let dragged = store.draggingID, dragged != button.id {
+            withAnimation(.easeInOut(duration: 0.15)) { store.move(dragged, to: button.id) }
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: isFileDrop(info) ? .copy : .move)
+    }
+
+    func dropExited(info: DropInfo) {
+        isTargeted = false
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        isTargeted = false
+        if isButtonDrag(info) {
+            store.draggingID = nil
+            return true
+        }
+        let providers = info.itemProviders(for: [.fileURL])
+        guard !providers.isEmpty else { return false }
+        let button = button
+        let browser = browser
+        Task { @MainActor in
+            var urls: [URL] = []
+            for provider in providers {
+                if let url = await Self.loadURL(provider) { urls.append(url) }
+            }
+            if !urls.isEmpty { browser.perform(button, files: urls) }
+        }
+        return true
+    }
+
+    private static func loadURL(_ provider: NSItemProvider) async -> URL? {
+        await withCheckedContinuation { continuation in
+            _ = provider.loadObject(ofClass: URL.self) { url, _ in continuation.resume(returning: url) }
         }
     }
 }

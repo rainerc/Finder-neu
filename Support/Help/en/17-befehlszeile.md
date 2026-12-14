@@ -28,6 +28,7 @@ The button bar above the panes ({{key:toggleButtonBar}}) starts programs and scr
 - Drag a program in to add a button; right-click to edit, move or remove it.
 - A button can start a program (with or without the selection) or a shell command, optionally in Terminal.
 - Drag files onto a button to hand them to the program.
+- To reorder buttons, drag them left or right with the mouse (or right-click and choose Move Left/Move Right).
 
 ## Terminal
 

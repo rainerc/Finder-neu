@@ -70,6 +70,20 @@ final class ButtonBarStore {
         buttons.insert(button, at: target)
     }
 
+    /// Knopf, der gerade in der Leiste gezogen wird (Umsortieren per Maus)
+    @ObservationIgnored var draggingID: ToolButton.ID?
+
+    /// Schiebt einen Knopf an die Stelle eines anderen (über IDs, nicht über `visibleButtons`-Indizes)
+    func move(_ id: ToolButton.ID, to target: ToolButton.ID) {
+        guard id != target,
+              let from = buttons.firstIndex(where: { $0.id == id }),
+              let to = buttons.firstIndex(where: { $0.id == target }) else { return }
+        var reordered = buttons
+        let button = reordered.remove(at: from)
+        reordered.insert(button, at: to)
+        buttons = reordered
+    }
+
     /// Programm per Ziehen auf die Leiste hinzufügen
     func addApplication(_ url: URL) {
         let name = FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")

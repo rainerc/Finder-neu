@@ -28,6 +28,7 @@ Die Knopfleiste über den Fenstern ({{key:toggleButtonBar}}) startet Programme u
 - Programm hineinziehen legt einen Knopf an; per Rechtsklick bearbeitest du ihn.
 - Ein Knopf kann ein Programm (mit oder ohne die Auswahl) oder einen Shell-Befehl starten, auf Wunsch im Terminal.
 - Dateien auf einen Knopf ziehen übergibt sie dem Programm.
+- Knöpfe ordnest du um, indem du sie mit der Maus nach links oder rechts ziehst (oder per Rechtsklick „Nach links“/„Nach rechts“).
 
 ## Terminal
 
