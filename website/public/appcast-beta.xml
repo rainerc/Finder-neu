@@ -6,10 +6,10 @@
             <title>1.0b1</title>
             <pubDate>Sun, 13 Dec 2026 13:29:08 +0100</pubDate>
             <link>https://twinpanes.com/</link>
-            <sparkle:version>176</sparkle:version>
+            <sparkle:version>202</sparkle:version>
             <sparkle:shortVersionString>1.0b1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://twinpanes.com/downloads/TwinPanes-1.0b1.dmg" length="9447387" type="application/octet-stream" sparkle:edSignature="LUc5o1PqdqePXEmKPFSxHQwQb03gzxj2pyI/J0bEP4gKbk3DwmqhXyw9RPG15SUhtpMBK/9CQBZ0wc7eayoJAQ=="/>
+            <enclosure url="https://twinpanes.com/downloads/TwinPanes-1.0b1.dmg" length="10659971" type="application/octet-stream" sparkle:edSignature="a2WpBiYmOcOzbVXu0v+v/FQNUP929HljpYpky1ng0ATXqRU5YSbRgYZV19XDmF3aRD34jyKNmpAkzwZlvr1kDA=="/>
         </item>
     </channel>
 </rss>
