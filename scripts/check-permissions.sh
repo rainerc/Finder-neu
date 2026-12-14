@@ -25,7 +25,11 @@ echo "== Signierzertifikate im Schlüsselbund"
 security find-identity -v -p codesigning | grep -E 'Apple Development|Developer ID Application' || echo "(keine)"
 echo
 echo "== Weitere Kopien der App, die Launch Services kennt"
-mdfind "kMDItemCFBundleIdentifier == '$BUNDLE_ID'" 2>/dev/null || true
+# Aus der Launch-Services-Datenbank (nicht Spotlight): Jede weitere Kopie, besonders eine mit
+# Developer-ID-Signatur (Release, eingehängte DMG), kann die Freigabe für Festplattenvollzugriff an sich ziehen
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -dump 2>/dev/null \
+  | awk '/^path:/ { sub(/^path: */, ""); sub(/ \(0x[0-9a-f]+\)$/, ""); path = $0 } /^identifier:/ && $2 == "'"$BUNDLE_ID"'" { print path }' \
+  | sort -u || true
 echo
 
 check_db() {
