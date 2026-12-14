@@ -16,7 +16,7 @@
 <style>
 /* Entwurf 3c „Liquid Glass“ (docs/design/LANDING-3C.md): Glasflächen auf hellem Grund mit weichen Farbflecken,
    Akzentrot #c8250c (weiße Schrift 5,6:1), mitlaufende gerade Leiste links mit Screenshot-Popovern. Nur hell. */
-:root{color-scheme:light;--ink:#201e1d;--bg:#f3f2f2;--text:#3c3938;--mute:#5f5b5a;--red:#c8250c;--red-hi:#ec3013;
+:root{color-scheme:light;--ink:#201e1d;--bg:#f3f2f2;--text:#3c3938;--mute:#5f5b5a;--red:#c8250c;
  --glass:rgba(255,255,255,.55);--edge:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 18px 40px rgba(32,30,29,.10);
  --display:Archivo,Inter,system-ui,sans-serif;--mono:'IBM Plex Mono','JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
@@ -30,7 +30,7 @@ kbd{font-family:var(--mono);font-size:.85em;padding:1px 7px;border-radius:7px;ba
 .band{position:relative;padding:0 24px}
 
 /* Seite und Farbflecken */
-.page{position:relative;overflow:hidden;background:linear-gradient(180deg,#f8f4f4 0%,#f3f2f2 35%,#eae7e7 100%);display:flex;flex-direction:column;gap:96px}
+.page{position:relative;overflow:clip;background:linear-gradient(180deg,#f8f4f4 0%,#f3f2f2 35%,#eae7e7 100%);display:flex;flex-direction:column;gap:96px}
 .blob{position:absolute;border-radius:50%;pointer-events:none}
 .blob.b1{left:-180px;top:-160px;width:620px;height:620px;background:#ffc4b8;opacity:.9;filter:blur(40px)}
 .blob.b2{left:62%;top:60px;width:520px;height:520px;background:#ff563c;opacity:.55;filter:blur(60px)}
@@ -45,16 +45,26 @@ kbd{font-family:var(--mono);font-size:.85em;padding:1px 7px;border-radius:7px;ba
 .btn.ghost{color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(32,30,29,.12)}
 
 /* Kopf */
-.hero{position:relative;padding:20px 24px 0;display:flex;flex-direction:column;gap:64px}
+.hero{position:relative;margin-top:-32px;padding:0 24px;display:flex;flex-direction:column;gap:64px;scroll-margin-top:100vh}
+/* Feste Menüleiste: bleibt beim Scrollen oben stehen (sticky, deshalb .page mit overflow:clip statt hidden) */
+.navbar{position:sticky;top:-8px;z-index:45;padding:20px 24px 0}
+.navbar .topnav{transition:background-color .2s,box-shadow .2s}
+.navbar.stuck .topnav{background:rgba(255,255,255,.8);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(32,30,29,.06),0 10px 30px rgba(32,30,29,.16)}
+section[id]{scroll-margin-top:96px}
 .topnav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:99px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto}
+/* Icon + Wortmarke 3c (brand/wordmark-3c-hell.svg, Schrift als Pfade): Icon ≈ 1,6 × Versalhöhe, Abstand ≈ 0,45 × Schriftgröße */
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;margin-right:auto}
 .brand img{width:36px;height:36px;display:block}
-.brand b{font-size:17px;font-weight:800}
+.brand img.wordmark{width:auto;height:38px}
 .topnav a.l{font-size:14px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:99px}
 .topnav a.l:hover{background:rgba(255,255,255,.6);opacity:1}
 .topnav a.lang{display:inline-flex;align-items:center;padding:6px 10px}
 .lang svg{display:block;height:18px;width:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .topnav .btn{padding:8px 16px;font-size:14px;box-shadow:none}
+/* Menüknopf und ausgeklapptes Menü nur auf schmalen Bildschirmen */
+.menubtn{display:none;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.6);color:var(--ink);cursor:pointer;place-items:center;padding:0;box-shadow:inset 0 0 0 1px rgba(32,30,29,.1)}
+.menubtn svg{width:20px;height:20px;display:block}
+.menubtn .x,.topnav.open .menubtn .bars{display:none}.topnav.open .menubtn .x{display:block}
 .hgrid{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
 .htxt{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px}
 h1{font-size:clamp(44px,6vw,68px);line-height:1;letter-spacing:-.035em}
@@ -124,11 +134,12 @@ h3{font-size:clamp(26px,3vw,34px);line-height:1.12;letter-spacing:-.02em}
 
 /* Regex */
 .rx{display:flex;flex-direction:column;gap:12px}
-.rxcode{font-family:var(--mono);font-size:15px;padding:12px 14px;border-radius:12px;background:var(--ink);color:#f3f2f2;overflow-x:auto;white-space:nowrap}
+.rxcode{font-family:var(--mono);font-size:15px;padding:12px 14px;border-radius:12px;background:var(--ink);color:#f3f2f2;overflow-wrap:anywhere}
 .rxcode .g1{color:#8fb4ff}.rxcode .g2{color:#7fd1a6}.rxcode .g3{color:#ff9783}.rxcode .ar{color:#bab6b6}
 .rxrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono);font-size:13px;padding:8px 0;border-top:1px solid rgba(32,30,29,.08)}
 .rxrow .g1{color:#2f6bd8;font-weight:600}.rxrow .g2{color:#2e8a5e;font-weight:600}.rxrow .g3{color:var(--red);font-weight:600}
 .rxrow .ar{color:var(--mute)}
+.rxrow>span{min-width:0;overflow-wrap:anywhere}
 .ex{font-size:13px;color:var(--mute)}
 
 /* Vergleichen */
@@ -136,8 +147,8 @@ h3{font-size:clamp(26px,3vw,34px);line-height:1.12;letter-spacing:-.02em}
 .cmp{width:100%;border-collapse:collapse;font-size:14px}
 .cmp th{text-align:left;padding:0 6px 8px;font-size:12px;color:var(--mute);font-weight:600}
 .cmp td{padding:8px 6px;border-top:1px solid rgba(32,30,29,.08)}
-.cmp .act{text-align:right;color:var(--mute)}
-.st{--c:#2e8a5e;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.cmp .act{text-align:right;color:var(--mute);white-space:nowrap}
+.st{--c:#2e8a5e;display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
 .st.newer{--c:#2f6b6b}.st.older{--c:#b4740a}.st.same{--c:#6b7775}
 
 /* Dateikarten (Sammelablage, Vorlagen) */
@@ -146,8 +157,8 @@ h3{font-size:clamp(26px,3vw,34px);line-height:1.12;letter-spacing:-.02em}
 .fc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(32,30,29,.06);font-size:14px}
 .fc .ic{width:18px;height:14px;border-radius:4px;background:#fff}
 .fc .ic.dir{background:rgba(32,30,29,.55)}
-.fc .fn{flex:1;min-width:0}
-.fc small{font-size:12px;color:var(--mute)}
+.fc .fn{flex:1;min-width:0;overflow-wrap:anywhere}
+.fc small{flex-shrink:0;white-space:nowrap;font-size:12px;color:var(--mute)}
 .fc small.mono{font-family:var(--mono)}
 
 /* Server */
@@ -197,7 +208,8 @@ h3{font-size:clamp(26px,3vw,34px);line-height:1.12;letter-spacing:-.02em}
 .foot{position:relative;padding:40px 24px 48px}
 .foot .wrap{padding:18px 24px;border-radius:24px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;color:var(--mute)}
 .foot a{color:var(--mute)}
-.foot .who{margin-right:auto;color:var(--ink);font-weight:600}
+.foot .who{margin-right:auto;display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600}
+.foot .who img{display:block;width:26px;height:26px}.foot .who img.wordmark{width:auto;height:27px}
 .foot a.lang{display:inline-flex;align-items:center}
 
 /* Mitlaufende Leiste und Screenshot-Popover */
@@ -237,18 +249,28 @@ html{scroll-behavior:smooth}
 /* Schmale Fenster */
 @media(min-width:900px){.hl.flip .hl-pic{order:-1}}
 @media(max-width:900px){.side{display:none}}
-@media(max-width:780px){.topnav a.l{display:none}.hicon{flex-basis:100%}.hicon img{width:180px;height:180px}.final>img{width:160px;height:160px}}
-@media(max-width:600px){.page,.journey{gap:64px}.hl{padding:24px;gap:28px;border-radius:26px}.final{padding:32px 20px}.dark{padding:64px 20px}.band,.hero,.foot{padding-left:16px;padding-right:16px}
- .r .d{display:none}.stats b{font-size:44px}.price{font-size:52px}.lead{font-size:18px}}
+@media(max-width:780px){.topnav a.l{display:none}.menubtn{display:grid}.brand{gap:10px}.brand img{width:28px;height:28px}.brand img.wordmark{height:29px}.topnav{gap:6px}.topnav a.lang{padding:6px 4px}
+ .topnav.open{border-radius:26px;background:rgba(255,255,255,.88)}
+ .topnav.open a.l{display:block;order:10;flex-basis:100%;font-size:17px;padding:12px 14px;border-radius:14px}
+ .topnav.open a.l[href="#highlights"]{margin-top:6px;border-top:1px solid rgba(32,30,29,.08);border-radius:0 0 14px 14px}
+ .topnav .btn{display:none}
+ .topnav.open .btn{display:block;order:11;flex-basis:100%;margin:0 0 4px;padding:12px 14px;border-radius:14px;background:none;box-shadow:none;color:var(--ink);font-size:17px;font-weight:400}}
+@media(max-width:780px){.hicon{flex-basis:100%}.hicon img{width:180px;height:180px}.final>img{width:160px;height:160px}}
+@media(max-width:600px){.page,.journey{gap:64px}.hl{padding:24px;gap:28px;border-radius:26px}.final{padding:32px 20px}.dark{padding:64px 20px}.band,.hero,.foot,.navbar{padding-left:16px;padding-right:16px}
+ .fc{flex-wrap:wrap;row-gap:2px}.fc .fn{flex-basis:calc(100% - 28px)}.fc small{margin-left:28px}
+ .rxcode{font-size:13px;padding:10px 12px}.rxrow{font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}.rxrow>span:first-child{grid-column:1 / -1}
+ .cmp thead{display:none}.cmp tr{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;padding:8px 2px;border-top:1px solid rgba(32,30,29,.08)}.cmp tr:first-child{border-top:0}.cmp td{padding:0;border:0}.cmp td:first-child{grid-column:1 / -1;overflow-wrap:anywhere}
+ .foot .who{flex-wrap:wrap;row-gap:4px}.foot .who .claim{flex-basis:100%}.foot .who .sep{display:none}
+ .win .r .z,.r .d,.win .git{display:none}.win{padding:10px}.wbody{gap:8px}.pane{padding:8px}.r{padding:5px 6px;gap:6px}.stats b{font-size:44px}.price{font-size:52px}.lead{font-size:18px}}
 </style>
 </head>
 <body>
 <div class="page">
 <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div><div class="blob b4" aria-hidden="true"></div><div class="blob b5" aria-hidden="true"></div><div class="blob b6" aria-hidden="true"></div><div class="blob b7" aria-hidden="true"></div>
 
-<header class="hero" id="top">
- <nav class="topnav wrap glass" aria-label="Main navigation">
-  <a class="brand" href="#top"><img src="icon-3c.svg" alt="" width="36" height="36"><b>TwinPanes</b></a>
+<div class="navbar" id="navbar">
+ <nav class="topnav wrap glass" id="hauptnav" aria-label="Main navigation">
+  <a class="brand" href="#top"><img src="icon-3c.svg" alt="" width="36" height="36"><img class="wordmark" src="brand/wordmark-3c-hell.svg" alt="TwinPanes" width="177" height="38"></a>
   <a class="l" href="#highlights">Highlights</a>
   <a class="l" href="#werkzeuge">Toolbox</a>
   <a class="l" href="#nativ">Made for the Mac</a>
@@ -256,7 +278,11 @@ html{scroll-behavior:smooth}
   <a class="l" href="https://forum.twinpanes.com/">Forum</a>
   <a title="Deutsch" aria-label="Deutsch" class="lang" href="de/" hreflang="de" lang="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></a>
   <a class="btn" href="#laden">Pricing</a>
+  <button class="menubtn" id="menubtn" type="button" aria-expanded="false" aria-controls="hauptnav" aria-label="Menu"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  </nav>
+</div>
+
+<header class="hero" id="top">
 
  <div class="hgrid wrap">
   <div class="htxt">
@@ -524,7 +550,7 @@ html{scroll-behavior:smooth}
 </div>
 
 <footer class="foot">
- <div class="wrap glass"><span class="who">TwinPanes · file manager for macOS</span><a href="#highlights">Highlights</a><a href="#werkzeuge">Toolbox</a><a href="blog/">Blog</a><a href="https://forum.twinpanes.com/">Forum</a><a href="imprint.html">Imprint</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a title="Deutsch" aria-label="Deutsch" class="lang" href="de/" hreflang="de" lang="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></a></div>
+ <div class="wrap glass"><span class="who"><img src="icon-3c.svg" alt="" width="26" height="26"><img class="wordmark" src="brand/wordmark-3c-hell.svg" alt="TwinPanes" width="126" height="27"><span class="claim"><span class="sep">· </span>file manager for macOS</span></span><a href="#highlights">Highlights</a><a href="#werkzeuge">Toolbox</a><a href="blog/">Blog</a><a href="https://forum.twinpanes.com/">Forum</a><a href="imprint.html">Imprint</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a title="Deutsch" aria-label="Deutsch" class="lang" href="de/" hreflang="de" lang="de"><svg viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></a></div>
 </footer>
 </div>
 
@@ -663,9 +689,18 @@ html{scroll-behavior:smooth}
  const done=()=>{if(--left===0&&sec.querySelector('figure'))sec.hidden=false};
  figs.forEach(f=>{const i=f.querySelector('img');const ok=()=>{done()},bad=()=>{f.remove();done()};
   if(i.complete){i.naturalWidth?ok():bad()}else{i.addEventListener('load',ok);i.addEventListener('error',bad)}});}}
-// Knopf „Zum Seitenanfang“ erst zeigen, wenn der Kopfbereich aus dem Bild ist
-{const b=document.getElementById('totop'),h=document.querySelector('.hero');
- if(b&&h){const upd=()=>b.classList.toggle('show',h.getBoundingClientRect().bottom<0);addEventListener('scroll',upd,{passive:true});upd();}}
+// Menü auf schmalen Bildschirmen: Knopf klappt die Punkte untereinander aus; Link, Esc oder Tippen daneben schließt
+{const nav=document.querySelector('.topnav'),btn=document.getElementById('menubtn');
+ if(nav&&btn){const set=o=>{nav.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!nav.classList.contains('open'))});
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+  document.addEventListener('click',e=>{if(!nav.contains(e.target))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus()}});
+  matchMedia('(min-width:781px)').addEventListener('change',e=>{if(e.matches)set(false)});}}
+// Knopf „Zum Seitenanfang“ erst zeigen, wenn der Kopfbereich aus dem Bild ist; Menüleiste nach dem ersten Scrollen kräftiger
+{const b=document.getElementById('totop'),h=document.querySelector('.hero'),n=document.getElementById('navbar');
+ const upd=()=>{if(b&&h)b.classList.toggle('show',h.getBoundingClientRect().bottom<0);if(n)n.classList.toggle('stuck',scrollY>8)};
+ addEventListener('scroll',upd,{passive:true});upd();}
 </script>
 <script src="/checkout.js" defer></script>
 </body>

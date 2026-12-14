@@ -10,6 +10,7 @@ Stand 14.12.2026. Entstanden in Claude Design (Projekt „TwinPanes Logo-Design�
 | `icon-3c.svg` | App-Icon 3c als Vektor (1024 × 1024, viewBox 256). Der Glaseffekt ist mit unscharfen Kopien der Farbflecken nachgebaut |
 | `icon-3c-1024.png` | daraus gerendert |
 | `icon-3c-1-grund.svg` … `icon-3c-4-dokument.svg` | dieselben Formen als Ebenen für Icon Composer, ohne Glaseffekt (den rechnet Icon Composer selbst) |
+| `wordmark-3c-hell.svg`, `wordmark-3c-dunkel.svg` | Wortmarke „TwinPanes“ für hellen bzw. dunklen Grund, Schrift in Pfade umgewandelt (Archivo 800, Kerning per HarfBuzz), transparent, 482 × 104 |
 
 ## Icon 3c
 
@@ -21,6 +22,14 @@ Stand 14.12.2026. Entstanden in Claude Design (Projekt „TwinPanes Logo-Design�
 - Offen: Wirkung bei 16 und 32 px ist nicht geprüft. Das bisherige Icon (`Support/Icon/AppIcon.svg`, Petrol/Bernstein) wird damit nicht automatisch ersetzt, das entscheidet Rainer.
 - Hinweis macOS vor 26: Mit einer Icon-Composer-Datei (.icon) erzeugt Xcode 26 die Varianten für ältere Systeme selbst. Eigene Icons im Asset-Katalog werden laut Berichten im Apple-Entwicklerforum dann ignoriert. Vor einer Umstellung prüfen, wie `build-app.sh` heute das `.icns` baut.
 
+## Wortmarke 3c
+
+- „Twin“ + „Panes“ ohne Abstand, Archivo 800, Laufweite −0,02 em.
+- Heller Grund: „Twin“ #201e1d, „Panes“ #c8250c. Dunkler Grund: „Twin“ #f3f2f2, „Panes“ #ff563c.
+- Im Designentwurf stand „Panes“ noch in #dd2b0f. Vereinheitlicht auf das Akzentrot der Seite #c8250c (Rainers Entscheidung, 14.12.2026).
+- Mit Icon davor (Icon-Höhe ≈ 1,6 × Versalhöhe, Abstand ≈ 0,45 × Schriftgröße), wie in der Logo-Übersicht des Designprojekts.
+- In den SVGs ist die Schrift als Pfad gespeichert, sie braucht keine installierte Archivo. Für Fließtext und Überschriften der Website weiter die echte Schrift verwenden.
+
 ## Landing Page
 
 Grundlage ist `website/public/de/index.html`. **Texte, Reihenfolge, Preise und Links sind unverändert**, nur die Gestaltung ist neu.
@@ -29,6 +38,7 @@ Grundlage ist `website/public/de/index.html`. **Texte, Reihenfolge, Preise und L
 - Farben: Tinte #201e1d, Hintergrund #f3f2f2, Text gedämpft #5f5b5a, Akzentrot **#c8250c** (nicht #ec3013: weiße Schrift auf #ec3013 hat nur 4,2:1, #c8250c 5,6:1). Das hellere Rot nur für Flächen ohne Text.
 - Glasflächen: `rgba(255,255,255,.55)` + `backdrop-filter: blur(22px) saturate(170%)` + Lichtkante `inset 0 1.5px 0` weiß. Dunkler Abschnitt „Für den Mac gebaut“ mit Rauchglas (`rgba(32,30,29,.42)`).
 - Weiche Farbflecken (unscharfe Kreise) im Hintergrund über die ganze Seite verteilt.
+- Navigation: links Icon + Wortmarke (`wordmark-3c-hell.svg`, ca. 22 px hoch) statt des einfarbigen Schriftzugs „TwinPanes“. Im Entwurf noch einfarbig, bei der Umsetzung ersetzen; in der Fußzeile ebenso.
 - Hero: Überschrift links, großes Icon rechts, darunter das nachgebaute Programmfenster aus Glas.
 - Highlights als große Glaskarten, Text und Beispiel nebeneinander, bei „Vergleichen“ und „Server“ seitenverkehrt.
 
