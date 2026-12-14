@@ -70,7 +70,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/FinderErsatz"
 cp Support/Info.plist "$PLIST"
 cp Support/FinderErsatz.sdef "$APP/Contents/Resources/"   # AppleScript-Schnittstelle (Hookmark)
-cp Support/AppIcon.icns "$APP/Contents/Resources/"        # App-Icon (Quelle: Support/Icon/AppIcon.svg)
+cp Support/AppIcon.icns "$APP/Contents/Resources/"        # App-Icon (Quelle: Support/Icon/AppIcon.svg, erzeugt mit scripts/make-icon.swift)
 cp -R Support/Localization/*.lproj "$APP/Contents/Resources/"   # Sprachen (de = Ausgangssprache, en)
 cp -R Support/Help "$APP/Contents/Resources/"   # Hilfe (Hilfe → TwinPanes-Hilfe, ⌘?): Markdown je Sprache
 sparkle_embed "$APP" "$(dirname "$BIN")"   # Updates: Sparkle.framework nach Contents/Frameworks
