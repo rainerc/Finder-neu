@@ -172,6 +172,9 @@ h3{font-size:clamp(26px,3vw,34px);line-height:1.12;letter-spacing:-.02em}
 .tools div{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:20px}
 .tools b{font-size:16px}
 .tools span{font-size:14px;line-height:1.5;color:var(--text)}
+/* Zwei breite Kacheln über der Werkzeugliste: Kürzel frei belegbar, alles auch per Maus */
+.tools.pair{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.tools.pair b{font-size:18px}.tools.pair span{font-size:15px}
 
 /* Bildschirmfotos */
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
@@ -477,7 +480,11 @@ html{scroll-behavior:smooth}
  <div class="wrap stack">
   <div class="statement">
    <h2 data-wp>A toolbox for every day.</h2>
-   <p>If you grew up with dual-pane file managers, you will find the familiar keys. If you come from the Finder, you will find everything in the menus. Every shortcut can be remapped.</p>
+   <p>If you grew up with dual-pane file managers, you will find the familiar keys. If you come from the Finder, you will find everything in the menus.</p>
+  </div>
+  <div class="tools pair">
+   <div class="glass"><b>Shortcuts your way</b><span>Every shortcut can be remapped in Settings, function keys included. The help always shows your current keys.</span></div>
+   <div class="glass"><b>Everything with the mouse, too</b><span>Every feature is in the menus, many also in the context menu. Shortcuts are an offer, not a must.</span></div>
   </div>
   <div class="tools">
    <div class="glass"><b>Quick filter</b><span><kbd>⌘J</kbd> filters the list as you type, with * and ?.</span></div>
