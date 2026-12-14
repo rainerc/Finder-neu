@@ -1,5 +1,7 @@
 # Entwurf 3c: Liquid-Glass-Icon und Landing Page
 
+> **Icon abgelöst (14.12.2026):** Das App-Icon ist jetzt Variante D „Ordnerpaar“ (`icon-d.svg`, Varianten in `icon-varianten/`). Das Icon 3c war klein und unter macOS 14 nicht zu erkennen. Die Landing Page nach 3c bleibt, sie zeigt jetzt `icon-d.svg`.
+
 Stand 14.12.2026. Entstanden in Claude Design (Projekt „TwinPanes Logo-Design“), von Rainer ausgewählt. Dieser Ordner ist die Übergabe an Claude Code.
 
 ## Dateien

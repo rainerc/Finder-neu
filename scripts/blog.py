@@ -218,14 +218,14 @@ def page(lang, title, body, depth, other_href, canonical, description=''):
 {desc}<link rel="canonical" href="{SITE}/{canonical}">
 <link rel="alternate" type="application/rss+xml" title="TwinPanes Blog" href="{up}blog/feed.xml">
 <link href="{up}fonts/fonts.css" rel="stylesheet">
-<link rel="icon" type="image/png" href="{up}icon.png?v=3c">
+<link rel="icon" type="image/png" href="{up}icon.png?v=d">
 <style>
 {CSS}
 </style>
 </head>
 <body>
 <main>
-<nav class="top"><a class="home" href="{up}{t['home']}"><img src="{up}icon.png?v=3c" alt="">TwinPanes <span>{t['blog']}</span></a><a title="{UI[lang]['flag_title']}" aria-label="{UI[lang]['flag_title']}" class="other" href="{other_href}" hreflang="{other_lang}" lang="{other_lang}">{flag}</a></nav>
+<nav class="top"><a class="home" href="{up}{t['home']}"><img src="{up}icon.png?v=d" alt="">TwinPanes <span>{t['blog']}</span></a><a title="{UI[lang]['flag_title']}" aria-label="{UI[lang]['flag_title']}" class="other" href="{other_href}" hreflang="{other_lang}" lang="{other_lang}">{flag}</a></nav>
 {body}
 </main>
 </body>

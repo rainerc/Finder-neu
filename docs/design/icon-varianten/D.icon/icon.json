@@ -1,0 +1,90 @@
+{
+  "groups": [
+    {
+      "name": "Pfeil",
+      "layers": [
+        {
+          "image-name": "pfeil.svg",
+          "name": "pfeil",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "name": "Ordner vorn",
+      "layers": [
+        {
+          "image-name": "ordner-vorn.svg",
+          "name": "ordner-vorn",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "name": "Ordner hinten",
+      "layers": [
+        {
+          "image-name": "ordner-hinten.svg",
+          "name": "ordner-hinten",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.38824,0.36078,0.35294,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  },
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.98431,0.97255,0.96863,1.00000",
+          "srgb:0.91373,0.89412,0.89020,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.16863,0.16078,0.16078,1.00000",
+          "srgb:0.09804,0.09412,0.09412,1.00000"
+        ]
+      }
+    }
+  ]
+}

@@ -1,74 +1,90 @@
 {
-  "fill" : {
-    "linear-gradient" : [
-      "srgb:0.97255,0.95686,0.95686,1.00000",
-      "srgb:0.91765,0.90588,0.90588,1.00000"
-    ]
-  },
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "name": "Pfeil",
+      "layers": [
         {
-          "image-name" : "dokument.svg",
-          "name" : "dokument",
-          "glass" : true
+          "image-name": "pfeil.svg",
+          "name": "pfeil",
+          "glass": true
         }
       ],
-      "name" : "Dokument",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.4
+      "translucency": {
+        "enabled": false,
+        "value": 0
       }
     },
     {
-      "layers" : [
+      "name": "Ordner vorn",
+      "layers": [
         {
-          "image-name" : "ordner-links.svg",
-          "name" : "ordner-links",
-          "glass" : true
-        },
-        {
-          "image-name" : "ordner-rechts.svg",
-          "name" : "ordner-rechts",
-          "glass" : true
+          "image-name": "ordner-vorn.svg",
+          "name": "ordner-vorn",
+          "glass": true
         }
       ],
-      "name" : "Ordner",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
+      "translucency": {
+        "enabled": false,
+        "value": 0
       }
     },
     {
-      "layers" : [
+      "name": "Ordner hinten",
+      "layers": [
         {
-          "image-name" : "flecken.svg",
-          "name" : "flecken",
-          "glass" : false
+          "image-name": "ordner-hinten.svg",
+          "name": "ordner-hinten",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.38824,0.36078,0.35294,1.00000"
+              }
+            }
+          ]
         }
       ],
-      "name" : "Grund",
-      "shadow" : {
-        "kind" : "none",
-        "opacity" : 0
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
       },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0
+      "translucency": {
+        "enabled": false,
+        "value": 0
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : [
+  "supported-platforms": {
+    "squares": [
       "macOS"
     ]
-  }
+  },
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.98431,0.97255,0.96863,1.00000",
+          "srgb:0.91373,0.89412,0.89020,1.00000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.16863,0.16078,0.16078,1.00000",
+          "srgb:0.09804,0.09412,0.09412,1.00000"
+        ]
+      }
+    }
+  ]
 }

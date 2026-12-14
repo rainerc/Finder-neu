@@ -74,7 +74,9 @@ cp Support/FinderErsatz.sdef "$APP/Contents/Resources/"   # AppleScript-Schnitts
 # Assets.car (Ebenen für macOS 26, fertige Bilder für ältere Systeme) und AppIcon.icns.
 # Ohne actool (keine Entwicklerwerkzeuge 26) bleibt das flache Support/AppIcon.icns (scripts/make-icon.swift).
 ICON_TMP="$(mktemp -d)"
-if xcrun actool Support/AppIcon.icon --compile "$ICON_TMP" --platform macosx --target-device mac \
+# Absoluter Pfad aus pwd -P: actool löst relative Pfade über $PWD auf, und das kann von einem
+# aufrufenden Prozess veraltet geerbt sein ("Failed to create a catalog from the Icon Studio document").
+if xcrun actool "$(pwd -P)/Support/AppIcon.icon" --compile "$ICON_TMP" --platform macosx --target-device mac \
      --minimum-deployment-target 14.0 --app-icon AppIcon --include-all-app-icons \
      --output-partial-info-plist "$ICON_TMP/partial.plist" --errors --warnings >"$ICON_TMP/actool.log" 2>&1 \
    && [[ -f "$ICON_TMP/Assets.car" ]]; then
