@@ -115,5 +115,8 @@ if [[ $NOTARIZE == 1 ]]; then
 fi
 
 shasum -a 256 "$DMG" | tee "$DMG.sha256"
+# Release-Kopie bei Launch Services abmelden (gleiche Bundle-ID, andere Signatur): sonst kann die
+# Freigabe für Festplattenvollzugriff an dieser Kopie hängen statt an /Applications/TwinPanes.app
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$PWD/$APP" >/dev/null 2>&1 || true
 echo "✓ Fertig: $DMG"
 open -R "$DMG"

@@ -187,6 +187,9 @@ if [[ $INSTALL == 1 ]]; then
     fi
   done
   "$LSREGISTER" -u "$PWD/$APP" >/dev/null 2>&1 || true
+  # Auch die Release-Kopie (Developer ID) abmelden: Sonst nimmt „+“ unter Festplattenvollzugriff
+  # womöglich diese Kopie, und die Freigabe passt nicht zur installierten App (Apple Development)
+  "$LSREGISTER" -u "$PWD/build/release/TwinPanes.app" >/dev/null 2>&1 || true
   "$LSREGISTER" -f "$TARGET" >/dev/null 2>&1 || true
   touch "$TARGET"   # Dock/Finder zeigen das neue Icon sofort
   # Spotlight sofort neu einlesen lassen – nach dem Löschen und Neukopieren fehlte die App sonst im Index
