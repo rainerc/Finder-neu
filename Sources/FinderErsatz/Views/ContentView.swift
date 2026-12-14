@@ -219,8 +219,9 @@ struct ActionBar: View {
         HStack(spacing: 8) {
             Button("F2 Umbenennen") { browser.beginRename() }
             Button("F3 Ansicht") { browser.toggleQuickLook() }
-            Button("F5 Kopieren →") { browser.copyToOtherPane() }
-            Button("F6 Verschieben →") { browser.moveToOtherPane() }
+            // Pfeil zeigt die Richtung: vom aktiven ins andere Fenster
+            Button(browser.activeSide == .left ? "F5 Kopieren →" : "F5 Kopieren ←") { browser.copyToOtherPane() }
+            Button(browser.activeSide == .left ? "F6 Verschieben →" : "F6 Verschieben ←") { browser.moveToOtherPane() }
             Button("⇧⌘N Neuer Ordner") { browser.newFolder() }
             // Klick legt eine Textdatei an, der Pfeil bietet die anderen Typen
             Menu("⌃⇧⌘N Neue Datei") {

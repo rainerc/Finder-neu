@@ -427,3 +427,9 @@
 "Nach Abschluss beenden" = "Quit When Finished";
 "Weiterlaufen lassen" = "Keep Running";
 "Abbrechen und beenden" = "Cancel and Quit";
+
+/* Aktionsleiste: Pfeil zeigt vom aktiven ins andere Fenster */
+"F5 Kopieren →" = "F5 Copy →";
+"F5 Kopieren ←" = "F5 Copy ←";
+"F6 Verschieben →" = "F6 Move →";
+"F6 Verschieben ←" = "F6 Move ←";
