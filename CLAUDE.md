@@ -121,6 +121,7 @@ Kommunikation mit Rainer auf **Deutsch**. Diese Datei ist der Übergabepunkt zwi
 - **Arbeitsweise mit Rainer:** Deutsch, kurze Antworten; nach jeder Änderung pushen und ihn bitten zu bauen; Baufehler schickt er als Terminal-Ausgabe. Linux-Sessions können nicht kompilieren – SwiftUI/AppKit-APIs sorgfältig prüfen (typische Stolpersteine bisher: `onKeyPress(.space) { press in }` gibt es nicht → `onKeyPress(keys: [.space]) { press in }`; Swift-6-Isolation bei AppKit-Delegates)
 
 ## Nächste Schritte
+- **Design 3c umsetzen** (Rainers Wahl, 14.12.2026): Liquid-Glass-Entwurf für Landing Page (ruhige mitlaufende Leiste mit Screenshot-Popovern) und App-Icon liegt in `docs/design/` – zuerst `docs/design/LANDING-3C.md` lesen. Website erst de, dann en; nicht ohne Freigabe hochladen; App-Icon nur auf ausdrückliche Anweisung umstellen
 - **Noch nicht von Rainer bestätigt:** Stapel B (Spalten, Galerie, Vorschau-Spalte, Ordnergrößen), Stapel C (Zuletzt benutzt, Tags, intelligente Ordner, Stapel-Umbenennen), Vorschaubereich unten, native Schnellansicht + Ordnervorschau, Regex-Assistent (regex101-Stil) inkl. Assistent/Anleitung. Zuerst Rückmeldung/Baufehler dazu abarbeiten
 - **Stapel D (Finder-Abgleich, `docs/ROADMAP.md`):** federnde Ordner, Dienste/Schnellaktionen, Symbolleiste anpassen, iCloud-Status (laden/entfernen) – Fenster/Tabs wiederherstellen und Papierkorb sind mit der Path-Finder-Runde erledigt
 - **Paket 3 (Commander-One-Abgleich):** SFTP/WebDAV, Prozess-Manager, Cloud-APIs – erst nach Rücksprache
