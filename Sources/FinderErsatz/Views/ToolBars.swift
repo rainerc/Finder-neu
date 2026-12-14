@@ -195,21 +195,24 @@ private struct ToolButtonView: View {
     @Environment(BrowserState.self) private var browser
     let button: ToolButton
     @State private var isTargeted = false
+    @State private var isHovering = false
 
+    // Kein SwiftUI-`Button`: dessen AppKit-Mausschleife schluckt das Ziehen, `onDrag` käme nie an.
     var body: some View {
-        Button {
-            browser.perform(button)
-        } label: {
-            HStack(spacing: 4) {
-                icon
-                Text(button.title).lineLimit(1)
-            }
-            .font(.callout)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(isTargeted ? Color.accentColor.opacity(0.25) : .clear, in: RoundedRectangle(cornerRadius: 5))
+        HStack(spacing: 4) {
+            icon
+            Text(button.title).lineLimit(1)
         }
-        .buttonStyle(.borderless)
+        .font(.callout)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(background, in: RoundedRectangle(cornerRadius: 5))
+        .contentShape(Rectangle())
+        .onHover { isHovering = $0 }
+        .onTapGesture { browser.perform(button) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { browser.perform(button) }
         .help(helpText)
         .onDrag {
             ButtonBarStore.shared.draggingID = button.id
@@ -224,6 +227,11 @@ private struct ToolButtonView: View {
             Divider()
             Button("Entfernen", role: .destructive) { ButtonBarStore.shared.remove(button.id) }
         }
+    }
+
+    private var background: Color {
+        if isTargeted { return Color.accentColor.opacity(0.25) }
+        return isHovering ? Color.primary.opacity(0.08) : .clear
     }
 
     @ViewBuilder
