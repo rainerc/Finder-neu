@@ -70,7 +70,23 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/FinderErsatz"
 cp Support/Info.plist "$PLIST"
 cp Support/FinderErsatz.sdef "$APP/Contents/Resources/"   # AppleScript-Schnittstelle (Hookmark)
-cp Support/AppIcon.icns "$APP/Contents/Resources/"        # App-Icon (Quelle: Support/Icon/AppIcon.svg, erzeugt mit scripts/make-icon.swift)
+# App-Icon: Support/AppIcon.icon (Icon Composer, Liquid Glass ab macOS 26). actool erzeugt daraus
+# Assets.car (Ebenen für macOS 26, fertige Bilder für ältere Systeme) und AppIcon.icns.
+# Ohne actool (keine Entwicklerwerkzeuge 26) bleibt das flache Support/AppIcon.icns (scripts/make-icon.swift).
+ICON_TMP="$(mktemp -d)"
+if xcrun actool Support/AppIcon.icon --compile "$ICON_TMP" --platform macosx --target-device mac \
+     --minimum-deployment-target 14.0 --app-icon AppIcon --include-all-app-icons \
+     --output-partial-info-plist "$ICON_TMP/partial.plist" --errors --warnings >"$ICON_TMP/actool.log" 2>&1 \
+   && [[ -f "$ICON_TMP/Assets.car" ]]; then
+  cp "$ICON_TMP/Assets.car" "$ICON_TMP/AppIcon.icns" "$APP/Contents/Resources/"
+  ICON_FROM_ACTOOL=1
+else
+  echo "⚠ actool konnte Support/AppIcon.icon nicht übersetzen – nehme Support/AppIcon.icns"
+  sed -n 1,20p "$ICON_TMP/actool.log"
+  cp Support/AppIcon.icns "$APP/Contents/Resources/"
+  ICON_FROM_ACTOOL=0
+fi
+rm -rf "$ICON_TMP"
 cp -R Support/Localization/*.lproj "$APP/Contents/Resources/"   # Sprachen (de = Ausgangssprache, en)
 cp -R Support/Help "$APP/Contents/Resources/"   # Hilfe (Hilfe → TwinPanes-Hilfe, ⌘?): Markdown je Sprache
 sparkle_embed "$APP" "$(dirname "$BIN")"   # Updates: Sparkle.framework nach Contents/Frameworks
@@ -83,6 +99,7 @@ pb "Add :CFBundleExecutable string FinderErsatz"
 pb "Add :CFBundlePackageType string APPL"
 pb "Add :CFBundleDisplayName string TwinPanes"
 pb "Add :CFBundleIconFile string AppIcon"
+[[ $ICON_FROM_ACTOOL == 1 ]] && pb "Add :CFBundleIconName string AppIcon"   # Icon aus Assets.car (Liquid Glass)
 pb "Add :CFBundleShortVersionString string $VERSION"
 pb "Add :CFBundleVersion string $(git rev-list --count HEAD 2>/dev/null || echo 1)"
 pb "Add :FEGitCommit string $COMMIT"
