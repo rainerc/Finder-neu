@@ -128,6 +128,9 @@ struct NativeFileTable: NSViewRepresentable {
         private var expandedFolders: Set<URL> = []
         private var wasActive = false
         private var isSyncing = false
+        /// Zuletzt bekannte Auswahl – zur Auswahl gescrollt wird nur, wenn sie sich wirklich geändert hat
+        /// (nicht, wenn sich bloß Zeilen verschieben, z. B. beim Aufklappen eines Ordners)
+        private var lastSelection: Set<FileItem.ID> = []
 
         init(parent: NativeFileTable) {
             self.parent = parent
@@ -186,9 +189,11 @@ struct NativeFileTable: NSViewRepresentable {
             if !parent.selection.isEmpty {
                 for (index, item) in items.enumerated() where parent.selection.contains(item.id) { wanted.insert(index) }
             }
+            let selectionChanged = parent.selection != lastSelection
+            lastSelection = parent.selection
             if wanted != tableView.selectedRowIndexes {
                 tableView.selectRowIndexes(wanted, byExtendingSelection: false)
-                if let first = wanted.first { tableView.scrollRowToVisible(first) }
+                if selectionChanged, let first = wanted.first { tableView.scrollRowToVisible(first) }
             }
 
             // Aktives Fenster bekommt den Tastaturfokus (z. B. nach ⇥), außer jemand tippt gerade in einem Textfeld
@@ -348,6 +353,7 @@ struct NativeFileTable: NSViewRepresentable {
         func tableViewSelectionDidChange(_ notification: Notification) {
             guard !isSyncing else { return }
             let ids = selectedIDs
+            lastSelection = ids
             if ids != parent.selection { parent.selection = ids }
         }
 
