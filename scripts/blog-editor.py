@@ -183,7 +183,8 @@ def api_save(d):
     others = [p for p in posts if p['file'] != old]
     clash = next((p for p in others if p['slug'] == slug), None)
     if clash:
-        raise Fehler(f'Die Adresse "{slug}" hat schon {clash["file"]}.')
+        hint = ' Titel übersetzen oder die Adresse ändern.' if not (d.get('slug') or '').strip() or clash['lang'] != lang else ''
+        raise Fehler(f'Die Adresse "{slug}" hat schon {clash["file"]}.{hint}')
     newfile = f'{date}-{slug}.md'
     if newfile != old and (POSTS / newfile).exists():
         raise Fehler(f'{newfile} gibt es schon.')
@@ -615,7 +616,8 @@ footer.zu #log{display:none}
     <div class="actions">
       <button id="save" class="primary" title="⌘S">Sichern</button>
       <span id="state"></span><span class="sp"></span>
-      <button id="mktr" title="Fassung in der anderen Sprache anlegen und verknüpfen">Übersetzung anlegen</button>
+      <button id="dup" title="Kopie als neuen Entwurf mit heutigem Datum anlegen">Duplizieren</button>
+      <button id="mktr" title="Fassung in der anderen Sprache anlegen und verknüpfen; Titel, Kurzfassung und Text werden zum Übersetzen übernommen">Übersetzung anlegen</button>
       <button id="del" class="danger">Löschen …</button>
     </div>
     <div class="fields">
@@ -732,7 +734,7 @@ async function openPost(file) {
 function load(p) {
   cur = p;
   $('title').value = p.title; $('date').value = p.date; $('lang').value = p.lang || 'de';
-  $('slug').value = p.file ? p.slug : ''; $('summary').value = p.summary || ''; $('draft').checked = !!p.draft;
+  $('slug').value = p.file ? p.slug : slugify(p.title || ''); $('summary').value = p.summary || ''; $('draft').checked = !!p.draft;
   $('body').value = p.body || '';
   slugAuto = !p.file;
   fillTranslations();
@@ -741,7 +743,7 @@ function load(p) {
   (p.file ? $('body') : $('title')).focus();
 }
 function showEditor(on) {
-  for (const id of ['save', 'mktr', 'del']) $(id).disabled = !on;
+  for (const id of ['save', 'dup', 'mktr', 'del']) $(id).disabled = !on;
   document.querySelectorAll('.fields input, .fields select, .toolbar button, .toolbar select, #body').forEach(el => el.disabled = !on);
 }
 function collect() {
@@ -755,6 +757,7 @@ function setDirty(on) {
   s.textContent = on ? 'ungesichert' : (cur && cur.file ? 'gesichert · blog/posts/' + cur.file : 'neu, noch nicht gesichert');
   $('mktr').disabled = !cur || !cur.file || !!cur.translation;
   $('del').disabled = !cur || !cur.file;
+  $('dup').disabled = !cur || !cur.file;
 }
 function updateHint() {
   const slug = $('slug').value.trim() || slugify($('title').value);
@@ -798,8 +801,16 @@ function newPost() {
 async function makeTranslation() {
   if (dirty && !(await save())) return;
   const lang = cur.lang === 'de' ? 'en' : 'de';
-  log(`Neue ${lang === 'en' ? 'englische' : 'deutsche'} Fassung zu „${cur.title}“ – Verknüpfung wird beim Sichern eingetragen.`);
-  load({file: null, title: '', date: cur.date, lang, summary: '', slug: '', translation: cur.slug, draft: true, body: ''});
+  log(`Neue ${lang === 'en' ? 'englische' : 'deutsche'} Fassung zu „${cur.title}“: Titel, Kurzfassung und Text sind zum Übersetzen übernommen, die Verknüpfung wird beim Sichern eingetragen.`);
+  load({file: null, title: cur.title, date: cur.date, lang, summary: cur.summary || '', slug: '', translation: cur.slug, draft: true, body: cur.body || ''});
+  setDirty(true);
+}
+async function duplicate() {
+  if (dirty && !(await save())) return;
+  log(`Kopie von „${cur.title}“ angelegt, noch nicht gesichert.`);
+  load({file: null, title: cur.title + (cur.lang === 'en' ? ' (copy)' : ' (Kopie)'), date: new Date().toLocaleDateString('sv-SE'), lang: cur.lang,
+        summary: cur.summary || '', slug: '', translation: '', draft: true, body: cur.body || ''});
+  setDirty(true);
 }
 async function del() {
   if (!confirm(`„${cur.title}“ löschen?\n\nDie Datei blog/posts/${cur.file} kommt in den Papierkorb. Bilder bleiben liegen.`)) return;
@@ -878,6 +889,7 @@ $('q').addEventListener('input', renderList);
 $('new').onclick = newPost;
 $('save').onclick = save;
 $('mktr').onclick = makeTranslation;
+$('dup').onclick = duplicate;
 $('del').onclick = del;
 document.querySelectorAll('[data-md]').forEach(b => b.onclick = () => MD[b.dataset.md]());
 $('addimg').onclick = () => $('file').click();
