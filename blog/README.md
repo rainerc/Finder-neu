@@ -8,6 +8,8 @@ python3 -I scripts/blog-editor.py
 
 Startet eine lokale Oberfläche (http://localhost:8790/, nur auf diesem Mac erreichbar) und öffnet sie im Standardbrowser. Strg-C im Terminal beendet den Editor samt Vorschau.
 
+Ohne Terminal: Kurzbefehl **„Blog-Editor“** (Kurzbefehle-App, auch in der Menüleiste). Er führt `~/finder-neu/scripts/blog-editor-starten.sh` aus: startet den Editor im Hintergrund (Ausgabe in `~/Library/Logs/blog-editor.log`) oder öffnet ihn nur, wenn er schon läuft. Beenden über den Knopf **Beenden** im Editor oder `scripts/blog-editor-starten.sh --beenden`. Der Kurzbefehl braucht in Kurzbefehle → Einstellungen → Erweitert „Skripte ausführen erlauben“.
+
 - **Links** alle Beiträge mit Datum, Sprache, ⇄ für verknüpfte Übersetzung und „Entwurf“; Suchfeld oben
 - **Neuer Beitrag** legt einen Entwurf mit heutigem Datum an. Adresse (slug) entsteht aus dem Titel, bis man sie selbst ändert; Datei ist immer `posts/<Datum>-<Adresse>.md`. Datum oder Adresse ändern benennt die Datei um (bei veröffentlichten Beiträgen warnt der Editor, weil sich die Adresse ändert)
 - **Sichern** (⌘S) schreibt die Datei. Ungesicherte Änderungen zeigt „ungesichert“; beim Wechseln fragt der Editor nach

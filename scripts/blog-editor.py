@@ -3,6 +3,7 @@
 
 Aufruf:
     python3 -I scripts/blog-editor.py [--port 8790] [--ohne-browser]
+    scripts/blog-editor-starten.sh  (im Hintergrund, für den Kurzbefehl)
 
 Startet einen Server auf 127.0.0.1 und öffnet den Editor im Standardbrowser.
 Strg-C im Terminal beendet ihn samt einer von ihm gestarteten Vorschau.
@@ -431,7 +432,14 @@ def add_image(name, data):
     return dict(path=f'img/{target.name}', note=note)
 
 
-ROUTES = {'/api/posts': api_posts, '/api/post': api_post, '/api/save': api_save, '/api/delete': api_delete,
+def api_quit(_):
+    stop_preview()
+    threading.Timer(0.3, SERVER.shutdown).start()
+    return dict(output='Blog-Editor beendet.')
+
+
+SERVER = None
+ROUTES = {'/api/quit': api_quit, '/api/posts': api_posts, '/api/post': api_post, '/api/save': api_save, '/api/delete': api_delete,
           '/api/render': api_render, '/api/build': api_build, '/api/preview': api_preview, '/api/git': api_git,
           '/api/commit': api_commit, '/api/upload': api_upload}
 
@@ -502,7 +510,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global PORT
+    global PORT, SERVER
     args = sys.argv[1:]
     if '--port' in args:
         PORT = int(args[args.index('--port') + 1])
@@ -516,6 +524,7 @@ def main():
             continue
     if not server:
         sys.exit(f'Kein freier Port ab {PORT}')
+    SERVER = server
     url = f'http://localhost:{PORT}/'
     print(f'Blog-Editor: {url}  (Strg-C beendet)')
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))
@@ -594,6 +603,7 @@ footer.zu #log{display:none}
   <button id="build" title="scripts/blog.py: schreibt website/public/blog und website/public/de/blog">Seiten erzeugen</button>
   <button id="preview" title="Seiten erzeugen und die Website-Vorschau (localhost:8788) im Browser öffnen">Vorschau öffnen</button>
   <button id="commit" title="Beiträge, Bilder und erzeugte Seiten committen und auf main pushen">Committen und pushen</button>
+  <button id="quit" title="Editor und Vorschau beenden">Beenden</button>
   <button id="upload" class="upload" title="Ganze Website auf twinpanes.com ersetzen (mit Rückfrage)">Auf twinpanes.com hochladen …</button>
 </header>
 <div class="main">
@@ -921,6 +931,12 @@ $('upload').onclick = () => busy($('upload'), 'Lädt hoch …', async () => {
   log(j.output);
 });
 
+$('quit').onclick = async () => {
+  if (dirty && !confirm('Ungesicherte Änderungen verwerfen und beenden?')) return;
+  try { await api('/api/quit'); } catch (e) {}
+  dirty = false;
+  document.body.innerHTML = '<p class="empty">Blog-Editor beendet. Neu starten über den Kurzbefehl „Blog-Editor“ oder python3 -I scripts/blog-editor.py.</p>';
+};
 showEditor(false);
 refresh().catch(fail);
 </script>
