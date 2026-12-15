@@ -235,7 +235,7 @@ def main():
         for liste in ("seiten", "downloads", "laender", "systeme", "browser", "bots", "fehler404"):
             for i, (name, wert) in enumerate(erg[liste], 1):
                 w.writerow([liste, i, name, wert])
-    print(f"{neu} Tage geholt, {len(tage)} Tage im Verlauf → {AUSGABE}")
+    print(f"{dt.datetime.now():%Y-%m-%d %H:%M}: {neu} Tage geholt, {len(tage)} Tage im Verlauf → {AUSGABE}")
 
 
 if __name__ == "__main__":
