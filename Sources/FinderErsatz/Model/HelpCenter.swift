@@ -334,7 +334,7 @@ final class HelpCenter {
         ("Neu und Ablage", [.newTab, .newFolder, .newFile, .manageTemplates, .saveAsTemplate, .duplicate, .makeAlias, .getInfo]),
         ("Bearbeiten und Auswahl", [.undo, .copyFiles, .pasteFiles, .moveFilesHere, .selectAll, .deselectAll, .selectPattern,
                                     .deselectPattern, .invertSelection, .selectSameExtension, .restoreSelection, .copyPath, .copyNames]),
-        ("Dateiaktionen", [.copy, .move, .rename, .batchRename, .renameInEditor, .changeAttributes, .splitFile, .joinFiles,
+        ("Dateiaktionen", [.copy, .move, .rename, .renameInEditor, .changeAttributes, .splitFile, .joinFiles,
                            .quickLook, .systemQuickLook, .packageContents, .viewer, .checksums]),
         ("Papierkorb", [.trash, .deleteImmediately, .putBack, .emptyTrash, .showTrash]),
         ("Archive", [.compress, .packArchive, .listArchive, .extractHere, .extractToOther]),

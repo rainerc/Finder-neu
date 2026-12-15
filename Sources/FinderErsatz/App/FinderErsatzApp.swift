@@ -231,7 +231,6 @@ struct BrowserCommands: Commands {
             item(.copy) { browser.copyToOtherPane() }
             item(.move) { browser.moveToOtherPane() }
             item(.rename) { browser.beginRename() }
-            item(.batchRename) { browser.beginBatchRename() }
             item(.renameInEditor) { browser.showRenameEditor() }
             item(.changeAttributes) { browser.showAttributes() }
             item(.splitFile) { browser.showSplit() }

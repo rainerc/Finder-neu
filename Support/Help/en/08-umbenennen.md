@@ -10,7 +10,7 @@
 
 ## Several at once
 
-With several items selected, {{key:rename}} (or {{key:batchRename}}) opens **Rename Multiple** with a live preview:
+With several items selected, the same **Rename** command ({{key:rename}}) opens **Rename Multiple** with a live preview:
 
 - **Replace text**: find and replace
 - **Regex**: regular expressions with `$1`, `$2` … in the replacement – with the [Regex Assistant](help:regex)

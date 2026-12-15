@@ -402,12 +402,6 @@ struct PaneView: View {
             activate(pane, ids)
             browser.beginRename()
         })
-        if selected.count > 1 {
-            entries.append(.action(String(localized: "\(selected.count) Objekte umbenennen …")) {
-                activate(pane, ids)
-                browser.beginBatchRename()
-            })
-        }
         entries += [
             .action(String(localized: "Umbenennen mit Regex …")) {
                 activate(pane, ids)

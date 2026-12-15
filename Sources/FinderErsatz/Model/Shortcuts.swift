@@ -6,7 +6,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
     case newTab, newFolder, newFile, copy, move, rename, quickLook, systemQuickLook, trash, compress, extractHere, extractToOther
     case copyFiles, pasteFiles, moveFilesHere, duplicate, makeAlias, copyPath, copyNames, getInfo, goToFolder, selectAll, undo
     case selectPattern, deselectPattern, deselectAll, invertSelection, selectSameExtension
-    case search, newSmartFolder, saveSearch, reveal, terminal, batchRename, recents
+    case search, newSmartFolder, saveSearch, reveal, terminal, recents
     case back, forward, up, switchPane, nextTab, previousTab, syncPanes, swapPanes, addFavorite, connectServer
     case compareFolders, markDifferences, quickFilter, branchView, compareFiles, findDuplicates
     case favoritesMenu, restoreSelection, syncBrowsing, checksums, viewer, packageContents
@@ -52,7 +52,6 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .search: String(localized: "Suchen")
         case .newSmartFolder: String(localized: "Neuer intelligenter Ordner")
         case .saveSearch: String(localized: "Suche als intelligenten Ordner sichern")
-        case .batchRename: String(localized: "Mehrere umbenennen …")
         case .recents: String(localized: "Zuletzt benutzt")
         case .reveal: String(localized: "Im Finder zeigen")
         case .terminal: String(localized: "Terminal hier öffnen")
@@ -153,7 +152,6 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .search: Shortcut("f", .command)
         case .newSmartFolder: Shortcut("n", [.control, .command])
         case .saveSearch: nil
-        case .batchRename: Shortcut(functionKey: 2, .shift)
         case .recents: Shortcut("f", [.command, .shift])
         case .reveal: Shortcut("r", [.command, .option])
         case .terminal: Shortcut("t", [.command, .option])

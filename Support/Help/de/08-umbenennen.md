@@ -10,7 +10,7 @@
 
 ## Mehrere auf einmal
 
-Sind mehrere Objekte ausgewählt, öffnet {{key:rename}} (oder {{key:batchRename}}) den Dialog **Mehrere umbenennen** mit Live-Vorschau:
+Sind mehrere Objekte ausgewählt, öffnet derselbe Befehl **Umbenennen** ({{key:rename}}) den Dialog **Mehrere umbenennen** mit Live-Vorschau:
 
 - **Ersetzen**: Text suchen und ersetzen
 - **Regex**: reguläre Ausdrücke mit `$1`, `$2` … in der Ersetzung – mit [Regex-Assistent](help:regex)
