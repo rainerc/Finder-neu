@@ -687,7 +687,10 @@ function draftNote() {
 function fail(e) { log(e.message, true); alert(e.message); }
 async function busy(btn, label, fn) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = label; document.body.classList.add('busy');
-  try { return await fn(); } catch (e) { fail(e); } finally { btn.disabled = false; btn.textContent = old; document.body.classList.remove('busy'); }
+  try { return await fn(); } catch (e) { fail(e); } finally {
+    btn.disabled = false; btn.textContent = old; document.body.classList.remove('busy');
+    setGit(git);  // sonst stünde wieder die Zahl von vor dem Klick auf dem Knopf
+  }
 }
 function slugify(s) {
   s = s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
