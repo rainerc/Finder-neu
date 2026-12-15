@@ -10,7 +10,7 @@ TwinPanes ist ein Dateimanager für macOS mit **zwei Fenstern nebeneinander**. L
 - **Seitenleiste** links: Favoriten, Orte, Volumes, Cloud, Netzwerk, Tags und intelligente Ordner. Ein Klick öffnet den Ort im aktiven Fenster. Ein-/ausblenden mit {{key:toggleSidebar}}.
 - **Zwei Dateifenster** in der Mitte, jedes mit eigenen Tabs, Pfadleiste und Statuszeile. Das **aktive Fenster** ist farbig umrandet; alle Befehle wirken dort.
 - **Vorschau-Spalte** rechts (optional, {{key:toggleInspector}}) und **Vorschaubereich** unter jedem Fenster ({{key:togglePanePreview}}).
-- **Aktionsleiste** unten mit den Funktionstasten (F2 Umbenennen, F3 Ansehen, F5 Kopieren, F6 Verschieben …), darunter auf Wunsch Befehlszeile und Sammelablage.
+- **Aktionsleiste** unten mit den Funktionstasten (F2 Umbenennen, F3 Ansehen, F5 Kopieren, F6 Verschieben …) und rechts den Knöpfen „Fenster wechseln“ und „Tab wechseln“, darunter auf Wunsch Befehlszeile und Sammelablage.
 
 ## Die wichtigsten Handgriffe
 

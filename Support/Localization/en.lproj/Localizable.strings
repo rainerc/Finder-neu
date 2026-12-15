@@ -522,7 +522,10 @@
 "⌃⇧⌘N Neue Datei" = "⌃⇧⌘N New File";
 "⌘⌫ Zurücklegen" = "⌘⌫ Put Back";
 "⌘⌫ Papierkorb" = "⌘⌫ Trash";
-"⇥ Fenster wechseln · ⌃⇥ Tab wechseln" = "⇥ switch pane · ⌃⇥ switch tab";
+"⇥ Fenster wechseln" = "⇥ Switch Pane";
+"⌃⇥ Tab wechseln" = "⌃⇥ Next Tab";
+"Das aktive Fenster hat nur einen Tab" = "The active pane has only one tab";
+"Zum nächsten Tab im aktiven Fenster" = "Go to the next tab in the active pane";
 "Läuft als Test-Build ohne App-Bundle (%@). Netzlaufwerke und andere macOS-Freigaben funktionieren so nicht." = "Running as a test build without an app bundle (%@). Network drives and other macOS permissions do not work this way.";
 "Installierte App starten" = "Launch Installed App";
 

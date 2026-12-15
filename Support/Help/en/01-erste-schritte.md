@@ -10,7 +10,7 @@ TwinPanes is a file manager for macOS with **two panes side by side**. Each pane
 - **Sidebar** on the left: favorites, places, volumes, cloud, network, tags and smart folders. A click opens the location in the active pane. Show/hide with {{key:toggleSidebar}}.
 - **Two file panes** in the middle, each with its own tabs, path bar and status line. The **active pane** has a colored border; all commands act on it.
 - **Preview column** on the right (optional, {{key:toggleInspector}}) and a **preview area** below each pane ({{key:togglePanePreview}}).
-- **Action bar** at the bottom with the function keys (F2 Rename, F3 View, F5 Copy, F6 Move …), optionally with a command line and the Stash below.
+- **Action bar** at the bottom with the function keys (F2 Rename, F3 View, F5 Copy, F6 Move …) and, on the right, the “Switch Pane” and “Next Tab” buttons, optionally with a command line and the Stash below.
 
 ## The essentials
 

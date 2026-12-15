@@ -243,8 +243,13 @@ struct ActionBar: View {
                     .truncationMode(.middle)
                     .foregroundStyle(.green)
             } else {
-                Text("⇥ Fenster wechseln · ⌃⇥ Tab wechseln")
-                    .foregroundStyle(.secondary)
+                // Vorher nur ein Hinweistext; jetzt Knöpfe (rainerc/twinpanes-issues#25)
+                Button("⇥ Fenster wechseln") { browser.toggleActivePane() }
+                Button("⌃⇥ Tab wechseln") { browser.nextTab() }
+                    .disabled(browser.activeGroup.tabs.count < 2)
+                    .help(browser.activeGroup.tabs.count < 2
+                          ? String(localized: "Das aktive Fenster hat nur einen Tab")
+                          : String(localized: "Zum nächsten Tab im aktiven Fenster"))
             }
         }
         .buttonStyle(.bordered)
