@@ -44,19 +44,19 @@ struct DropStackBar: View {
                           ? String(localized: "Ziehen: alle Dateien zusammen herausziehen (z. B. in Mail oder den Finder)")
                           : String(localized: "Ziehen: die ausgewählten Dateien zusammen herausziehen (z. B. in Mail oder den Finder)"))
 
-                Button(stack.selection.count == stack.items.count ? String(localized: "Keine") : String(localized: "Alle"), systemImage: "checkmark.circle") {
-                    if stack.selection.count == stack.items.count { stack.selection.removeAll() } else { stack.selectAll() }
+                // Wie die Knöpfe der Aktionsleiste („Fenster wechseln“): umrandet, klein, nebeneinander
+                HStack(spacing: 6) {
+                    Button(stack.selection.count == stack.items.count ? String(localized: "Keine") : String(localized: "Alle")) {
+                        if stack.selection.count == stack.items.count { stack.selection.removeAll() } else { stack.selectAll() }
+                    }
+                    .help("Alle Einträge auswählen bzw. Auswahl aufheben")
+                    Button("Hierher kopieren") { browser.transferDropStack(move: false) }
+                        .help("In den Ordner des aktiven Fensters (\(browser.activePane.title)) – ohne Auswahl alle Einträge")
+                    Button("Hierher verschieben") { browser.transferDropStack(move: true) }
+                        .help("In den Ordner des aktiven Fensters (\(browser.activePane.title)) – ohne Auswahl alle Einträge")
                 }
-                .buttonStyle(.borderless)
-                .font(.caption)
-                .help("Alle Einträge auswählen bzw. Auswahl aufheben")
-                VStack(alignment: .leading, spacing: 2) {
-                    Button("Hierher kopieren", systemImage: "doc.on.doc") { browser.transferDropStack(move: false) }
-                    Button("Hierher verschieben", systemImage: "arrow.right.doc.on.clipboard") { browser.transferDropStack(move: true) }
-                }
-                .buttonStyle(.borderless)
-                .font(.caption)
-                .help("In den Ordner des aktiven Fensters (\(browser.activePane.title)) – ohne Auswahl alle Einträge")
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 Menu {
                     Button("Alle auswählen") { stack.selection = Set(stack.items) }
                     Button("Auswahl aufheben") { stack.selection.removeAll() }
