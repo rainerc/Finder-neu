@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Was ist neu in Beta 1 · TwinPanes</title>
+<meta name="description" content="Build 269 bringt die englische Fassung, aufgeräumte Menüs und einen Problembericht für Tester.">
+<link rel="canonical" href="https://twinpanes.com/blog/neu-in-beta-1">
+<link rel="alternate" hreflang="de" href="https://twinpanes.com/blog/neu-in-beta-1">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TwinPanes">
+<meta property="og:title" content="Was ist neu in Beta 1">
+<meta property="og:description" content="Build 269 bringt die englische Fassung, aufgeräumte Menüs und einen Problembericht für Tester.">
+<meta property="og:url" content="https://twinpanes.com/blog/neu-in-beta-1">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://twinpanes.com/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Was ist neu in Beta 1", "description": "Build 269 bringt die englische Fassung, aufgeräumte Menüs und einen Problembericht für Tester.", "datePublished": "2026-12-15", "inLanguage": "de", "url": "https://twinpanes.com/blog/neu-in-beta-1", "mainEntityOfPage": "https://twinpanes.com/blog/neu-in-beta-1", "image": "https://twinpanes.com/brand/og-image.png", "keywords": ["Beta", "Versionen"], "author": {"@type": "Person", "@id": "https://twinpanes.com/#rainer", "name": "Rainer Clodius", "sameAs": ["https://mastodon.social/@rainerc"]}, "publisher": {"@type": "Person", "@id": "https://twinpanes.com/#rainer", "name": "Rainer Clodius", "sameAs": ["https://mastodon.social/@rainerc"]}, "isPartOf": {"@type": "Blog", "name": "TwinPanes Blog", "url": "https://twinpanes.com/de/blog/"}, "about": {"@type": "SoftwareApplication", "name": "TwinPanes", "url": "https://twinpanes.com/", "operatingSystem": "macOS"}}</script>
+
+<link rel="alternate" type="application/rss+xml" title="TwinPanes Blog" href="../blog/feed.xml">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon.png?v=d">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#0b1f24);--ink:light-dark(#10282e,#efe9dc);--mute:light-dark(#4b6066,#a7bab7);--amb:#f2a922;--line:light-dark(#ddd6c6,#23393e)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-decoration-color:var(--amb);text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.other{font-weight:600;font-size:15px;display:inline-flex;align-items:center}
+.home{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.home img{width:36px;height:36px}.home span{color:var(--mute);font-weight:500}
+h1{font-weight:700;letter-spacing:-.03em;font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 16px}
+h2{font-size:22px;margin:36px 0 8px;letter-spacing:-.01em}h3{font-size:18px;margin:28px 0 6px}
+ul,ol{padding-left:22px}li{margin:6px 0}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+blockquote{margin:20px 0;padding-left:16px;border-left:3px solid var(--amb);color:var(--mute)}
+code{font:.9em 'JetBrains Mono',ui-monospace,Menlo,monospace;background:light-dark(#ece5d6,#14313a);padding:1px 5px;border-radius:5px}
+pre{padding:14px 16px;background:light-dark(#fffdf8,#0f282e);border:1px solid var(--line);border-radius:10px;overflow-x:auto}pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.meta{color:var(--mute);font-size:15px;margin:0 0 28px}
+.lead{font-size:19px;color:var(--mute);margin:0 0 32px}
+.posts{list-style:none;padding:0;margin:0}.posts li{margin:0;padding:22px 0;border-top:1px solid var(--line)}
+.posts h3{margin:4px 0 6px;font-size:21px}.posts h3 a{text-decoration:none}.posts h3 a:hover{text-decoration:underline}
+.posts p{margin:0;color:var(--mute)}.posts .chips{margin-top:8px}
+.month{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:36px 0 0}
+.crumb{margin:0 0 20px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;font-size:13px;line-height:1.6;border:1px solid var(--line);border-radius:999px;padding:0 10px;text-decoration:none;color:var(--mute)}
+a.chip:hover{border-color:var(--amb);color:var(--ink)}.chip.on{border-color:var(--amb);color:var(--ink);font-weight:600}.chip small{opacity:.7;margin-left:4px}
+.filters{margin:0 0 8px;font-size:15px}.filters .chips{margin:0 0 10px}.filters b{color:var(--mute);font-weight:600;margin-right:4px;font-size:14px}
+article .chips{margin:-18px 0 28px}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.note{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:16px;margin-top:48px}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="../de/"><img src="../icon.png?v=d" alt="">TwinPanes <span>Blog</span></a><a title="English" aria-label="English" class="other" href="../blog/" hreflang="en" lang="en"><svg viewBox="0 0 60 30" style="display:block;height:18px;width:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)" aria-hidden="true"><clipPath id="uks2"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ukt2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#uks2)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukt2)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg></a></nav>
+<p class="crumb"><a href="../de/blog/">← Alle Beiträge</a></p>
+<article>
+<h1>Was ist neu in Beta 1</h1>
+<p class="meta"><time datetime="2026-12-15">15. Dezember 2026</time></p>
+<p class="chips"><a class="chip" href="../de/blog/tag/beta.html">Beta</a><a class="chip" href="../de/blog/tag/versionen.html">Versionen</a></p>
+<p>Seit heute Abend ist Build 269 der Beta 1 online. Wer TwinPanes schon installiert hat, bekommt ihn über <strong>Nach Updates suchen …</strong>, diesmal mit einer Liste der Neuerungen direkt im Update-Fenster. Drei Dinge möchte ich herausgreifen.</p>
+<h3>TwinPanes spricht Englisch</h3>
+<p>Die Oberfläche, alle Dialoge, die Hilfe und sogar die Regex-Anleitung gibt es jetzt vollständig auf Englisch. Normalerweise folgt TwinPanes der Sprache des Systems; unter <strong>Einstellungen → Darstellung → Sprache</strong> lässt sie sich aber auch fest einstellen. TwinPanes bietet dann einen Neustart an und behält dabei Fenster und Tabs.</p>
+<h3>Menüs, die man versteht</h3>
+<p>Mit jeder neuen Funktion war die Menüleiste ein Stück unübersichtlicher geworden. Jetzt hat jedes Menü eine klare Aufgabe:</p>
+<ul><li><strong>Ablage</strong>: alles, was mit Dateien geschieht: anlegen, ansehen, kopieren, umbenennen, packen, löschen</li><li><strong>Bearbeiten</strong>: Zwischenablage, Auswahl und Suche</li><li><strong>Werkzeuge</strong>: untersuchen und vergleichen: Ordner und Dateien vergleichen, Duplikate, Größen-Browser, Prüfsummen</li><li><strong>Darstellung</strong>: wie es aussieht</li><li><strong>Gehe zu</strong>: wohin, und welches Fenster</li></ul>
+<p>Kleinere Aufräumarbeiten gehören dazu: Es gibt nur noch einen Befehl <strong>Umbenennen</strong> (F2), der bei mehreren markierten Dateien von selbst den Dialog für mehrere Namen öffnet.</p>
+<h3>Ein Problembericht mit einem Klick</h3>
+<p>Wenn etwas schiefgeht, hilft mir vor allem eines: zu sehen, was gerade passiert ist. <strong>Hilfe → Problembericht erstellen …</strong> sammelt dafür Protokoll, Diagnosen und Absturzberichte und öffnet eine fertige Mail an den Support. Datei- und Ordnernamen werden dabei durch Platzhalter ersetzt, und du siehst vorher genau, was mitgeht. TwinPanes selbst sendet nichts.</p>
+<h3>Alle Änderungen seit Build 224</h3>
+<ul><li><strong>Englisch:</strong> komplette Oberfläche, Hilfe und Regex-Anleitung; Sprache wählbar unter Einstellungen → Darstellung → Sprache.</li><li><strong>Menüs neu geordnet:</strong> Ablage, Bearbeiten, Werkzeuge, Darstellung, Gehe zu; Archiv-Befehle in Ablage → Archiv.</li><li><strong>Problembericht:</strong> Hilfe → „Problembericht erstellen …“.</li><li><strong>Website, Blog und Forum</strong> direkt aus dem Hilfe-Menü.</li><li><strong>Versionsverlauf</strong> in der Hilfe, Versionshinweise im Update-Fenster.</li><li><strong>Umbenennen:</strong> ein Befehl (F2) für eine oder mehrere Dateien; „Mehrere umbenennen“ (⇧F2) entfällt.</li><li><strong>Tabs:</strong> Hat ein Fenster mehrere Tabs, zeigen beide eine Tab-Leiste, damit Titel und Spalten auf gleicher Höhe stehen. Der Knopf „Neuer Tab“ steckt dann im „+“ der Leiste.</li><li><strong>Aktionsleiste:</strong> Knöpfe „Fenster wechseln“ und „Tab wechseln“ statt des Hinweistexts.</li><li><strong>Sammelablage:</strong> „Alle“, „Hierher kopieren“ und „Hierher verschieben“ als Knöpfe nebeneinander.</li><li><strong>Neuer Ordner und Neue Datei</strong> auch im Kontextmenü markierter Objekte.</li><li><strong>Zusammenfügen:</strong> „Teile hier zusammenfügen“ im selben Ordner, nicht nur im anderen Fenster.</li><li><strong>Git:</strong> Von Git ignorierte Objekte erscheinen kursiv statt grau und lassen sich unter Darstellung ausblenden.</li><li><strong>Quick Look:</strong> Der Befehl heißt jetzt „Quick Look des Systems“; die Hilfe erklärt, wie andere Apps Quick Look erweitern.</li><li>Menü Bearbeiten: Trennlinie zwischen Zwischenablage und Auswahl.</li></ul>
+<p>Die Liste steht auch in der App unter <strong>Hilfe → Versionsverlauf</strong>.</p>
+<p>Rückmeldungen nehme ich gern über <strong>Hilfe → Feedback senden …</strong> oder im <a href="https://forum.twinpanes.com/" rel="noopener">Forum</a> entgegen.</p>
+</article>
+<p class="note"><a href="../de/blog/">Alle Beiträge</a> · <a href="feed.xml">RSS-Feed</a></p>
+</main>
+</body>
+</html>
