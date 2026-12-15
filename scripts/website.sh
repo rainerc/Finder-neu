@@ -33,6 +33,9 @@ p.write_text(t.replace(sys.argv[2], os.environ["TOKEN"]))
 EOF
 if grep -rq "$PLACEHOLDER" "$OUT/public"; then print -u2 "Platzhalter noch vorhanden"; exit 1; fi
 
+# sitemap.xml aus den gebauten Seiten (neue Blogbeiträge sind so immer dabei)
+/usr/bin/python3 -I "$REPO/scripts/sitemap.py" "$OUT/public"
+
 case "$TOKEN" in
   test_*) print "Gebaut mit SANDBOX-Token: $OUT" ;;
   live_*) print "Gebaut mit LIVE-Token: $OUT" ;;
