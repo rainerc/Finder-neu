@@ -10,7 +10,7 @@
 ## Neue Datei
 
 - {{key:newFile}} legt eine Datei aus der **Standardvorlage** an (zu Beginn eine leere Textdatei).
-- Menü **Ablage → Neu aus Vorlage**, das Kontextmenü auf einer freien Fläche oder der Knopf „Neue Datei“ in der Aktionsleiste bieten alle Vorlagen an.
+- Menü **Ablage → Neu aus Vorlage**, das Kontextmenü (auf einer freien Fläche und auf markierten Objekten; angelegt wird immer im aktuellen Ordner) oder der Knopf „Neue Datei“ in der Aktionsleiste bieten alle Vorlagen an.
 
 Die neue Datei wird ausgewählt und das Umbenennen geöffnet. Brichst du dort ab, wird die gerade angelegte Datei wieder entfernt.
 

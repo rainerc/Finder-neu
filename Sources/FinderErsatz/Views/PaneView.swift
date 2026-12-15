@@ -317,17 +317,7 @@ struct PaneView: View {
         let selected = pane.items.filter { ids.contains($0.id) }
         var entries: [MenuEntry] = []
         guard !selected.isEmpty else {
-            entries += [
-                .action(String(localized: "Neuer Ordner")) {
-                    browser.activeSide = side
-                    browser.newFolder()
-                },
-                .submenu(String(localized: "Neue Datei"), TemplateStore.shared.templates.map { template -> MenuEntry in
-                    .action(template.name, image: MenuEntry.icon(forFile: template.url.path)) {
-                        browser.activeSide = side
-                        browser.newFile(from: template)
-                    }
-                } + [.divider, .action(String(localized: "Vorlagen verwalten …")) { browser.showTemplates = true }]),
+            entries += newItemEntries + [
                 .action(String(localized: "Einsetzen")) {
                     browser.activeSide = side
                     browser.pasteFromPasteboard(move: false)
@@ -507,6 +497,12 @@ struct PaneView: View {
                 })
             }
         }
+        // Neu anlegen auch bei markierten Objekten (rainerc/twinpanes-issues#24): Bei vollem
+        // Fenster gibt es keine freie Fläche für das Ordnermenü. Angelegt wird im aktuellen Ordner.
+        if pane.activeSearch == nil {
+            entries.append(.divider)
+            entries += newItemEntries
+        }
         entries.append(.divider)
         entries.append(.action(String(localized: "Zur Sammelablage hinzufügen")) {
             activate(pane, ids)
@@ -573,6 +569,22 @@ struct PaneView: View {
     }
 
     /// Vorschau unten / rechts ein- und ausschalten (mit Häkchen).
+    /// „Neuer Ordner“ und „Neue Datei ▸“ im aktuellen Ordner – im Menü der freien Fläche und der Objekte
+    private var newItemEntries: [MenuEntry] {
+        [
+            .action(String(localized: "Neuer Ordner")) {
+                browser.activeSide = side
+                browser.newFolder()
+            },
+            .submenu(String(localized: "Neue Datei"), TemplateStore.shared.templates.map { template -> MenuEntry in
+                .action(template.name, image: MenuEntry.icon(forFile: template.url.path)) {
+                    browser.activeSide = side
+                    browser.newFile(from: template)
+                }
+            } + [.divider, .action(String(localized: "Vorlagen verwalten …")) { browser.showTemplates = true }]),
+        ]
+    }
+
     private var previewToggleEntries: [MenuEntry] {
         [
             .toggle(String(localized: "Vorschaubereich unten"), isOn: browser.showPanePreview) { browser.showPanePreview.toggle() },

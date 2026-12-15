@@ -10,7 +10,7 @@
 ## New file
 
 - {{key:newFile}} creates a file from the **default template** (initially an empty text file).
-- **File → New from Template**, the context menu on an empty area or the “New File” button in the action bar offer all templates.
+- **File → New from Template**, the context menu (on an empty area and on selected items; the file is always created in the current folder) or the “New File” button in the action bar offer all templates.
 
 The new file is selected and renaming starts. If you cancel there, the file you just created is removed again.
 
