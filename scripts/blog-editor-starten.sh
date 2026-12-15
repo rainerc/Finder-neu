@@ -22,4 +22,4 @@ fi
 
 print "--- $(date '+%Y-%m-%d %H:%M:%S') Start" >>"$LOG"
 cd "$REPO" || exit 1
-nohup /usr/bin/python3 -I "$REPO/scripts/blog-editor.py" >>"$LOG" 2>&1 </dev/null &!
+nohup /usr/bin/python3 -u -I "$REPO/scripts/blog-editor.py" >>"$LOG" 2>&1 </dev/null &!
