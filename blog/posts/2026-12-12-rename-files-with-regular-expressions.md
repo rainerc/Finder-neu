@@ -8,7 +8,7 @@ tags: Funktionen, RegEx
 ---
 Little help to work with regular expressions:
 
-Example with code: `^(\d{4})-(\d{2})-(\d{2})` becomes `$3. $2. $1`.
+Example with code: `^(\d{4})-(\d{2})-(\d{2})` becomes `$3.$2.$1`.
 
 ```
 2026-12-12 Invoice.pdf -> 12.12.2026 Invoice.pdf
