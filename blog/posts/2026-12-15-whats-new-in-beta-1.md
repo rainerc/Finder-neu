@@ -5,7 +5,6 @@ lang: en
 summary: Build 269 brings the English version, tidier menus and a problem report for testers.
 translation: neu-in-beta-1
 tags: Beta, Versions
-draft: true
 ---
 Build 269 of Beta 1 went online this evening. If you already have TwinPanes installed, you’ll get it via **Check for Updates …**, this time with a list of what’s new right in the update window. Here are three highlights.
 
