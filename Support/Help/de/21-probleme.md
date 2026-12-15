@@ -52,3 +52,7 @@ Im Menü **Hilfe → Diagnose** kopieren „Such-Diagnose“, „Kopier-Diagnose
 ## Feedback senden
 
 **Hilfe → Feedback senden …** öffnet in deinem Mailprogramm eine neue Mail an support@twinpanes.com. Unten stehen schon App-Version, macOS-Version, Mac-Modell und Architektur (Apple Silicon oder Intel). Du kannst alles vor dem Absenden ändern oder löschen; TwinPanes selbst sendet nichts. Ohne eingerichtetes Mailprogramm kopiert TwinPanes Adresse und Angaben auf Wunsch in die Zwischenablage.
+
+## Website, Blog und Forum
+
+Im Menü **Hilfe** öffnen „TwinPanes-Website“, „TwinPanes-Blog“ und „TwinPanes-Forum“ die jeweilige Seite im Browser – Website und Blog in der Sprache, in der TwinPanes läuft. Im Forum kannst du Fragen stellen, Ideen vorschlagen und sehen, was andere melden.

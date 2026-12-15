@@ -330,7 +330,7 @@ final class HelpCenter {
 
     /// Gruppen für die Kürzel-Übersicht (Reihenfolge wie in den Menüs)
     static let shortcutGroups: [(title: LocalizedStringResource, actions: [ShortcutAction])] = [
-        ("Hilfe", [.help, .feedback, .problemReport, .license, .checkForUpdates]),
+        ("Hilfe", [.help, .feedback, .problemReport, .website, .blog, .forum, .license, .checkForUpdates]),
         ("Neu und Ablage", [.newTab, .newFolder, .newFile, .manageTemplates, .saveAsTemplate, .duplicate, .makeAlias, .getInfo]),
         ("Bearbeiten und Auswahl", [.undo, .copyFiles, .pasteFiles, .moveFilesHere, .selectAll, .deselectAll, .selectPattern,
                                     .deselectPattern, .invertSelection, .selectSameExtension, .restoreSelection, .copyPath, .copyNames]),

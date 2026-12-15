@@ -15,7 +15,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
     case addToDropStack, toggleDropStack, toggleDropShelf, manageTemplates, saveAsTemplate
     case showTrash, putBack, deleteImmediately, emptyTrash, sizeBrowser, saveWorkspace, manageWorkspaces, foldersFirst, hideGitIgnored
     case viewList, viewBrief, viewIcons, viewColumns, viewGallery, toggleSidebar, toggleInspector, togglePanePreview, toggleHidden, reload
-    case help, license, feedback, problemReport, checkForUpdates
+    case help, license, feedback, problemReport, checkForUpdates, website, blog, forum
 
     var id: String { rawValue }
 
@@ -117,6 +117,9 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .license: String(localized: "Lizenz …")
         case .feedback: String(localized: "Feedback senden …")
         case .problemReport: String(localized: "Problembericht erstellen …")
+        case .website: String(localized: "TwinPanes-Website")
+        case .blog: String(localized: "TwinPanes-Blog")
+        case .forum: String(localized: "TwinPanes-Forum")
         case .checkForUpdates: String(localized: "Nach Updates suchen …")
         }
     }
@@ -219,6 +222,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .license: nil
         case .feedback: nil
         case .problemReport: nil
+        case .website, .blog, .forum: nil
         case .checkForUpdates: nil
         }
     }

@@ -1637,3 +1637,6 @@ The password is saved in the keychain.";
 "Kein Mailprogramm gefunden. Die ZIP-Datei ist im Finder markiert – bitte an %@ schicken." = "No mail app found. The ZIP file is selected in the Finder – please send it to %@.";
 "Der Bericht ließ sich nicht erstellen: %@" = "The report couldn’t be created: %@";
 "Empfänger:" = "Recipient:";
+"TwinPanes-Website" = "TwinPanes Website";
+"TwinPanes-Blog" = "TwinPanes Blog";
+"TwinPanes-Forum" = "TwinPanes Forum";

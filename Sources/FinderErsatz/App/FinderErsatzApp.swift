@@ -371,6 +371,10 @@ struct BrowserCommands: Commands {
             item(.feedback) { Feedback.compose() }
             item(.problemReport) { ProblemReportWindowController.shared.show() }
             Divider()
+            item(.website) { WebLinks.open(WebLinks.website) }
+            item(.blog) { WebLinks.open(WebLinks.blog) }
+            item(.forum) { WebLinks.open(WebLinks.forum) }
+            Divider()
             Menu("Diagnose") {
                 diagnosticItems
             }
