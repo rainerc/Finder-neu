@@ -15,6 +15,7 @@ Open Settings with `⌘,`.
 - Restore panes and tabs on launch
 - **Quit TwinPanes when the last window is closed** (on by default): only file windows count, not Settings, Help or the floating shelf. If copy or move jobs are still running, TwinPanes asks first (also on ⌘Q): *Quit When Finished*, *Keep Running* or *Cancel and Quit*. The menu bar icon and floating shelf go away with the app; to use them without a window, turn this setting off.
 - **Menu bar icon**: folders and commands while TwinPanes is running
+- **Language**: German, English or system language (see below)
 - **Colors**: highlight of the active pane, color of folder names
 
 ## Keyboard shortcuts
@@ -34,7 +35,11 @@ During the beta you receive new beta versions and finally version 1.0. The App S
 
 ## Language
 
-TwinPanes follows the macOS language (German or English). To change it for TwinPanes only: System Settings → General → Language & Region → Applications.
+TwinPanes follows the macOS language (German or English). In **Settings → Appearance → Language** you can choose *Deutsch* or *English* for TwinPanes only; *System Language* goes back to the macOS language.
+
+The new language takes effect after a restart. TwinPanes asks whether to restart right away; with *Later* the language changes on the next launch. If copy or move jobs are still running, TwinPanes does not restart by itself. Panes and tabs come back after the restart if “Restore panes and tabs on launch” is on.
+
+The same setting is also available in macOS: System Settings → General → Language & Region → Applications.
 
 > The English translation is still in progress; some dialogs are still in German.
 

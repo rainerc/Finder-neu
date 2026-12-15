@@ -436,3 +436,17 @@
 
 "Nach links" = "Move Left";
 "Nach rechts" = "Move Right";
+
+/* Sprachwahl in den Einstellungen (rainerc/twinpanes-issues#21) */
+"Sprache" = "Language";
+"Wie das System" = "System Language";
+"Darstellung" = "Appearance";
+"Tastenkürzel" = "Keyboard Shortcuts";
+"Gilt nur für TwinPanes. Wirkt nach einem Neustart der App." = "Applies to TwinPanes only. Takes effect after restarting the app.";
+"Die Sprache wechselt beim nächsten Start" = "The language changes on the next launch";
+"TwinPanes neu starten?" = "Restart TwinPanes?";
+"Jetzt neu starten" = "Restart Now";
+"Es laufen noch Aufträge. Beende TwinPanes, wenn sie fertig sind, und öffne es wieder." = "Jobs are still running. Quit TwinPanes when they are finished and open it again.";
+"Die neue Sprache gilt erst nach einem Neustart." = "The new language takes effect after a restart.";
+"TwinPanes konnte sich nicht neu starten" = "TwinPanes could not restart itself";
+"Bitte beende TwinPanes und öffne es wieder." = "Please quit TwinPanes and open it again.";

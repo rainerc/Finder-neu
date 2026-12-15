@@ -29,10 +29,41 @@ private struct AppearanceSettings: View {
     @AppStorage(QuitController.enabledKey) private var quitAfterLastWindow = true
     @AppStorage(DropShelfController.triggerKey) private var shelfTrigger = DropShelfController.Trigger.shake.rawValue
     @Environment(AppSettings.self) private var settings
+    @State private var language = AppLanguage.stored
+    @State private var askRestart = false
 
     var body: some View {
         @Bindable var settings = settings
         Form {
+            Picker("Sprache", selection: $language) {
+                ForEach(AppLanguage.allCases) { Text(verbatim: $0.title).tag($0) }
+            }
+            .help("Gilt nur für TwinPanes. Wirkt nach einem Neustart der App.")
+            .onChange(of: language) {
+                language.store()
+                // Neustart nur anbieten, wenn sich die laufende Sprache dadurch ändert
+                let target: AppLanguage = language == .system
+                    ? (Locale.preferredLanguages.first?.hasPrefix("en") == true ? .english : .german)
+                    : language
+                askRestart = target != AppLanguage.running
+            }
+            .alert(QuitController.shared.hasActiveJobs
+                   ? Text("Die Sprache wechselt beim nächsten Start")
+                   : Text("TwinPanes neu starten?"),
+                   isPresented: $askRestart) {
+                if QuitController.shared.hasActiveJobs {
+                    Button("OK") {}
+                } else {
+                    Button("Jetzt neu starten") { AppLanguage.relaunch() }
+                    Button("Später", role: .cancel) {}
+                }
+            } message: {
+                if QuitController.shared.hasActiveJobs {
+                    Text("Es laufen noch Aufträge. Beende TwinPanes, wenn sie fertig sind, und öffne es wieder.")
+                } else {
+                    Text("Die neue Sprache gilt erst nach einem Neustart.")
+                }
+            }
             Picker("Erscheinungsbild", selection: $settings.appearance) {
                 ForEach(AppSettings.Appearance.allCases) { Text($0.title).tag($0) }
             }

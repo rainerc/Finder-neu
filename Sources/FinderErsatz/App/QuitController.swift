@@ -45,6 +45,7 @@ final class QuitController {
     }
 
     private var activeJobs: [FileJob] { browser?.operations.jobs ?? [] }
+    var hasActiveJobs: Bool { !activeJobs.isEmpty }
 
     func shouldTerminate() -> NSApplication.TerminateReply {
         if confirmed { return .terminateNow }
