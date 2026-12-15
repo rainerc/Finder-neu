@@ -126,6 +126,8 @@ def zusammenfuehren(teile):
 
 # Browser, die keine Menschen sind (Skripte, Scanner). Gilt nur für Seitenaufrufe:
 # Sparkle (Updates in der App) meldet sich ebenfalls nicht als Browser.
+# Eigene Prüfabrufe (curl/wget nach einem Upload) zählen nicht als Download oder Update-Abfrage.
+PRUEFWERKZEUG = {"Curl", "Wget"}
 KEIN_BROWSER = {"", "Unknown", "Curl", "Wget", "Go", "Python", "Java", "Ruby", "Perl", "PHP", "Okhttp"}
 
 def art(pfad):
@@ -168,6 +170,8 @@ def auswerten(tage):
                 zeile["seitenaufrufe"] += n
                 zeile["besuche"] += z["besuche"]
                 add(seiten, pfad, n)
+            elif a in ("download", "appcast") and (z.get("userAgentBrowser") or "") in PRUEFWERKZEUG:
+                continue
             elif a == "download" and status == 200:
                 # nur vollständige Abrufe; 206 = Teilstück eines fortgesetzten Downloads
                 zeile["downloads"] += n
