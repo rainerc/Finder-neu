@@ -59,7 +59,7 @@ struct FolderPreviewSheet: View {
             Divider()
             // Knöpfe unten wie in jedem macOS-Dialog
             HStack {
-                Button("Quick Look (XRay)") {
+                Button("Quick Look") {
                     close()
                     QuickLookController.shared.show([url])
                 }

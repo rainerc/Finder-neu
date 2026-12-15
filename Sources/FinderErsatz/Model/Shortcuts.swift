@@ -28,7 +28,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
         case .move: String(localized: "In anderes Fenster verschieben")
         case .rename: String(localized: "Umbenennen")
         case .quickLook: String(localized: "Schnellansicht")
-        case .systemQuickLook: String(localized: "Quick Look mit XRay (auch Ordner)")
+        case .systemQuickLook: String(localized: "Quick Look des Systems (auch Ordner)")
         case .trash: String(localized: "In den Papierkorb")
         case .compress: String(localized: "Als ZIP komprimieren")
         case .extractHere: String(localized: "Entpacken (hierher)")

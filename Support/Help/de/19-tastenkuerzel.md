@@ -12,7 +12,7 @@ Fast alle Kürzel kannst du in den Einstellungen ({{key:help}} öffnet diese Hil
 | Return / Doppelklick | öffnen |
 | Rücktaste ⌫ | übergeordneter Ordner |
 | Leertaste | Schnellansicht (bei Ordnern: schnelle Inhaltsübersicht) |
-| ⇧-Leertaste | Quick Look auch für Ordner (z. B. XRay) |
+| ⇧-Leertaste | Quick Look des Systems, auch für Ordner |
 | `⇥` | anderes Fenster |
 | → / ← | Ordner in der Liste auf-/zuklappen (mit ⌥ samt Unterordnern) |
 | Ziffernblock `+` `−` `*` | auswählen, Auswahl aufheben, umkehren |

@@ -392,7 +392,7 @@ struct PaneView: View {
             browser.toggleQuickLook()
         })
         if !folderURLs.isEmpty {
-            entries.append(.action(String(localized: "Quick Look mit XRay")) {
+            entries.append(.action(String(localized: "Quick Look des Systems")) {
                 activate(pane, ids)
                 browser.toggleQuickLook(forceSystemPreview: true)
             })

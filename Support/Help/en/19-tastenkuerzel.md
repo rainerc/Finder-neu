@@ -12,7 +12,7 @@ You can reassign almost every shortcut in Settings (`⌘,` → Keyboard Shortcut
 | Return / double-click | open |
 | Delete ⌫ | enclosing folder |
 | Space | Quick Look (for folders: fast contents overview) |
-| ⇧-Space | Quick Look for folders too (e.g. XRay) |
+| ⇧-Space | System Quick Look, folders too |
 | `⇥` | other pane |
 | → / ← | expand/collapse a folder in the list (with ⌥ including subfolders) |
 | Keypad `+` `−` `*` | select, deselect, invert |

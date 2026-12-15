@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        MenuOrder.install()
         // ⌘W abfangen, bevor das Standardmenü „Fenster schließen“ greift:
         // schließt nur den aktiven Tab; beim letzten Tab passiert nichts (Beenden mit ⌘Q).
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -221,38 +222,52 @@ struct BrowserCommands: Commands {
             item(.newSmartFolder) { browser.newFinderSearch() }
             item(.saveSearch) { browser.requestSaveSearch() }
         }
+        // Ablage: alles, was mit den markierten Objekten geschieht (wie im Finder)
         CommandGroup(after: .newItem) {
             Divider()
-            item(.duplicate) { browser.duplicateSelection() }
-            item(.makeAlias) { browser.makeAliasForSelection() }
-            item(.getInfo) { browser.showInfo() }
-        }
-        CommandMenu("Ablage-Aktionen") {
+            item(.quickLook) { browser.toggleQuickLook() }
+            item(.systemQuickLook) { browser.toggleQuickLook(forceSystemPreview: true) }
+            item(.viewer) { browser.showViewer() }
+            item(.packageContents) { browser.showSelectedPackageContents() }
+            Divider()
             item(.copy) { browser.copyToOtherPane() }
             item(.move) { browser.moveToOtherPane() }
             item(.rename) { browser.beginRename() }
             item(.renameInEditor) { browser.showRenameEditor() }
-            item(.changeAttributes) { browser.showAttributes() }
+            item(.duplicate) { browser.duplicateSelection() }
+            item(.makeAlias) { browser.makeAliasForSelection() }
+            item(.addToDropStack) { browser.addSelectionToDropStack() }
+            Divider()
+            Menu("Archiv") {
+                item(.compress) { browser.compressSelection() }
+                item(.packArchive) { browser.showPack() }
+                item(.listArchive) { browser.listSelectedArchive() }
+                item(.extractHere) { browser.extractSelection(toOtherPane: false) }
+                item(.extractToOther) { browser.extractSelection(toOtherPane: true) }
+            }
             item(.splitFile) { browser.showSplit() }
             item(.joinFiles) { browser.joinSelectedParts() }
-            item(.quickLook) { browser.toggleQuickLook() }
-            item(.systemQuickLook) { browser.toggleQuickLook(forceSystemPreview: true) }
-            item(.packageContents) { browser.showSelectedPackageContents() }
-            item(.viewer) { browser.showViewer() }
-            item(.checksums) { browser.showChecksums() }
+            Divider()
+            item(.getInfo) { browser.showInfo() }
+            item(.changeAttributes) { browser.showAttributes() }
+            item(.reveal) { browser.revealInFinder() }
+            item(.terminal) { browser.openTerminal() }
+            Divider()
             item(.trash) { browser.trashOrPutBack() }
             item(.deleteImmediately) { browser.deleteSelectionImmediately() }
             item(.putBack) { browser.putBackSelection() }
             item(.emptyTrash) { browser.emptyTrash() }
+        }
+        // Werkzeuge: untersuchen, vergleichen, abgleichen
+        CommandMenu("Werkzeuge") {
+            item(.compareFolders) { browser.showCompare() }
+            item(.markDifferences) { browser.markDifferences() }
+            item(.compareFiles) { browser.showFileCompare() }
+            item(.findDuplicates) { browser.showDuplicates() }
+            item(.sizeBrowser) { browser.showSizeBrowser() }
+            item(.checksums) { browser.showChecksums() }
             Divider()
-            item(.compress) { browser.compressSelection() }
-            item(.packArchive) { browser.showPack() }
-            item(.listArchive) { browser.listSelectedArchive() }
-            item(.extractHere) { browser.extractSelection(toOtherPane: false) }
-            item(.extractToOther) { browser.extractSelection(toOtherPane: true) }
-            Divider()
-            item(.reveal) { browser.revealInFinder() }
-            item(.terminal) { browser.openTerminal() }
+            item(.actionLog) { browser.showActionLog = true }
         }
         CommandMenu("Gehe zu") {
             item(.recents) { browser.showRecents() }
@@ -274,12 +289,6 @@ struct BrowserCommands: Commands {
             toggle(.syncBrowsing, isOn: Binding(get: { browser.syncBrowsing },
                                                 set: { _ in browser.toggleSyncBrowsing() }))
             item(.swapPanes) { browser.swapPanes() }
-            item(.compareFolders) { browser.showCompare() }
-            item(.markDifferences) { browser.markDifferences() }
-            item(.compareFiles) { browser.showFileCompare() }
-            item(.findDuplicates) { browser.showDuplicates() }
-            item(.sizeBrowser) { browser.showSizeBrowser() }
-            item(.actionLog) { browser.showActionLog = true }
             Divider()
             item(.favoritesMenu) { browser.showFavoritesMenu() }
             item(.addFavorite) { browser.addSelectionToFavorites() }
@@ -314,7 +323,6 @@ struct BrowserCommands: Commands {
                 }
                 DropShelfController.shared.toggle()
             }
-            item(.addToDropStack) { browser.addSelectionToDropStack() }
             if !Distribution.isAppStore {
                 item(.commandLine) { browser.focusCommandLine() }
             }

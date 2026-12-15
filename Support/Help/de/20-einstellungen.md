@@ -11,7 +11,7 @@ Die Einstellungen öffnest du mit `⌘,`.
 - **Layout**: *Klassisch* (jedes Fenster mit eigener Leiste für Zurück, Ansicht, Suche) oder *Ruhig* (diese Knöpfe einmal oben in der Symbolleiste für das aktive Fenster, schmale Fensterköpfe)
 - Was angezeigt wird: Funktionstasten-Leiste, Ordnername über jedem Fenster, Knopfleiste, Befehlszeile, Sammelablage, schwebende Ablage
 - Abwechselnde Zeilenfarben, unsichtbare Dateien abgeblendet, Ordner zuerst, Ordnergrößen
-- Leertaste auf Ordnern: schnelle Übersicht oder Quick Look/XRay
+- Leertaste auf Ordnern: schnelle Übersicht oder Quick Look
 - Beim Start Fenster und Tabs wiederherstellen
 - **Beim Schließen des letzten Fensters TwinPanes beenden** (Standard an): Es zählen nur Fenster mit Dateien, nicht Einstellungen, Hilfe oder die schwebende Ablage. Laufen noch Kopier- oder Verschiebeaufträge, fragt TwinPanes vorher (auch bei ⌘Q): *Nach Abschluss beenden*, *Weiterlaufen lassen* oder *Abbrechen und beenden*. Menüleisten-Symbol und schwebende Ablage verschwinden mit der App; wer sie ohne Fenster nutzen will, schaltet die Einstellung ab.
 - **Symbol in der Menüleiste**: Ordner und Befehle, solange TwinPanes läuft

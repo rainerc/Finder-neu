@@ -47,7 +47,7 @@ Beim ersten Start fragt macOS, ob die App auf das lokale Netzwerk zugreifen darf
 | Vorschaubereich unten in jedem Fenster (Quick Look + Angaben, Höhe per Trennlinie ziehen) | `⌃⌘P` oder Symbolleiste |
 | Vorschau-Spalte rechts: echte Quick-Look-Vorschau, Metadaten (Abmessungen, Dauer, Herkunft …), Ordnergröße | `⇧⌘P` oder Symbolleiste |
 | Ordnergrößen in der Liste (im Hintergrund, nur lokale Laufwerke) | Einstellungen `⌘,` |
-| Als ZIP komprimieren; entpacken (zip, tar.gz, tar.bz2, tar.xz, 7z, rar …) hierher oder ins andere Fenster | Kontextmenü, Menü „Ablage-Aktionen“ |
+| Als ZIP komprimieren; entpacken (zip, tar.gz, tar.bz2, tar.xz, 7z, rar …) hierher oder ins andere Fenster | Kontextmenü, Menü Ablage → Archiv |
 | Archiv wie Ordner öffnen (entpackte Kopie) | Doppelklick auf Archiv |
 | Hookmark (⌃H) auf Dateien und Ordnern – Einrichtung siehe `docs/HOOKMARK.md` | `⌃H` |
 | Zwischenablage wie im Finder: Kopieren ⌘C, Einsetzen ⌘V, Bewegen ⌥⌘V, Alles auswählen ⌘A, Pfad kopieren ⌥⌘C (im Kontextmenü: „Kopieren“ mit gedrückter ⌥-Taste) | Bearbeiten-Menü |

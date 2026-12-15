@@ -11,7 +11,7 @@ Open Settings with `⌘,`.
 - **Layout**: *Classic* (each pane with its own bar for back, view, search) or *Calm* (these buttons once in the toolbar for the active pane, slim pane headers)
 - What is shown: function key bar, folder name above each pane, button bar, command line, Stash, floating shelf
 - Alternating row colors, hidden files dimmed, folders first, folder sizes
-- Space on folders: fast overview or Quick Look/XRay
+- Space on folders: fast overview or Quick Look
 - Restore panes and tabs on launch
 - **Quit TwinPanes when the last window is closed** (on by default): only file windows count, not Settings, Help or the floating shelf. If copy or move jobs are still running, TwinPanes asks first (also on ⌘Q): *Quit When Finished*, *Keep Running* or *Cancel and Quit*. The menu bar icon and floating shelf go away with the app; to use them without a window, turn this setting off.
 - **Menu bar icon**: folders and commands while TwinPanes is running

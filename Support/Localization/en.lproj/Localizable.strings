@@ -7,7 +7,7 @@
 "In anderes Fenster verschieben" = "Move to Other Pane";
 "Umbenennen" = "Rename";
 "Schnellansicht" = "Quick Look";
-"Quick Look mit XRay (auch Ordner)" = "Quick Look with XRay (Folders Too)";
+"Quick Look des Systems (auch Ordner)" = "System Quick Look (Folders Too)";
 "In den Papierkorb" = "Move to Trash";
 "Als ZIP komprimieren" = "Compress as ZIP";
 "Entpacken (hierher)" = "Extract Here";
@@ -99,7 +99,7 @@
 "Tab schließen (⌘W)" = "Close Tab (⌘W)";
 "Wiederholen" = "Redo";
 "Ausschneiden" = "Cut";
-"Ablage-Aktionen" = "File Actions";
+"Werkzeuge" = "Tools";
 "Gehe zu" = "Go";
 "Layout-Test (Teile abschalten)" = "Layout Test (Disable Parts)";
 "Fensterkopf aus" = "Pane Header Off";
@@ -475,8 +475,8 @@
 "Nie (nur per Menüleiste)" = "Never (menu bar only)";
 "Abwechselnde Zeilenfarben" = "Alternating row colors";
 "Unsichtbare Dateien abgeblendet zeigen" = "Show hidden files dimmed";
-"Leertaste auf Ordnern: Quick Look/XRay statt schneller Vorschau" = "Space on folders: Quick Look/XRay instead of fast preview";
-"XRay & Co. durchsuchen den ganzen Ordnerbaum – bei großen Ordnern dauert das. ⇧-Leertaste oder ⌘Y öffnen Quick Look immer." = "XRay and similar extensions scan the whole folder tree, which takes a while for large folders. ⇧-Space or ⌘Y always open Quick Look.";
+"Leertaste auf Ordnern: Quick Look statt schneller Vorschau" = "Space on folders: Quick Look instead of fast preview";
+"Quick-Look-Erweiterungen wie XRay durchsuchen den ganzen Ordnerbaum – bei großen Ordnern dauert das. ⇧-Leertaste oder ⌘Y öffnen Quick Look immer." = "Quick Look extensions such as XRay extensions scan the whole folder tree, which takes a while for large folders. ⇧-Space or ⌘Y always open Quick Look.";
 "Ordnergrößen berechnen" = "Calculate folder sizes";
 "Größe von Ordnern in der Liste anzeigen (im Hintergrund, nur auf lokalen Laufwerken)" = "Show folder sizes in the list (in the background, local drives only)";
 "Farben" = "Colors";
@@ -620,7 +620,7 @@
 "Andere …" = "Other …";
 "Öffnen mit" = "Open With";
 "Im Ordner zeigen" = "Show in Enclosing Folder";
-"Quick Look mit XRay" = "Quick Look with XRay";
+"Quick Look des Systems" = "System Quick Look";
 "Umbenennen …" = "Rename …";
 "%lld Objekte umbenennen …" = "Rename %lld Items …";
 "Umbenennen mit Regex …" = "Rename with Regex …";
@@ -1046,7 +1046,6 @@
 "Dateien sind gleich" = "Files are identical";
 "Dateien unterscheiden sich" = "Files differ";
 "Mindestens eine Datei ist keine Textdatei – Byte für Byte verglichen." = "At least one file is not a text file – compared byte by byte.";
-"Quick Look (XRay)" = "Quick Look (XRay)";
 "Systemvorschau – kann bei großen Ordnern lange dauern (⇧-Leertaste oder ⌘Y)" = "System preview – can take long for large folders (⇧-Space or ⌘Y)";
 "Schließen mit Leertaste" = "Close with Space";
 "%lld Objekte (%lld Ordner)" = "%lld items (%lld folders)";
