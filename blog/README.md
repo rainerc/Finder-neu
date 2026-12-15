@@ -13,6 +13,7 @@ Ohne Terminal: Kurzbefehl **„Blog-Editor“** (Kurzbefehle-App, auch in der Me
 - **Links** alle Beiträge mit Datum, Sprache, ⇄ für verknüpfte Übersetzung und „Entwurf“; Suchfeld oben
 - **Neuer Beitrag** legt einen Entwurf mit heutigem Datum an. Adresse (slug) entsteht aus dem Titel, bis man sie selbst ändert; Datei ist immer `posts/<Datum>-<Adresse>.md`. Datum oder Adresse ändern benennt die Datei um (bei veröffentlichten Beiträgen warnt der Editor, weil sich die Adresse ändert)
 - **Sichern** (⌘S) schreibt die Datei. Ungesicherte Änderungen zeigt „ungesichert“; beim Wechseln fragt der Editor nach
+- **Themen**: mit Komma getrennt; darunter stehen die schon benutzten Themen der Sprache zum Anklicken. Themen gelten je Sprache (deutsch „Neuigkeiten“, englisch „News“). Duplizieren übernimmt sie, eine neue Übersetzung nicht
 - **Übersetzung**: Auswahl eines Beitrags der anderen Sprache; der Editor trägt die Verknüpfung in beiden Dateien ein und löst alte Verknüpfungen. **Übersetzung anlegen** öffnet eine neue Fassung in der anderen Sprache, schon verknüpft, mit Titel, Kurzfassung und Text des Originals zum Übersetzen (Adresse folgt dem Titel, bis man sie ändert)
 - **Duplizieren** legt eine Kopie als neuen, noch ungesicherten Entwurf mit heutigem Datum und „(Kopie)“ im Titel an, ohne Verknüpfung
 - **Text** in Markdown mit Knöpfen für Überschrift, fett (⌘B), kursiv (⌘I), Link (⌘K), Listen, Zitat, Code, Trennlinie. Rechts die Vorschau im Stil der Website, darüber die Hinweise von `blog.py` (Gedankenstriche, gerade Anführungszeichen) sowie fehlende Kurzfassung oder Bilder
@@ -26,7 +27,8 @@ Ohne Terminal: Kurzbefehl **„Blog-Editor“** (Kurzbefehle-App, auch in der Me
 ## Von Hand
 
 - Beiträge: `posts/JJJJ-MM-TT-adresse.md`, Bilder: `img/` (im Text `![Beschreibung](img/datei.webp)`)
-- Kopf jedes Beitrags zwischen zwei Zeilen `---`: `title`, `date` (JJJJ-MM-TT), `lang` (de/en), `summary`, optional `slug`, `translation` (slug der anderen Sprachfassung), `draft: true`
+- Kopf jedes Beitrags zwischen zwei Zeilen `---`: `title`, `date` (JJJJ-MM-TT), `lang` (de/en), `summary`, optional `slug`, `translation` (slug der anderen Sprachfassung), `tags` (Themen, mit Komma getrennt), `draft: true`
+- Navigation: Übersichten sind nach Monaten gegliedert, oben stehen Themen und Monate als Links. Jedes Thema hat eine eigene Seite (`blog/tag/<thema>.html`, deutsch `de/blog/tag/<thema>.html`), Beitragsseiten haben oben „← Alle Beiträge“ und unter dem Datum ihre Themen
 - Ein Beitrag erscheint in der Sprache, in der er geschrieben ist; mit `translation` werden zwei Fassungen verknüpft. Die deutsche Übersicht (`/de/blog/`) zeigt dann die deutsche, die englische (`/blog/`) die englische Fassung
 - Erzeugen in den Upload-Ordner: `python3 -I scripts/blog.py website/public` (leert und schreibt nur `blog/` und `de/blog/`), Entwürfe zum Ansehen mit `--entwuerfe`
 - Danach hochladen wie in `docs/VERKAUF.md` → „Website hochladen“

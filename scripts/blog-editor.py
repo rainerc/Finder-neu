@@ -51,7 +51,7 @@ TOKEN = secrets.token_urlsafe(24)
 LOCK = threading.Lock()
 PORT = 8790
 SLUG_RE = re.compile(r'[a-z0-9]+(-[a-z0-9]+)*')
-KNOWN = ('title', 'date', 'lang', 'summary', 'slug', 'translation', 'draft')
+KNOWN = ('title', 'date', 'lang', 'summary', 'slug', 'translation', 'tags', 'draft')
 CONVERT = ('.png', '.jpg', '.jpeg', '.tif', '.tiff', '.heic', '.heif')
 KEEP = ('.webp', '.gif', '.svg', '.avif')
 MAX_WIDTH = 1440  # Textspalte 720 px, doppelt für Retina
@@ -101,7 +101,7 @@ def parse(path):
     return dict(file=path.name, title=meta.get('title', ''), date=meta.get('date', ''),
                 lang=meta.get('lang', ''), summary=meta.get('summary', ''),
                 slug=meta.get('slug') or derived_slug(path.name),
-                translation=meta.get('translation', ''),
+                translation=meta.get('translation', ''), tags=', '.join(blog.split_tags(meta.get('tags'))),
                 draft=meta.get('draft', '').lower() in ('true', 'ja', 'yes', '1'),
                 body=m.group(2).strip('\n'), extra=extra)
 
@@ -114,6 +114,8 @@ def serialize(p):
         lines.append(f'summary: {one_line(p["summary"])}')
     if p.get('translation'):
         lines.append(f'translation: {p["translation"]}')
+    if blog.split_tags(p.get('tags')):
+        lines.append('tags: ' + ', '.join(blog.split_tags(p['tags'])))
     if p.get('draft'):
         lines.append('draft: true')
     lines += p.get('extra') or []
@@ -141,7 +143,7 @@ def all_posts():
 
 
 def summary_of(p):
-    return {k: p.get(k) for k in ('file', 'title', 'date', 'lang', 'slug', 'translation', 'draft', 'summary', 'error')}
+    return {k: p.get(k) for k in ('file', 'title', 'date', 'lang', 'slug', 'translation', 'tags', 'draft', 'summary', 'error')}
 
 
 # ---------- Aktionen ----------
@@ -199,7 +201,7 @@ def api_save(d):
             raise Fehler('Die Übersetzung muss in der anderen Sprache sein.')
 
     p = dict(file=newfile, title=title, date=date, lang=lang, summary=d.get('summary', ''), slug=slug,
-             translation=tr, draft=bool(d.get('draft')), body=d.get('body', ''),
+             translation=tr, tags=d.get('tags', ''), draft=bool(d.get('draft')), body=d.get('body', ''),
              extra=oldp['extra'] if oldp else [])
     POSTS.mkdir(parents=True, exist_ok=True)
     write(p)
@@ -255,16 +257,10 @@ def style_warnings(p):
 
 def api_render(d):
     lang = d.get('lang') if d.get('lang') in blog.UI else 'de'
-    t = blog.UI[lang]
     title = one_line(d.get('title')) or '(ohne Titel)'
-    try:
-        date_text = blog.fmt_date(dt.date.fromisoformat(d.get('date', '')), lang)
-    except ValueError:
-        date_text = d.get('date', '')
     slug = (d.get('slug') or '').strip() or slugify(title)
-    body = (f'<article>\n<h1>{blog.inline(title)}</h1>\n<p class="meta">{date_text}</p>\n'
-            f'{blog.markdown(d.get("body", ""))}\n</article>\n'
-            f'<p class="note"><a href="../{t["index"]}">{t["back"]}</a></p>')
+    body = blog.article_html(dict(lang=lang, title=title, date=d.get('date', ''), body=d.get('body', ''),
+                                  tags=blog.split_tags(d.get('tags'))))
     page = blog.page(lang, title, body, 1, '#', f'blog/{slug}', one_line(d.get('summary')))
     page = page.replace('<head>', '<head>\n<base href="/site/blog/" target="_blank">', 1)
     warnings = style_warnings(d)
@@ -579,6 +575,7 @@ aside .tools{padding:8px;display:flex;gap:6px}aside .tools input{flex:1;min-widt
 .fields label{color:var(--mute);font-size:12px;text-align:right}
 .wide{grid-column:2 / -1}
 .hint{grid-column:2 / -1;color:var(--mute);font-size:12px;margin-top:-4px}.hint.warn{color:var(--warn)}
+.hint a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin:0 2px;cursor:pointer;display:inline-block}.hint a:hover{border-color:var(--amb)}
 input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-width:0}
 input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--amb) 60%,transparent);outline-offset:-1px}
 .toolbar{display:flex;gap:4px;padding:6px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
@@ -632,6 +629,8 @@ footer.zu #log{display:none}
       <label for="draft">Entwurf</label><span><input id="draft" type="checkbox"> <span class="check">nur mit „Entwürfe mitnehmen“</span></span>
       <span></span><span class="hint" id="urlhint"></span>
       <label for="translation">Übersetzung</label><select id="translation" class="wide"></select>
+      <label for="tags">Themen</label><input id="tags" class="wide" placeholder="mit Komma getrennt, z. B. Beta, Funktionen" autocomplete="off">
+      <span></span><span class="hint" id="taghint"></span>
       <label for="summary">Kurzfassung</label><input id="summary" class="wide" placeholder="ein bis zwei Sätze für Übersicht und Feed">
     </div>
     <div class="toolbar">
@@ -702,7 +701,7 @@ function fmtDate(d) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return 
 async function refresh() {
   const j = await api('/api/posts');
   posts = j.posts; images = j.images;
-  renderList(); fillImages(); if (cur) fillTranslations();
+  renderList(); fillImages(); if (cur) { fillTranslations(); fillTagHint(); }
   if (!j.cwebp) log('Hinweis: cwebp nicht gefunden, Bilder werden unverändert übernommen (brew install webp).');
 }
 function setGit(list) {
@@ -747,9 +746,9 @@ function load(p) {
   cur = p;
   $('title').value = p.title; $('date').value = p.date; $('lang').value = p.lang || 'de';
   $('slug').value = p.file ? p.slug : slugify(p.title || ''); $('summary').value = p.summary || ''; $('draft').checked = !!p.draft;
-  $('body').value = p.body || '';
+  $('body').value = p.body || ''; $('tags').value = p.tags || '';
   slugAuto = !p.file;
-  fillTranslations();
+  fillTranslations(); fillTagHint();
   setDirty(false); renderList(); updateHint(); showEditor(true); render();
   $('body').setSelectionRange(0, 0); $('body').scrollTop = 0;
   (p.file ? $('body') : $('title')).focus();
@@ -760,7 +759,7 @@ function showEditor(on) {
 }
 function collect() {
   return {file: cur.file || null, title: $('title').value, date: $('date').value, lang: $('lang').value, slug: $('slug').value.trim(),
-          summary: $('summary').value, translation: $('translation').value, draft: $('draft').checked, body: $('body').value};
+          summary: $('summary').value, tags: $('tags').value, translation: $('translation').value, draft: $('draft').checked, body: $('body').value};
 }
 function setDirty(on) {
   dirty = on;
@@ -779,6 +778,20 @@ function updateHint() {
   } else {
     h.className = 'hint'; h.textContent = `twinpanes.com/blog/${slug || '…'}  ·  Datei blog/posts/${$('date').value || 'JJJJ-MM-TT'}-${slug || '…'}.md`;
   }
+}
+function tagList(s) { return (s || '').split(',').map(x => x.trim()).filter(Boolean); }
+function fillTagHint() {
+  if (!cur) return;
+  const have = new Set(tagList($('tags').value).map(x => x.toLowerCase()));
+  const all = new Map();
+  for (const p of posts) if (p.lang === $('lang').value) for (const x of tagList(p.tags)) all.set(x.toLowerCase(), x);
+  const offer = [...all.values()].filter(x => !have.has(x.toLowerCase())).sort((a, b) => a.localeCompare(b, 'de'));
+  const h = $('taghint');
+  h.innerHTML = offer.length ? 'Vorhanden: ' + offer.map(x => `<a data-tag="${esc(x)}">${esc(x)}</a>`).join('') : '';
+  h.querySelectorAll('a').forEach(a => a.onclick = () => {
+    $('tags').value = [...tagList($('tags').value), a.dataset.tag].join(', ');
+    changed(); fillTagHint();
+  });
 }
 function changed() { setDirty(true); updateHint(); clearTimeout(timer); timer = setTimeout(render, 250); }
 async function render() {
@@ -814,14 +827,14 @@ async function makeTranslation() {
   if (dirty && !(await save())) return;
   const lang = cur.lang === 'de' ? 'en' : 'de';
   log(`Neue ${lang === 'en' ? 'englische' : 'deutsche'} Fassung zu „${cur.title}“: Titel, Kurzfassung und Text sind zum Übersetzen übernommen, die Verknüpfung wird beim Sichern eingetragen.`);
-  load({file: null, title: cur.title, date: cur.date, lang, summary: cur.summary || '', slug: '', translation: cur.slug, draft: true, body: cur.body || ''});
+  load({file: null, title: cur.title, date: cur.date, lang, summary: cur.summary || '', slug: '', translation: cur.slug, tags: '', draft: true, body: cur.body || ''});
   setDirty(true);
 }
 async function duplicate() {
   if (dirty && !(await save())) return;
   log(`Kopie von „${cur.title}“ angelegt, noch nicht gesichert.`);
   load({file: null, title: cur.title + (cur.lang === 'en' ? ' (copy)' : ' (Kopie)'), date: new Date().toLocaleDateString('sv-SE'), lang: cur.lang,
-        summary: cur.summary || '', slug: '', translation: '', draft: true, body: cur.body || ''});
+        summary: cur.summary || '', slug: '', translation: '', tags: cur.tags || '', draft: true, body: cur.body || ''});
   setDirty(true);
 }
 async function del() {
@@ -830,7 +843,7 @@ async function del() {
     const j = await api('/api/delete', {file: cur.file});
     log('In den Papierkorb: ' + j.trash + (j.changed.length ? ' · Verknüpfung entfernt in ' + j.changed.join(', ') : ''));
     cur = null; dirty = false; $('frame').srcdoc = ''; $('warn').textContent = '';
-    for (const id of ['title', 'date', 'slug', 'summary', 'body']) $(id).value = '';
+    for (const id of ['title', 'date', 'slug', 'summary', 'tags', 'body']) $(id).value = '';
     showEditor(false); $('state').textContent = ''; $('urlhint').textContent = '';
     await refresh();
   } catch (e) { fail(e); }
@@ -891,10 +904,11 @@ async function uploadFiles(files) {
 }
 
 // ---------- Ereignisse ----------
-for (const id of ['title', 'date', 'summary', 'body']) $(id).addEventListener('input', changed);
+for (const id of ['title', 'date', 'summary', 'tags', 'body']) $(id).addEventListener('input', changed);
+$('tags').addEventListener('change', fillTagHint);
 $('title').addEventListener('input', () => { if (slugAuto) $('slug').value = slugify($('title').value); updateHint(); });
 $('slug').addEventListener('input', () => { slugAuto = false; changed(); });
-$('lang').addEventListener('change', () => { cur.translation = ''; fillTranslations(); changed(); });
+$('lang').addEventListener('change', () => { cur.translation = ''; fillTranslations(); fillTagHint(); changed(); });
 $('translation').addEventListener('change', () => { cur.translation = $('translation').value; changed(); });
 $('draft').addEventListener('change', changed);
 $('q').addEventListener('input', renderList);

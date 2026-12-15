@@ -16,8 +16,12 @@ Beiträge: blog/posts/*.md im Repo, Kopf zwischen zwei Zeilen "---":
     slug:        adresse-des-beitrags      (optional, sonst aus dem Dateinamen ohne Datum)
     summary:     ein bis zwei Sätze für Übersicht und Feed
     translation: slug der Übersetzung       (optional, verknüpft beide Fassungen)
+    tags:        Thema, anderes Thema       (optional, mit Komma getrennt; je Thema eine Übersichtsseite)
     draft:       true                       (optional, nur mit --entwuerfe erzeugt)
 Bilder liegen in blog/img/ und werden im Text als ![Beschreibung](img/datei.webp) eingebunden.
+
+Übersichten sind nach Monaten gegliedert und haben oben Links zu Themen und Monaten.
+Themenseiten: blog/tag/<thema>.html (englische Übersicht) und de/blog/tag/<thema>.html (deutsche).
 
 Markdown: Absätze, # bis ###, **fett**, *kursiv*, `Code`, [Link](url), ![Bild](img/…),
 Listen mit - oder 1., > Zitat, ```-Codeblöcke, --- als Trennlinie.
@@ -27,6 +31,7 @@ import html
 import re
 import shutil
 import sys
+import unicodedata
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -37,11 +42,11 @@ SITE = 'https://twinpanes.com'
 UI = {
     'de': dict(blog='Blog', title='Blog', intro='Neuigkeiten zu TwinPanes: neue Versionen, Funktionen und Hintergründe.',
                empty='Noch keine Beiträge.', other_lang='Englisch', in_lang='auf Englisch', translation='Diesen Beitrag gibt es auch auf Englisch',
-               back='Alle Beiträge', feed='RSS-Feed', home='de/', months=['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
+               back='Alle Beiträge', feed='RSS-Feed', topics='Themen', period='Zeitraum', tagged='Thema: {}', home='de/', months=['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
                'August', 'September', 'Oktober', 'November', 'Dezember'], index='de/blog/', flag_title='English'),
     'en': dict(blog='Blog', title='Blog', intro='News about TwinPanes: new versions, features and background.',
                empty='No posts yet.', other_lang='German', in_lang='in German', translation='This post is also available in German',
-               back='All posts', feed='RSS feed', home='', months=['January', 'February', 'March', 'April', 'May', 'June', 'July',
+               back='All posts', feed='RSS feed', topics='Topics', period='Archive', tagged='Topic: {}', home='', months=['January', 'February', 'March', 'April', 'May', 'June', 'July',
                'August', 'September', 'October', 'November', 'December'], index='blog/', flag_title='Deutsch'),
 }
 
@@ -72,8 +77,15 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 .meta{color:var(--mute);font-size:15px;margin:0 0 28px}
 .lead{font-size:19px;color:var(--mute);margin:0 0 32px}
 .posts{list-style:none;padding:0;margin:0}.posts li{margin:0;padding:22px 0;border-top:1px solid var(--line)}
-.posts h2{margin:4px 0 6px;font-size:21px}.posts h2 a{text-decoration:none}.posts h2 a:hover{text-decoration:underline}
-.posts p{margin:0;color:var(--mute)}
+.posts h3{margin:4px 0 6px;font-size:21px}.posts h3 a{text-decoration:none}.posts h3 a:hover{text-decoration:underline}
+.posts p{margin:0;color:var(--mute)}.posts .chips{margin-top:8px}
+.month{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:36px 0 0}
+.crumb{margin:0 0 20px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;font-size:13px;line-height:1.6;border:1px solid var(--line);border-radius:999px;padding:0 10px;text-decoration:none;color:var(--mute)}
+a.chip:hover{border-color:var(--amb);color:var(--ink)}.chip.on{border-color:var(--amb);color:var(--ink);font-weight:600}.chip small{opacity:.7;margin-left:4px}
+.filters{margin:0 0 8px;font-size:15px}.filters .chips{margin:0 0 10px}.filters b{color:var(--mute);font-weight:600;margin-right:4px;font-size:14px}
+article .chips{margin:-18px 0 28px}
 .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
 .note{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:16px;margin-top:48px}"""
 
@@ -155,6 +167,24 @@ def markdown(src):
 
 # ---------- Beiträge ----------
 
+def slugify(s):
+    s = s.lower()
+    for a, b in (('ä', 'ae'), ('ö', 'oe'), ('ü', 'ue'), ('ß', 'ss')):
+        s = s.replace(a, b)
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+
+
+def split_tags(value):
+    """'Thema, anderes Thema' -> Liste; doppelte (gleicher slug) fallen weg."""
+    out, seen = [], set()
+    for x in (value or '').split(','):
+        x = ' '.join(x.split())
+        if x and slugify(x) and slugify(x) not in seen:
+            seen.add(slugify(x))
+            out.append(x)
+    return out
+
 def read_post(path):
     text = path.read_text(encoding='utf8')
     m = re.match(r'---\n(.*?)\n---\n(.*)', text, re.S)
@@ -180,6 +210,7 @@ def read_post(path):
     meta['slug'] = slug
     meta['body'] = m.group(2).strip()
     meta['draft'] = meta.get('draft', '').lower() in ('true', 'ja', 'yes', '1')
+    meta['tags'] = split_tags(meta.get('tags'))
     meta['file'] = path.name
     return meta
 
@@ -200,6 +231,74 @@ def check_style(p):
 def fmt_date(d, lang):
     m = UI[lang]['months'][d.month - 1]
     return f'{d.day}. {m} {d.year}' if lang == 'de' else f'{d.day} {m} {d.year}'
+
+
+def chip(text, href=None, count=None, on=False):
+    small = f'<small>{count}</small>' if count is not None else ''
+    cls = 'chip on' if on else 'chip'
+    if href and not on:
+        return f'<a class="{cls}" href="{href}">{html.escape(text)}{small}</a>'
+    return f'<span class="{cls}">{html.escape(text)}{small}</span>'
+
+
+def article_html(p, tr=None):
+    """Inhalt einer Beitragsseite (liegt in blog/, eine Ebene tief); auch für die Vorschau im Editor."""
+    lang, t = p['lang'], UI[p['lang']]
+    index_href = '../' + t['index']
+    tags = ''.join(chip(x, f'{index_href}tag/{slugify(x)}.html') for x in p.get('tags', []))
+    note = f'<p class="note"><a href="{tr["slug"]}.html" hreflang="{tr["lang"]}">{t["translation"]}</a> · ' if tr else '<p class="note">'
+    note += f'<a href="{index_href}">{t["back"]}</a> · <a href="feed.xml">{t["feed"]}</a></p>'
+    try:
+        date = f'<time datetime="{p["date"]}">{fmt_date(dt.date.fromisoformat(p["date"]), lang)}</time>'
+    except ValueError:
+        date = html.escape(p.get('date', ''))
+    return (f'<p class="crumb"><a href="{index_href}">← {t["back"]}</a></p>\n'
+            f'<article>\n<h1>{inline(p["title"])}</h1>\n<p class="meta">{date}</p>\n'
+            + (f'<p class="chips">{tags}</p>\n' if tags else '')
+            + f'{markdown(p["body"])}\n</article>\n{note}')
+
+
+def filters_html(shown, lang, up, active=None):
+    """Themen und Monate der gezeigten Beiträge als Links; up führt zur Website-Wurzel."""
+    t = UI[lang]
+    base = up + t['index']
+    tags, months = {}, {}
+    for p in shown:
+        for x in p['tags']:
+            tags.setdefault(slugify(x), [x, 0])[1] += 1
+        key = p['date'][:7]
+        months[key] = months.get(key, 0) + 1
+    out = []
+    if tags:
+        items = [chip(t['back'], base, on=active is None)] if active else []
+        items += [chip(name, f'{base}tag/{s}.html', n, on=s == active) for s, (name, n) in sorted(tags.items(), key=lambda kv: kv[1][0].casefold())]
+        out.append(f'<p class="chips"><b>{t["topics"]}</b>{"".join(items)}</p>')
+    if months and not active:
+        items = [chip(f'{t["months"][int(k[5:]) - 1]} {k[:4]}', f'#{k}', n) for k, n in months.items()]
+        out.append(f'<p class="chips"><b>{t["period"]}</b>{"".join(items)}</p>')
+    return f'<nav class="filters">{"".join(out)}</nav>' if out else ''
+
+
+def listing_html(shown, lang, up):
+    """Beitragsliste nach Monaten gegliedert."""
+    t = UI[lang]
+    out, month = [], None
+    for p in shown:
+        key = p['date'][:7]
+        if key != month:
+            if month:
+                out.append('</ul>')
+            month = key
+            out.append(f'<h2 class="month" id="{key}">{t["months"][p["date_obj"].month - 1]} {p["date_obj"].year}</h2><ul class="posts">')
+        tag = '' if p['lang'] == lang else f'<span class="tag" lang="{lang}">{t["in_lang"]}</span>'
+        summary = f'<p lang="{p["lang"]}">{inline(p["summary"])}</p>' if p.get('summary') else ''
+        chips = ''.join(chip(x, f'{up}{t["index"]}tag/{slugify(x)}.html') for x in p['tags'])
+        out.append(f'<li><time class="meta" datetime="{p["date"]}">{fmt_date(p["date_obj"], lang)}</time>'
+                   f'<h3 lang="{p["lang"]}"><a href="{up}blog/{p["slug"]}.html">{inline(p["title"])}</a>{tag}</h3>{summary}'
+                   + (f'<p class="chips" lang="{p["lang"]}">{chips}</p>' if chips else '') + '</li>')
+    if month:
+        out.append('</ul>')
+    return ''.join(out) or f'<p>{t["empty"]}</p>'
 
 
 def page(lang, title, body, depth, other_href, canonical, description=''):
@@ -266,13 +365,8 @@ def build(target, with_drafts=False):
     for p in posts:
         lang, t = p['lang'], UI[p['lang']]
         tr = by_slug.get(p.get('translation') or '')
-        index_href = '../' + t['index']
         other_href = f'{tr["slug"]}.html' if tr else '../' + UI['en' if lang == 'de' else 'de']['index']
-        note = f'<p class="note"><a href="{tr["slug"]}.html" hreflang="{tr["lang"]}">{t["translation"]}</a> · ' if tr else '<p class="note">'
-        note += f'<a href="{index_href}">{t["back"]}</a> · <a href="feed.xml">{t["feed"]}</a></p>'
-        body = (f'<article>\n<h1>{inline(p["title"])}</h1>\n'
-                f'<p class="meta"><time datetime="{p["date"]}">{fmt_date(p["date_obj"], lang)}</time></p>\n'
-                f'{markdown(p["body"])}\n</article>\n{note}')
+        body = article_html(p, tr)
         (blog / f'{p["slug"]}.html').write_text(
             page(lang, p['title'], body, 1, other_href, f'blog/{p["slug"]}', p.get('summary', '')), encoding='utf8')
 
@@ -281,16 +375,26 @@ def build(target, with_drafts=False):
         t = UI[lang]
         shown = [p for p in posts if p['lang'] == lang or not (p.get('translation') and by_slug[p['translation']]['lang'] == lang)]
         up = '../' * depth
-        items = []
-        for p in shown:
-            tag = '' if p['lang'] == lang else f'<span class="tag" lang="{lang}">{t["in_lang"]}</span>'
-            summary = f'<p lang="{p["lang"]}">{inline(p["summary"])}</p>' if p.get('summary') else ''
-            items.append(f'<li><time class="meta" datetime="{p["date"]}">{fmt_date(p["date_obj"], lang)}</time>'
-                         f'<h2 lang="{p["lang"]}"><a href="{up}blog/{p["slug"]}.html">{inline(p["title"])}</a>{tag}</h2>{summary}</li>')
-        listing = f'<ul class="posts">{"".join(items)}</ul>' if items else f'<p>{t["empty"]}</p>'
         other_href = up + UI['de' if lang == 'en' else 'en']['index']
-        body = f'<h1>{t["title"]}</h1>\n<p class="lead">{t["intro"]}</p>\n{listing}\n<p class="note"><a href="{up}blog/feed.xml">{t["feed"]}</a></p>'
+        body = (f'<h1>{t["title"]}</h1>\n<p class="lead">{t["intro"]}</p>\n{filters_html(shown, lang, up)}\n'
+                f'{listing_html(shown, lang, up)}\n<p class="note"><a href="{up}blog/feed.xml">{t["feed"]}</a></p>')
         (folder / 'index.html').write_text(page(lang, t['title'], body, depth, other_href, canonical, t['intro']), encoding='utf8')
+
+        # Themenseiten: <Übersicht>/tag/<thema>.html, eine Ebene tiefer
+        names = {}
+        for p in shown:
+            for x in p['tags']:
+                names.setdefault(slugify(x), x)
+        if names:
+            (folder / 'tag').mkdir()
+        tup = up + '../'
+        for s, name in names.items():
+            tagged = [p for p in shown if s in {slugify(x) for x in p['tags']}]
+            title = t['tagged'].format(name)
+            body = (f'<p class="crumb"><a href="../">← {t["back"]}</a></p>\n<h1>{html.escape(title)}</h1>\n'
+                    f'{filters_html(shown, lang, tup, active=s)}\n{listing_html(tagged, lang, tup)}')
+            (folder / 'tag' / f'{s}.html').write_text(
+                page(lang, title, body, depth + 1, tup + UI['de' if lang == 'en' else 'en']['index'], f'{canonical}tag/{s}'), encoding='utf8')
 
     # RSS 2.0 mit allen Beiträgen
     def rfc822(d):
@@ -298,7 +402,8 @@ def build(target, with_drafts=False):
     items = ''.join(
         f'<item><title>{html.escape(p["title"])}</title><link>{SITE}/blog/{p["slug"]}</link>'
         f'<guid isPermaLink="true">{SITE}/blog/{p["slug"]}</guid><pubDate>{rfc822(p["date_obj"])}</pubDate>'
-        f'<description>{html.escape(p.get("summary", ""))}</description></item>' for p in posts[:30])
+        f'<description>{html.escape(p.get("summary", ""))}</description>'
+        + ''.join(f'<category>{html.escape(x)}</category>' for x in p['tags']) + '</item>' for p in posts[:30])
     newest = rfc822(posts[0]['date_obj']) if posts else rfc822(dt.date.today())
     feed = (f'<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0"><channel><title>TwinPanes Blog</title>'
             f'<link>{SITE}/blog/</link><description>{UI["en"]["intro"]} / {UI["de"]["intro"]}</description>'
