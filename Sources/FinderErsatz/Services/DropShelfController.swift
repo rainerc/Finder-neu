@@ -17,9 +17,9 @@ final class DropShelfController: NSObject {
         case shake, drag, off
         var title: String {
             switch self {
-            case .shake: "Beim Schütteln einer gezogenen Datei"
-            case .drag: "Sobald Dateien gezogen werden"
-            case .off: "Nie (nur per Menüleiste)"
+            case .shake: String(localized: "Beim Schütteln einer gezogenen Datei")
+            case .drag: String(localized: "Sobald Dateien gezogen werden")
+            case .off: String(localized: "Nie (nur per Menüleiste)")
             }
         }
     }

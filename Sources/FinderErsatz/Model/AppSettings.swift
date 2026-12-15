@@ -11,9 +11,9 @@ final class AppSettings {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .small: "Klein"
-            case .medium: "Normal"
-            case .large: "Groß"
+            case .small: String(localized: "Klein")
+            case .medium: String(localized: "Normal")
+            case .large: String(localized: "Groß")
             }
         }
         var font: Font {
@@ -37,9 +37,9 @@ final class AppSettings {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .system: "Wie System"
-            case .light: "Hell"
-            case .dark: "Dunkel"
+            case .system: String(localized: "Wie System")
+            case .light: String(localized: "Hell")
+            case .dark: String(localized: "Dunkel")
             }
         }
         var colorScheme: ColorScheme? {

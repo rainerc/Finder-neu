@@ -169,7 +169,7 @@ private struct ShortcutRecorder: View {
         Button {
             isRecording ? stop() : start()
         } label: {
-            Text(isRecording ? "Taste drücken …" : (settings.shortcut(for: action)?.display ?? "–"))
+            Text(isRecording ? String(localized: "Taste drücken …") : (settings.shortcut(for: action)?.display ?? "–"))
                 .monospaced()
                 .frame(minWidth: 110)
         }
