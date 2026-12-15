@@ -368,6 +368,7 @@ struct BrowserCommands: Commands {
             Button("Tastenkürzel-Übersicht") { openHelp(topic: "tastenkuerzel") }
             Button("Erste Schritte") { openHelp(topic: "erste-schritte") }
             Button("Probleme lösen") { openHelp(topic: "probleme") }
+            Button("Versionsverlauf") { openHelp(topic: "versionsverlauf") }
             Divider()
             item(.feedback) { Feedback.compose() }
             item(.problemReport) { ProblemReportWindowController.shared.show() }
