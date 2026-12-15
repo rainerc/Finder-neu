@@ -247,6 +247,33 @@ def api_delete(d):
     return dict(trash=str(target), changed=changed)
 
 
+def api_bulk(d):
+    """Mehrere Beiträge auf einmal: Themen hinzufügen/entfernen, Entwurf setzen/aufheben."""
+    files = [Path(f).name for f in d.get('files') or []]
+    if not files:
+        raise Fehler('Keine Beiträge ausgewählt.')
+    add = blog.split_tags(d.get('add_tags') or '')
+    remove = {blog.slugify(x) for x in d.get('remove_tags') or []}
+    draft = d.get('draft')
+    changed = []
+    for f in files:
+        path = POSTS / f
+        if not path.is_file():
+            raise Fehler(f'{f} gibt es nicht mehr.')
+        p = parse(path)
+        old = blog.split_tags(p['tags'])
+        new = [x for x in old if blog.slugify(x) not in remove]
+        for x in add:
+            if blog.slugify(x) not in {blog.slugify(y) for y in new}:
+                new.append(x)
+        new_draft = p['draft'] if draft is None else bool(draft)
+        if new != old or new_draft != p['draft']:
+            p['tags'], p['draft'] = ', '.join(new), new_draft
+            write(p)
+            changed.append(f)
+    return dict(changed=changed)
+
+
 def style_warnings(p):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -438,7 +465,7 @@ def api_quit(_):
 
 
 SERVER = None
-ROUTES = {'/api/quit': api_quit, '/api/posts': api_posts, '/api/post': api_post, '/api/save': api_save, '/api/delete': api_delete,
+ROUTES = {'/api/quit': api_quit, '/api/bulk': api_bulk, '/api/posts': api_posts, '/api/post': api_post, '/api/save': api_save, '/api/delete': api_delete,
           '/api/render': api_render, '/api/build': api_build, '/api/preview': api_preview, '/api/git': api_git,
           '/api/commit': api_commit, '/api/upload': api_upload}
 
@@ -568,6 +595,12 @@ aside .tools{padding:8px;display:flex;gap:6px}aside .tools input{flex:1;min-widt
 #list .t{font-weight:600}#list .m{color:var(--mute);font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
 .badge{font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:0 6px;text-transform:uppercase}
 .badge.draft{border-color:var(--amb);color:var(--warn)}.badge.err{border-color:var(--red);color:var(--red)}
+[hidden]{display:none!important}
+#bulk{padding:16px 18px;overflow:auto;gap:14px}#bulk h2{margin:0;font-size:18px}
+#bulk ul{margin:0;padding-left:18px;color:var(--mute)}#bulk .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#bulk .row input{flex:1;min-width:180px}#bulk h3{margin:6px 0 0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.tagchip{border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:13px;cursor:pointer;background:var(--panel)}
+.tagchip:hover{border-color:var(--amb)}.tagchip small{color:var(--mute);margin-left:3px}.tagchip.rm:hover{border-color:var(--red);color:var(--red)}
 .edit{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
 .actions{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
 #state{color:var(--mute);font-size:12px}#state.dirty{color:var(--warn);font-weight:600}
@@ -652,6 +685,19 @@ footer.zu #log{display:none}
     </div>
     <textarea id="body" spellcheck="true" placeholder="Text in Markdown. Bilder hierher ziehen oder einsetzen."></textarea>
   </section>
+  <section class="edit" id="bulk" hidden>
+    <h2 id="bulktitle"></h2>
+    <ul id="bulklist"></ul>
+    <h3>Themen hinzufügen</h3>
+    <div class="row"><input id="bulkadd" placeholder="mit Komma getrennt" autocomplete="off"><button id="bulkaddbtn" class="primary">Allen hinzufügen</button></div>
+    <div class="row" id="bulksugg"></div>
+    <h3>Themen entfernen</h3>
+    <div class="row" id="bulkrm"></div>
+    <h3>Entwurf</h3>
+    <div class="row"><button id="bulkdraft">Alle als Entwurf markieren</button><button id="bulkpub">Bei allen „Entwurf“ entfernen</button></div>
+    <h3>Auswahl</h3>
+    <div class="row"><button id="bulkclear">Auswahl aufheben</button><span class="check">⌘-Klick wählt einzeln, ⇧-Klick einen Bereich</span></div>
+  </section>
   <section class="prev">
     <div id="warn"></div>
     <iframe id="frame" title="Vorschau"></iframe>
@@ -661,6 +707,7 @@ footer.zu #log{display:none}
 <script>
 const TOKEN = '__TOKEN__';
 const $ = id => document.getElementById(id);
+let selected = new Set(), anchor = null;
 let posts = [], images = [], git = [], cur = null, dirty = false, slugAuto = false, timer = null;
 
 async function api(path, data) {
@@ -715,14 +762,63 @@ function renderList() {
   for (const p of posts) {
     if (q && !`${p.title} ${p.slug} ${p.summary || ''}`.toLowerCase().includes(q)) continue;
     const li = document.createElement('li');
-    if (cur && cur.file === p.file) li.className = 'active';
+    if (selected.size > 1 ? selected.has(p.file) : cur && cur.file === p.file) li.className = 'active';
     const tr = p.translation ? '<span title="verknüpft mit ' + esc(p.translation) + '">⇄</span>' : '';
+    li.dataset.file = p.file;
     li.innerHTML = `<div class="t">${esc(p.title)}</div><div class="m">${fmtDate(p.date)} <span class="badge">${esc(p.lang)}</span>${tr}` +
       (p.draft ? '<span class="badge draft">Entwurf</span>' : '') + (p.error ? `<span class="badge err" title="${esc(p.error)}">Fehler</span>` : '') + '</div>';
-    li.onclick = () => p.error ? alert(p.error) : openPost(p.file);
+    li.onclick = e => p.error ? alert(p.error) : listClick(p.file, e);
     $('list').append(li);
   }
   if (!$('list').children.length) $('list').innerHTML = '<li class="empty">Keine Beiträge</li>';
+}
+function visibleFiles() { return [...$('list').querySelectorAll('li[data-file]')].map(li => li.dataset.file); }
+function listClick(file, e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) {
+    if (!(selected.size > 1) && !leaveOk()) return;
+    if (!selected.size && cur && cur.file) selected.add(cur.file);
+    if (e.shiftKey && anchor) {
+      const vis = visibleFiles(), a = vis.indexOf(anchor), b = vis.indexOf(file);
+      if (a >= 0 && b >= 0) for (const f of vis.slice(Math.min(a, b), Math.max(a, b) + 1)) selected.add(f);
+    } else {
+      selected.has(file) ? selected.delete(file) : selected.add(file);
+      anchor = file;
+    }
+    if (selected.size > 1) return showBulk();
+    const only = [...selected][0];
+    selected.clear();
+    if (only) { dirty = false; openPost(only); }
+    return;
+  }
+  anchor = file;
+  if (selected.size > 1) { selected.clear(); dirty = false; }
+  openPost(file);
+}
+function showBulk() {
+  cur = null; dirty = false;
+  $('edit').hidden = true; $('bulk').hidden = false;
+  const list = posts.filter(p => selected.has(p.file));
+  $('bulktitle').textContent = `${list.length} Beiträge ausgewählt`;
+  $('bulklist').innerHTML = list.map(p => `<li>${fmtDate(p.date)} · ${esc(p.title)} (${esc(p.lang)})${p.draft ? ' · Entwurf' : ''}</li>`).join('');
+  const inSel = new Map(), langs = new Set(list.map(p => p.lang)), all = new Map();
+  for (const p of list) for (const x of tagList(p.tags)) { const k = x.toLowerCase(); inSel.set(k, [x, (inSel.get(k) || [x, 0])[1] + 1]); }
+  for (const p of posts) if (langs.has(p.lang)) for (const x of tagList(p.tags)) all.set(x.toLowerCase(), x);
+  const byName = (a, b) => a.localeCompare(b, 'de');
+  $('bulkrm').innerHTML = inSel.size ? [...inSel.values()].sort((a, b) => byName(a[0], b[0])).map(([x, n]) => `<span class="tagchip rm" data-tag="${esc(x)}" title="bei allen ausgewählten entfernen">${esc(x)}<small>${n}</small> ×</span>`).join('') : '<span class="check">Die Auswahl hat keine Themen.</span>';
+  $('bulksugg').innerHTML = all.size ? '<span class="check">Vorhanden:</span>' + [...all.values()].sort(byName).map(x => `<span class="tagchip" data-tag="${esc(x)}">${esc(x)}</span>`).join('') : '';
+  $('bulksugg').querySelectorAll('[data-tag]').forEach(c => c.onclick = () => { $('bulkadd').value = [...tagList($('bulkadd').value), c.dataset.tag].join(', '); });
+  $('bulkrm').querySelectorAll('[data-tag]').forEach(c => c.onclick = () => bulk({remove_tags: [c.dataset.tag]}, `Thema „${c.dataset.tag}“ entfernt`));
+  $('frame').srcdoc = ''; $('warn').className = ''; $('warn').textContent = 'Mehrere Beiträge ausgewählt, keine Vorschau.';
+  renderList();
+}
+function hideBulk() { $('bulk').hidden = true; $('edit').hidden = false; }
+async function bulk(change, what) {
+  try {
+    const j = await api('/api/bulk', Object.assign({files: [...selected]}, change));
+    log(`${what}: ${j.changed.length} von ${selected.size} Beiträgen geändert` + (j.changed.length ? ' (' + j.changed.join(', ') + ')' : ''));
+    await refresh();
+    showBulk();
+  } catch (e) { fail(e); }
 }
 function fillImages() {
   $('images').innerHTML = '<option value="">Vorhandenes Bild …</option>' + images.map(n => `<option>${esc(n)}</option>`).join('');
@@ -740,9 +836,14 @@ function fillTranslations() {
 function leaveOk() { return !dirty || confirm(`Ungesicherte Änderungen an „${$('title').value || 'neuer Beitrag'}“ verwerfen?`); }
 async function openPost(file) {
   if (!leaveOk()) return;
-  try { load(await api('/api/post', {file})); } catch (e) { fail(e); }
+  try {
+    const p = await api('/api/post', {file});
+    if (selected.size > 1) return;  // inzwischen Mehrfachauswahl
+    load(p);
+  } catch (e) { fail(e); }
 }
 function load(p) {
+  hideBulk();
   cur = p;
   $('title').value = p.title; $('date').value = p.date; $('lang').value = p.lang || 'de';
   $('slug').value = p.file ? p.slug : slugify(p.title || ''); $('summary').value = p.summary || ''; $('draft').checked = !!p.draft;
@@ -912,7 +1013,12 @@ $('lang').addEventListener('change', () => { cur.translation = ''; fillTranslati
 $('translation').addEventListener('change', () => { cur.translation = $('translation').value; changed(); });
 $('draft').addEventListener('change', changed);
 $('q').addEventListener('input', renderList);
-$('new').onclick = newPost;
+$('new').onclick = () => { if (selected.size > 1) { selected.clear(); dirty = false; } newPost(); };
+$('bulkaddbtn').onclick = () => { const v = $('bulkadd').value.trim(); if (v) { bulk({add_tags: v}, `Themen „${v}“ hinzugefügt`); $('bulkadd').value = ''; } };
+$('bulkadd').addEventListener('keydown', e => { if (e.key === 'Enter') $('bulkaddbtn').click(); });
+$('bulkdraft').onclick = () => bulk({draft: true}, 'Als Entwurf markiert');
+$('bulkpub').onclick = () => bulk({draft: false}, '„Entwurf“ entfernt');
+$('bulkclear').onclick = () => { selected.clear(); hideBulk(); showEditor(false); $('warn').textContent = ''; renderList(); };
 $('save').onclick = save;
 $('mktr').onclick = makeTranslation;
 $('dup').onclick = duplicate;
