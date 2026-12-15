@@ -263,6 +263,9 @@
 "Abbrechen" = "Cancel";
 "Zuklappen (⌥ mit Unterordnern)" = "Collapse (⌥ with subfolders)";
 "Aufklappen (⌥ mit Unterordnern)" = "Expand (⌥ with subfolders)";
+"Von Git ignorierte Objekte ausblenden" = "Hide Git-Ignored Items";
+"In Git-Projekten: Objekte, die die .gitignore ausschließt (z. B. __pycache__), nicht anzeigen. Sonst erscheinen sie kursiv mit „I“. Unabhängig von unsichtbaren Dateien." = "In Git projects, don't show items excluded by .gitignore (e.g. __pycache__). Otherwise they appear in italics with an “I”. Independent of invisible files.";
+"Von Git ignoriert" = "Ignored by Git";
 "Ordner zuerst anzeigen" = "Show Folders First";
 "Ordner vor den Dateien anzeigen (sonst gemischt einsortiert)" = "Show folders before files (otherwise sorted together)";
 "„%@“ lässt sich nicht aufklappen: %@" = "“%@” can’t be expanded: %@";

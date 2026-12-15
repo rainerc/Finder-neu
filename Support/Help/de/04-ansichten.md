@@ -30,7 +30,7 @@ Zeigt den aktuellen Ordner als Baum. Ein Klick auf einen Ordner zeigt ihn im **a
 - **Unsichtbare Dateien** ein/aus: {{key:toggleHidden}}
 - **Ordner zuerst** oder gemischt einsortiert: Menü Darstellung bzw. Einstellungen.
 - **Ordnergrößen**: werden im Hintergrund berechnet (nur auf lokalen Laufwerken). Pakete wie Apps oder Datenbanken zeigen immer ihre volle Größe.
-- **Git-Status**: In Git-Projekten zeigt die Liste geänderte (M), neue (U/A), umbenannte (R) und ignorierte Dateien farbig; der Ordnertitel nennt Branch und Anzahl Änderungen.
+- **Git-Status**: In Git-Projekten zeigt die Liste geänderte (M), neue (U/A), umbenannte (R) und ignorierte Dateien farbig; der Ordnertitel nennt Branch und Anzahl Änderungen. **Kursiv mit „I“** sind Objekte, die die `.gitignore` des Projekts ausschließt (z. B. `__pycache__`) – das sind normale Dateien, keine unsichtbaren (die erscheinen als ganze Zeile abgeblendet); „Unsichtbare Dateien“ ändert daran nichts. Ausblenden lassen sie sich mit {{key:hideGitIgnored}} (Menü Darstellung, auch in den Einstellungen).
 
 ## Filtern
 

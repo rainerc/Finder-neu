@@ -30,7 +30,7 @@ Shows the current folder as a tree. Clicking a folder shows it in the **other** 
 - **Hidden files** on/off: {{key:toggleHidden}}
 - **Folders first** or mixed in: View menu or Settings.
 - **Folder sizes** are calculated in the background (local drives only). Packages such as apps or databases always show their full size.
-- **Git status**: in Git projects the list colors modified (M), new (U/A), renamed (R) and ignored files; the pane title shows the branch and the number of changes.
+- **Git status**: in Git projects the list colors modified (M), new (U/A), renamed (R) and ignored files; the pane title shows the branch and the number of changes. **Italic with an “I”** are items excluded by the project’s `.gitignore` (e.g. `__pycache__`) – ordinary files, not invisible ones (those appear as a faded row), so “Invisible files” doesn’t affect them. Hide them with {{key:hideGitIgnored}} (View menu, also in Settings).
 
 ## Filtering
 

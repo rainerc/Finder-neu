@@ -102,6 +102,8 @@ private struct AppearanceSettings: View {
             Toggle("Leertaste auf Ordnern: Quick Look statt schneller Vorschau", isOn: $settings.folderPreviewUsesQuickLook)
                 .help("Quick-Look-Erweiterungen wie XRay durchsuchen den ganzen Ordnerbaum – bei großen Ordnern dauert das. ⇧-Leertaste oder ⌘Y öffnen Quick Look immer.")
             Toggle("Ordner vor den Dateien anzeigen (sonst gemischt einsortiert)", isOn: $settings.foldersFirst)
+            Toggle("Von Git ignorierte Objekte ausblenden", isOn: $settings.hideGitIgnored)
+                .help("In Git-Projekten: Objekte, die die .gitignore ausschließt (z. B. __pycache__), nicht anzeigen. Sonst erscheinen sie kursiv mit „I“. Unabhängig von unsichtbaren Dateien.")
             Toggle("Beim Start Fenster und Tabs wie beim Beenden wiederherstellen", isOn: $settings.restoreLastSession)
             Toggle("Ordnergrößen berechnen", isOn: $settings.calculateFolderSizes)
                 .help("Größe von Ordnern in der Liste anzeigen (im Hintergrund, nur auf lokalen Laufwerken)")

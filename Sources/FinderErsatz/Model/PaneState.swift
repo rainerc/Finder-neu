@@ -214,6 +214,9 @@ final class PaneState: Identifiable {
     private func applyQuickFilter() {
         let text = quickFilter.trimmingCharacters(in: .whitespaces)
         var base = onlySelectedIDs.map { ids in allItems.filter { ids.contains($0.id) } } ?? allItems
+        if UserDefaults.standard.bool(forKey: AppSettings.hideGitIgnoredKey) {
+            base.removeAll { $0.gitStatus == .ignored }
+        }
         if !expandedFolders.isEmpty, canExpandFolders {
             base = flattened(base, depth: 0)
             let visible = Set(base.map(\.id))

@@ -102,6 +102,14 @@ final class AppSettings {
         }
     }
     static let foldersFirstKey = "foldersFirst"
+    /// Von Git ignorierte Objekte (.gitignore) in der Liste ausblenden – unabhängig von unsichtbaren Dateien
+    var hideGitIgnored: Bool {
+        didSet {
+            defaults.set(hideGitIgnored, forKey: Self.hideGitIgnoredKey)
+            onSortSettingChanged?()
+        }
+    }
+    static let hideGitIgnoredKey = "hideGitIgnored"
     @ObservationIgnored var onSortSettingChanged: (() -> Void)?
     /// Eigene Tastenkürzel; fehlt ein Eintrag, gilt der Standard. `nil`-Wert = bewusst ohne Kürzel.
     private(set) var customShortcuts: [ShortcutAction: Shortcut?] = [:]
@@ -125,6 +133,7 @@ final class AppSettings {
         showDropStack = defaults.object(forKey: "showDropStack") as? Bool ?? true
         folderPreviewUsesQuickLook = defaults.bool(forKey: "folderPreviewUsesQuickLook")
         foldersFirst = defaults.object(forKey: Self.foldersFirstKey) as? Bool ?? true
+        hideGitIgnored = defaults.bool(forKey: Self.hideGitIgnoredKey)
         restoreLastSession = defaults.object(forKey: Self.restoreLastSessionKey) as? Bool ?? true
         if let data = defaults.data(forKey: "customShortcuts"),
            let stored = try? JSONDecoder().decode([String: Shortcut?].self, from: data) {

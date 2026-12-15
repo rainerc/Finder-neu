@@ -307,6 +307,7 @@ struct BrowserCommands: Commands {
             Divider()
             item(.toggleHidden) { browser.activePane.toggleHidden() }
             toggle(.foldersFirst, isOn: Bindable(browser.settings).foldersFirst)
+            toggle(.hideGitIgnored, isOn: Bindable(browser.settings).hideGitIgnored)
             item(.quickFilter) {
                 let pane = browser.activePane
                 if pane.isQuickFilterVisible { pane.closeQuickFilter() } else { pane.isQuickFilterVisible = true }

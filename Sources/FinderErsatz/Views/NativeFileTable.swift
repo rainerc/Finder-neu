@@ -676,15 +676,22 @@ final class NameCellView: NSTableCellView {
         icon.image = IconCache.icon(for: item.url)
         self.iconSize = iconSize
         if nameLabel.stringValue != item.name { nameLabel.stringValue = item.name }
-        if nameLabel.font != font { nameLabel.font = font }
+        // Von Git ignoriert: Name kursiv in Zweitfarbe, Symbol voll – unsichtbare Dateien sind dagegen
+        // als ganze Zeile abgeblendet (alphaValue im Coordinator). So lassen sich beide unterscheiden.
+        let ignored = item.gitStatus == .ignored
+        let shownFont = ignored ? NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask) : font
+        if nameLabel.font != shownFont { nameLabel.font = shownFont }
         nameLabel.textColor = item.isBrowsableFolder ? (folderColor ?? .labelColor) : .labelColor
+        let tip = ignored ? String(localized: "Von Git ignoriert") : nil
+        toolTip = tip
+        nameLabel.toolTip = tip
         if let git = item.gitStatus {
             let color = Self.color(for: git)
             gitLabel.stringValue = git.letter
             gitLabel.textColor = color
-            gitLabel.toolTip = "Git: \(git.title)"
+            gitLabel.toolTip = tip ?? "Git: \(git.title)"
             gitLabel.isHidden = false
-            if git == .ignored { nameLabel.textColor = .tertiaryLabelColor } else { nameLabel.textColor = color }
+            nameLabel.textColor = ignored ? .secondaryLabelColor : color
         } else if !gitLabel.isHidden {
             gitLabel.isHidden = true
         }
@@ -826,7 +833,7 @@ extension NameCellView {
         case .modified, .renamed: .systemOrange
         case .added, .untracked: .systemGreen
         case .deleted, .conflicted: .systemRed
-        case .ignored: .tertiaryLabelColor
+        case .ignored: .secondaryLabelColor
         }
     }
 }

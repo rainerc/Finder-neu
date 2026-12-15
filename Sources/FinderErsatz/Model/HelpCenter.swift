@@ -344,7 +344,7 @@ final class HelpCenter {
                                    .saveWorkspace, .manageWorkspaces]),
         ("Vergleichen und Aufräumen", [.compareFolders, .markDifferences, .compareFiles, .findDuplicates, .sizeBrowser, .actionLog]),
         ("Ansicht", [.viewList, .viewBrief, .viewIcons, .viewColumns, .viewGallery, .viewTree, .toggleSidebar, .toggleInspector,
-                     .togglePanePreview, .toggleHidden, .foldersFirst, .quickFilter, .branchView, .showOnlySelected, .reload]),
+                     .togglePanePreview, .toggleHidden, .foldersFirst, .hideGitIgnored, .quickFilter, .branchView, .showOnlySelected, .reload]),
         ("Leisten und Ablagen", [.toggleButtonBar, .toggleDropStack, .toggleDropShelf, .addToDropStack, .commandLine]),
         ("Weitere", [.reveal, .terminal]),
     ]
