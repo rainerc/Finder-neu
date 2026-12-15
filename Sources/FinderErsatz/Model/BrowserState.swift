@@ -114,7 +114,7 @@ final class BrowserState {
             (debugNoVSplit, "ohne VSplitView"),
         ]
         let active = flags.filter { $0.0 }.map { $0.1 }
-        return active.isEmpty ? "keine" : active.joined(separator: ", ")
+        return active.isEmpty ? String(localized: "keine") : active.joined(separator: ", ")
     }
 
     /// Mindestbreite des Fensterinhalts (Seitenleiste + 500 + Vorschau-Spalte), gesetzt von `MainSplitViewController`.
@@ -257,7 +257,7 @@ final class BrowserState {
         let pane = activePane
         let sources = pane.selectedItems.map(\.url)
         guard !sources.isEmpty else { return }
-        let name = sources.count == 1 ? "\(sources[0].lastPathComponent).zip" : "Archiv.zip"
+        let name = sources.count == 1 ? "\(sources[0].lastPathComponent).zip" : String(localized: "Archiv") + ".zip"
         let archive = FileService.uniqueURL(for: name, in: pane.currentURL)
         operations.enqueue(title: String(localized: "Komprimieren: \(archive.lastPathComponent)"), onSuccess: {
             pane.reload()
@@ -462,8 +462,8 @@ final class BrowserState {
         operations.enqueue(title: title, items: items, onSuccess: { [weak self] in
             let moved = items.filter(\.move).map { (from: $0.source, to: $0.destination) }
             let created = items.filter { !$0.move }.map(\.destination)
-            if !moved.isEmpty { self?.recordUndo(.moved(moved), logTitle: "\(title) – bewegt (\(moved.count))") }
-            if !created.isEmpty { self?.recordUndo(.created(created), logTitle: "\(title) – kopiert (\(created.count))") }
+            if !moved.isEmpty { self?.recordUndo(.moved(moved), logTitle: String(localized: "\(title) – bewegt (\(moved.count))")) }
+            if !created.isEmpty { self?.recordUndo(.created(created), logTitle: String(localized: "\(title) – kopiert (\(created.count))")) }
         })
     }
 
@@ -620,7 +620,7 @@ final class BrowserState {
             return TransferItem(source: source, destination: destination, move: move)
         }.filter { $0.source.normalizedFileURL != $0.destination.normalizedFileURL }
         guard !items.isEmpty else { return }
-        enqueue(title: move ? "Bewegen nach „\(folder.lastPathComponent)“" : "Einsetzen in „\(folder.lastPathComponent)“", items: items)
+        enqueue(title: move ? String(localized: "Bewegen nach „\(folder.lastPathComponent)“") : String(localized: "Einsetzen in „\(folder.lastPathComponent)“"), items: items)
     }
 
     /// ⌥⌘C: Pfade der Auswahl (oder des Ordners) als Text kopieren.
@@ -766,7 +766,7 @@ final class BrowserState {
         let panel = NSOpenPanel()
         panel.directoryURL = URL(filePath: "/Applications")
         panel.allowedContentTypes = [.application]
-        panel.prompt = "Öffnen"
+        panel.prompt = String(localized: "Öffnen")
         if panel.runModal() == .OK, let app = panel.url { open(urls, with: app) }
     }
 
@@ -1048,7 +1048,7 @@ final class BrowserState {
         guard let query = saveSearchQuery else { return }
         saveSearchQuery = nil
         let name = saveSearchName.trimmingCharacters(in: .whitespaces)
-        smartFolders.add(name: name.isEmpty ? "Suche" : name, query: query)
+        smartFolders.add(name: name.isEmpty ? String(localized: "Suche") : name, query: query)
     }
 
     /// Hilfe → „Such-Diagnose kopieren“: aktuelle/letzte Suche, mdfind-Aufruf, Protokoll, gesicherte intelligente Ordner.

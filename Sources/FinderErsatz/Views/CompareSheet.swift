@@ -145,9 +145,9 @@ struct CompareSheet: View {
         }
         .overlay {
             if !isRunning && visibleEntries.isEmpty {
-                ContentUnavailableView(entries.isEmpty ? "Keine Objekte" : "Keine Unterschiede",
+                ContentUnavailableView(entries.isEmpty ? String(localized: "Keine Objekte") : String(localized: "Keine Unterschiede"),
                                        systemImage: "checkmark.circle",
-                                       description: Text(entries.isEmpty ? "Beide Ordner sind leer." : "Die Ordner stimmen überein."))
+                                       description: Text(entries.isEmpty ? String(localized: "Beide Ordner sind leer.") : String(localized: "Die Ordner stimmen überein.")))
             }
         }
         .contextMenu(forSelectionType: CompareEntry.ID.self) { ids in
@@ -176,7 +176,7 @@ struct CompareSheet: View {
             let chosen = selection.isEmpty ? visibleEntries : selectedEntries
             Button("Nach rechts kopieren", systemImage: "arrow.right") { askCopy(chosen, toRight: true) }
                 .disabled(isRunning || !chosen.contains { $0.left != nil && $0.status != .same })
-                .help(selection.isEmpty ? "Alles, was links vorhanden und rechts fehlt oder anders ist" : "Ausgewählte Zeilen")
+                .help(selection.isEmpty ? String(localized: "Alles, was links vorhanden und rechts fehlt oder anders ist") : String(localized: "Ausgewählte Zeilen"))
             Button("Nach links kopieren", systemImage: "arrow.left") { askCopy(chosen, toRight: false) }
                 .disabled(isRunning || !chosen.contains { $0.right != nil && $0.status != .same })
             Button("Synchronisieren …", systemImage: "arrow.left.arrow.right") { askSync(chosen) }
@@ -192,7 +192,7 @@ struct CompareSheet: View {
     private func sideText(_ side: CompareEntry.Side?) -> some View {
         Group {
             if let side {
-                Text(side.isDirectory ? "Ordner" : side.size.formatted(.byteCount(style: .file)))
+                Text(side.isDirectory ? String(localized: "Ordner") : side.size.formatted(.byteCount(style: .file)))
                     + Text("  ")
                     + Text(side.modified.formatted(date: .numeric, time: .shortened)).foregroundStyle(.secondary)
             } else {
@@ -227,16 +227,16 @@ struct CompareSheet: View {
         let candidates = chosen.filter { $0.status != .same && (toRight ? $0.left : $0.right) != nil }
         guard !candidates.isEmpty else { return }
         let replacing = candidates.filter { (toRight ? $0.right : $0.left) != nil }.count
-        let direction = toRight ? "nach rechts" : "nach links"
-        var message = "\(candidates.count) Objekt(e) werden \(direction) kopiert."
+        let direction = toRight ? String(localized: "nach rechts") : String(localized: "nach links")
+        var message = String(localized: "\(candidates.count) Objekt(e) werden \(direction) kopiert.")
         if replacing > 0 {
-            message += " \(replacing) davon ersetzen ein vorhandenes Objekt – die alte Version kommt in den Papierkorb."
+            message += String(localized: " \(replacing) davon ersetzen ein vorhandenes Objekt – die alte Version kommt in den Papierkorb.")
         }
         let older = candidates.filter { $0.status == (toRight ? .rightNewer : .leftNewer) }.count
         if older > 0 {
-            message += " Achtung: Bei \(older) Objekt(en) ist die Zielseite neuer."
+            message += String(localized: " Achtung: Bei \(older) Objekt(en) ist die Zielseite neuer.")
         }
-        pendingCopy = PendingCopy(title: "\(candidates.count) Objekt(e) \(direction) kopieren?", message: message,
+        pendingCopy = PendingCopy(title: String(localized: "\(candidates.count) Objekt(e) \(direction) kopieren?"), message: message,
                                   toRight: toRight ? candidates : [], toLeft: toRight ? [] : candidates)
     }
 
@@ -245,11 +245,11 @@ struct CompareSheet: View {
         let toLeft = chosen.filter { $0.status.syncDirectionToRight == false }
         let unclear = chosen.filter { $0.status == .different }.count
         guard !toRight.isEmpty || !toLeft.isEmpty else { return }
-        var message = "Nach rechts: \(toRight.count), nach links: \(toLeft.count). Ersetzte Objekte kommen in den Papierkorb."
+        var message = String(localized: "Nach rechts: \(toRight.count), nach links: \(toLeft.count). Ersetzte Objekte kommen in den Papierkorb.")
         if unclear > 0 {
-            message += " \(unclear) Objekt(e) mit gleichem Datum, aber anderem Inhalt bleiben unverändert – bitte einzeln entscheiden."
+            message += String(localized: " \(unclear) Objekt(e) mit gleichem Datum, aber anderem Inhalt bleiben unverändert – bitte einzeln entscheiden.")
         }
-        pendingCopy = PendingCopy(title: "Ordner synchronisieren?", message: message, toRight: toRight, toLeft: toLeft)
+        pendingCopy = PendingCopy(title: String(localized: "Ordner synchronisieren?"), message: message, toRight: toRight, toLeft: toLeft)
     }
 
     private func perform(_ pending: PendingCopy) {

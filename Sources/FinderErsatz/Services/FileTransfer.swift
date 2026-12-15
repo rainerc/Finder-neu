@@ -32,7 +32,7 @@ enum FileTransfer {
             try Task.checkCancellation()
             if item.destination.path.hasPrefix(item.source.path + "/") {
                 throw CocoaError(.fileWriteInvalidFileName, userInfo: [
-                    NSLocalizedDescriptionKey: "„\(item.source.lastPathComponent)“ kann nicht in sich selbst kopiert werden.",
+                    NSLocalizedDescriptionKey: String(localized: "„\(item.source.lastPathComponent)“ kann nicht in sich selbst kopiert werden."),
                 ])
             }
             let log = TransferLog.shared

@@ -105,7 +105,7 @@ struct InfoSheet: View {
 
     private var sizeText: String {
         if item.isDirectory {
-            guard let folderSize else { return "Wird berechnet …" }
+            guard let folderSize else { return String(localized: "Wird berechnet …") }
             return "\(folderSize.formatted(.byteCount(style: .file))) (\(folderSize.formatted()) Byte)"
         }
         return "\(item.size.formatted(.byteCount(style: .file))) (\(item.size.formatted()) Byte)"

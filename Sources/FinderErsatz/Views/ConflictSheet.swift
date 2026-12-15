@@ -54,8 +54,8 @@ struct ConflictSheet: View {
     var body: some View {
         let conflicts = conflicts
         VStack(alignment: .leading, spacing: 12) {
-            Text(conflicts.count == 1 ? "„\(conflicts[0].item.destination.lastPathComponent)“ ist im Ziel bereits vorhanden"
-                                      : "\(conflicts.count) Objekte sind im Ziel bereits vorhanden")
+            Text(conflicts.count == 1 ? String(localized: "„\(conflicts[0].item.destination.lastPathComponent)“ ist im Ziel bereits vorhanden")
+                                      : String(localized: "\(conflicts.count) Objekte sind im Ziel bereits vorhanden"))
                 .font(.headline)
             Text(request.title).font(.caption).foregroundStyle(.secondary)
 
@@ -107,12 +107,12 @@ struct ConflictSheet: View {
 
     private func row(_ conflict: Conflict) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            side(conflict.source, title: "Neu", url: conflict.item.source,
-                 badge: conflict.sameDate ? nil : (conflict.targetIsOlder ? "neuer" : "älter"),
+            side(conflict.source, title: String(localized: "Neu"), url: conflict.item.source,
+                 badge: conflict.sameDate ? nil : (conflict.targetIsOlder ? String(localized: "neuer") : String(localized: "älter")),
                  badgeColor: conflict.targetIsOlder ? .green : .orange)
             Image(systemName: "arrow.right").foregroundStyle(.secondary)
-            side(conflict.target, title: "Vorhanden", url: conflict.item.destination,
-                 badge: conflict.sameDate ? (conflict.source.size == conflict.target.size ? "gleich" : "gleiches Datum") : nil,
+            side(conflict.target, title: String(localized: "Vorhanden"), url: conflict.item.destination,
+                 badge: conflict.sameDate ? (conflict.source.size == conflict.target.size ? String(localized: "gleich") : String(localized: "gleiches Datum")) : nil,
                  badgeColor: .secondary)
             Spacer(minLength: 8)
             Picker("", selection: Binding(
@@ -156,7 +156,7 @@ struct ConflictSheet: View {
                     }
                 }
                 Text(url.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                Text(info.isDirectory ? "Ordner" : info.size.formatted(.byteCount(style: .file)))
+                Text(info.isDirectory ? String(localized: "Ordner") : info.size.formatted(.byteCount(style: .file)))
                     .font(.caption).foregroundStyle(.secondary)
                 Text(info.modified.formatted(date: .numeric, time: .shortened))
                     .font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -178,8 +178,8 @@ struct ConflictSheet: View {
         let keep = conflicts.filter { choices[$0.id] == .keepBoth }.count
         let skip = conflicts.count - replace - keep
         let others = request.items.count - conflicts.count
-        var parts = ["\(replace) ersetzen", "\(skip) überspringen", "\(keep) beide behalten"]
-        if others > 0 { parts.append("\(others) ohne Konflikt") }
-        return parts.joined(separator: " · ") + ". Ersetzte Objekte kommen in den Papierkorb."
+        var parts = [String(localized: "\(replace) ersetzen"), String(localized: "\(skip) überspringen"), String(localized: "\(keep) beide behalten")]
+        if others > 0 { parts.append(String(localized: "\(others) ohne Konflikt")) }
+        return parts.joined(separator: " · ") + String(localized: ". Ersetzte Objekte kommen in den Papierkorb.")
     }
 }

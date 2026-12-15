@@ -7,9 +7,9 @@ struct CompareOptions: Sendable, Equatable, Hashable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .dateAndSize: "Datum und Größe"
-            case .size: "Nur Größe"
-            case .content: "Inhalt (Byte für Byte)"
+            case .dateAndSize: String(localized: "Datum und Größe")
+            case .size: String(localized: "Nur Größe")
+            case .content: String(localized: "Inhalt (Byte für Byte)")
             }
         }
     }
@@ -26,12 +26,12 @@ struct CompareEntry: Identifiable, Sendable, Hashable {
 
         var title: String {
             switch self {
-            case .leftOnly: "nur links"
-            case .rightOnly: "nur rechts"
-            case .leftNewer: "links neuer"
-            case .rightNewer: "rechts neuer"
-            case .different: "unterschiedlich"
-            case .same: "gleich"
+            case .leftOnly: String(localized: "nur links")
+            case .rightOnly: String(localized: "nur rechts")
+            case .leftNewer: String(localized: "links neuer")
+            case .rightNewer: String(localized: "rechts neuer")
+            case .different: String(localized: "unterschiedlich")
+            case .same: String(localized: "gleich")
             }
         }
 

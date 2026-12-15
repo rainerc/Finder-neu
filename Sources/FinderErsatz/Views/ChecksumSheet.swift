@@ -39,7 +39,7 @@ struct ChecksumSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(verifyFile != nil ? "Prüfsummen prüfen: \(verifyFile!.lastPathComponent)" : "Prüfsummen")
+                Text(verifyFile != nil ? String(localized: "Prüfsummen prüfen: \(verifyFile!.lastPathComponent)") : String(localized: "Prüfsummen"))
                     .font(.headline)
                 Spacer()
                 if verifyFile == nil {
@@ -140,20 +140,20 @@ struct ChecksumSheet: View {
         let wanted = compareText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !wanted.isEmpty else { return nil }
         if let row = rows.first(where: { $0.hash == wanted }) {
-            return (true, "Stimmt überein: \(row.name)")
+            return (true, String(localized: "Stimmt überein: \(row.name)"))
         }
         if let other = Checksum.Algorithm(hexLength: wanted.count), other != algorithm {
-            return (false, "Das sieht nach \(other.title) aus – oben das Verfahren umstellen")
+            return (false, String(localized: "Das sieht nach \(other.title) aus – oben das Verfahren umstellen"))
         }
-        return (false, "Keine Datei hat diese Prüfsumme")
+        return (false, String(localized: "Keine Datei hat diese Prüfsumme"))
     }
 
     private var verifySummary: String {
         let ok = rows.filter { $0.status == .ok }.count
         let bad = rows.filter { $0.status == .mismatch }.count
         let errors = rows.filter { $0.status == .error }.count
-        if rows.isEmpty { return isRunning ? "" : "Keine Einträge in der Datei erkannt." }
-        return "\(ok) in Ordnung · \(bad) abweichend · \(errors) fehlend/unlesbar"
+        if rows.isEmpty { return isRunning ? "" : String(localized: "Keine Einträge in der Datei erkannt.") }
+        return String(localized: "\(ok) in Ordnung · \(bad) abweichend · \(errors) fehlend/unlesbar")
     }
 
     // MARK: Berechnen
@@ -181,7 +181,7 @@ struct ChecksumSheet: View {
 
     private func verify(_ file: URL) async {
         guard let text = (try? String(contentsOf: file, encoding: .utf8)) ?? (try? String(contentsOf: file, encoding: .isoLatin1)) else {
-            rows = [Row(name: file.lastPathComponent, error: "Datei nicht lesbar")]
+            rows = [Row(name: file.lastPathComponent, error: String(localized: "Datei nicht lesbar"))]
             return
         }
         let entries = Checksum.parse(text, fallback: Checksum.Algorithm(rawValue: file.pathExtension.lowercased()))
@@ -195,7 +195,7 @@ struct ChecksumSheet: View {
             if Task.isCancelled { return }
             switch result {
             case .success(let hash): rows[index].hash = hash
-            case .failure: rows[index].error = "fehlt oder nicht lesbar"
+            case .failure: rows[index].error = String(localized: "fehlt oder nicht lesbar")
             }
         }
     }

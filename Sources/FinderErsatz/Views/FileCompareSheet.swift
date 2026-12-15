@@ -94,7 +94,7 @@ struct FileCompareSheet: View {
         case let .message(text):
             ContentUnavailableView("Kein Textvergleich möglich", systemImage: "doc.questionmark", description: Text(text))
         case let .binary(equal):
-            ContentUnavailableView(equal ? "Dateien sind gleich" : "Dateien unterscheiden sich",
+            ContentUnavailableView(equal ? String(localized: "Dateien sind gleich") : String(localized: "Dateien unterscheiden sich"),
                                    systemImage: equal ? "checkmark.circle" : "xmark.circle",
                                    description: Text("Mindestens eine Datei ist keine Textdatei – Byte für Byte verglichen."))
         case let .text(result):

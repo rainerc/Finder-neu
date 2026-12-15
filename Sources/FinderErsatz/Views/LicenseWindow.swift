@@ -126,8 +126,8 @@ struct LicenseView: View {
     @ViewBuilder
     private var entrySection: some View {
         Text(manager.trialExpired
-             ? "TwinPanes funktioniert weiter. Wenn dir die App gefällt, kauf bitte eine Lizenz; dann erscheint dieser Hinweis nicht mehr."
-             : "Du kannst TwinPanes \(LicenseManager.trialDays) Tage lang ohne Einschränkung ausprobieren. Danach funktioniert die App weiter, erinnert aber einmal am Tag an den Kauf.")
+             ? String(localized: "TwinPanes funktioniert weiter. Wenn dir die App gefällt, kauf bitte eine Lizenz; dann erscheint dieser Hinweis nicht mehr.")
+             : String(localized: "Du kannst TwinPanes \(LicenseManager.trialDays) Tage lang ohne Einschränkung ausprobieren. Danach funktioniert die App weiter, erinnert aber einmal am Tag an den Kauf."))
             .fixedSize(horizontal: false, vertical: true)
 
         if let problem = manager.storedKeyProblem {

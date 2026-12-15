@@ -12,11 +12,11 @@ struct BatchRenameSheet: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .replace: "Text ersetzen"
-            case .regex: "Regex"
-            case .add: "Text hinzufügen"
-            case .date: "Datum"
-            case .format: "Formatieren"
+            case .replace: String(localized: "Text ersetzen")
+            case .regex: String(localized: "Regex")
+            case .add: String(localized: "Text hinzufügen")
+            case .date: String(localized: "Datum")
+            case .format: String(localized: "Formatieren")
             }
         }
     }
@@ -24,7 +24,7 @@ struct BatchRenameSheet: View {
     enum Position: String, CaseIterable, Identifiable {
         case before, after
         var id: String { rawValue }
-        var title: String { self == .before ? "vor dem Namen" : "nach dem Namen" }
+        var title: String { self == .before ? String(localized: "vor dem Namen") : String(localized: "nach dem Namen") }
     }
 
     @State private var mode: Mode
@@ -37,7 +37,7 @@ struct BatchRenameSheet: View {
     @State private var dateFormat: DateStamp.Format = .isoDate
     @State private var datePosition: Position = .before
     @State private var dateSeparator = " "
-    @State private var baseName = "Datei"
+    @State private var baseName = String(localized: "Datei")
     @State private var separator = " "
     @State private var startNumber = 1
     @State private var digits = 2
@@ -57,7 +57,7 @@ struct BatchRenameSheet: View {
         let preview = previewNames
         let problem = validate(preview)
         VStack(alignment: .leading, spacing: 12) {
-            Text(request.items.count == 1 ? "„\(request.items[0].name)“ umbenennen" : "\(request.items.count) Objekte umbenennen")
+            Text(request.items.count == 1 ? String(localized: "„\(request.items[0].name)“ umbenennen") : String(localized: "\(request.items.count) Objekte umbenennen"))
                 .font(.headline)
             Picker("Art", selection: $mode) {
                 ForEach(Mode.allCases) { Text($0.title).tag($0) }
@@ -211,20 +211,20 @@ struct BatchRenameSheet: View {
     }
 
     private func validate(_ names: [String]) -> String? {
-        if mode == .regex, !regexPattern.isEmpty, compiledRegex == nil { return "Ungültiger regulärer Ausdruck." }
-        if names.contains(where: { $0.trimmingCharacters(in: .whitespaces).isEmpty }) { return "Leere Namen sind nicht erlaubt." }
-        if names.contains(where: { $0.contains("/") || $0.contains(":") }) { return "Namen dürfen kein „/“ oder „:“ enthalten." }
-        if names.contains(where: { $0.hasPrefix(".") }) { return "Namen mit „.“ am Anfang wären unsichtbar." }
+        if mode == .regex, !regexPattern.isEmpty, compiledRegex == nil { return String(localized: "Ungültiger regulärer Ausdruck.") }
+        if names.contains(where: { $0.trimmingCharacters(in: .whitespaces).isEmpty }) { return String(localized: "Leere Namen sind nicht erlaubt.") }
+        if names.contains(where: { $0.contains("/") || $0.contains(":") }) { return String(localized: "Namen dürfen kein „/“ oder „:“ enthalten.") }
+        if names.contains(where: { $0.hasPrefix(".") }) { return String(localized: "Namen mit „.“ am Anfang wären unsichtbar.") }
         var seen = Set<String>()
         for (item, name) in zip(request.items, names) {
             let key = item.url.deletingLastPathComponent().appending(path: name).path.lowercased()
-            if !seen.insert(key).inserted { return "Mehrere Objekte bekämen den Namen „\(name)“." }
+            if !seen.insert(key).inserted { return String(localized: "Mehrere Objekte bekämen den Namen „\(name)“.") }
         }
         let sources = Set(request.items.map { $0.url.path.lowercased() })
         for (item, name) in zip(request.items, names) where name != item.name {
             let target = item.url.deletingLastPathComponent().appending(path: name)
             if !sources.contains(target.path.lowercased()), FileManager.default.fileExists(atPath: target.path) {
-                return "„\(name)“ gibt es bereits."
+                return String(localized: "„\(name)“ gibt es bereits.")
             }
         }
         return nil

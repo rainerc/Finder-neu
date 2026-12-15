@@ -40,21 +40,21 @@ struct RenameEditorSheet: View {
         var result: [String] = []
         let lines = lines
         if lines.count != request.urls.count {
-            result.append("Zeilenanzahl stimmt nicht: \(lines.count) statt \(request.urls.count). Zeilen nicht löschen oder hinzufügen.")
+            result.append(String(localized: "Zeilenanzahl stimmt nicht: \(lines.count) statt \(request.urls.count). Zeilen nicht löschen oder hinzufügen."))
             return result
         }
         if lines.contains(where: { $0.trimmingCharacters(in: .whitespaces).isEmpty }) {
-            result.append("Leere Namen sind nicht erlaubt.")
+            result.append(String(localized: "Leere Namen sind nicht erlaubt."))
         }
         if lines.contains(where: { $0.contains("/") || $0.contains(":") }) {
-            result.append("„/“ und „:“ sind in Namen nicht erlaubt.")
+            result.append(String(localized: "„/“ und „:“ sind in Namen nicht erlaubt."))
         }
         // Doppelte Zielnamen (Groß/klein wie APFS egal)
         let finalNames = zip(request.urls, lines).map { url, line in
             (keepExtensions && !url.pathExtension.isEmpty && !Self.isFolder(url) ? line + "." + url.pathExtension : line).lowercased()
         }
         if Set(finalNames).count != finalNames.count {
-            result.append("Mehrere Objekte bekämen denselben Namen.")
+            result.append(String(localized: "Mehrere Objekte bekämen denselben Namen."))
         }
         // Konflikt mit vorhandenen Dateien, die nicht mit umbenannt werden
         let renamedNames = Set(request.urls.map { $0.lastPathComponent.lowercased() })
@@ -62,7 +62,7 @@ struct RenameEditorSheet: View {
             let target = change.id.deletingLastPathComponent().appending(path: change.newName)
             if !renamedNames.contains(change.newName.lowercased()), FileManager.default.fileExists(atPath: target.path),
                change.newName.lowercased() != change.oldName.lowercased() {
-                result.append("„\(change.newName)“ gibt es im Ordner schon.")
+                result.append(String(localized: "„\(change.newName)“ gibt es im Ordner schon."))
                 break
             }
         }

@@ -33,7 +33,7 @@ struct ActionLogSheet: View {
             }
             if shown.isEmpty {
                 ContentUnavailableView("Keine Einträge", systemImage: "list.bullet.rectangle",
-                                       description: Text(log.entries.isEmpty ? "Kopieren, Umbenennen, Löschen usw. erscheinen hier." : "Nichts passt zur Suche."))
+                                       description: Text(log.entries.isEmpty ? String(localized: "Kopieren, Umbenennen, Löschen usw. erscheinen hier.") : String(localized: "Nichts passt zur Suche.")))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(shown) { entry in

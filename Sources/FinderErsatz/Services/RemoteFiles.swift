@@ -9,7 +9,7 @@ struct RemoteConnection: Codable, Identifiable, Hashable, Sendable {
             switch self {
             case .sftp: "SFTP (SSH)"
             case .ftp: "FTP"
-            case .ftps: "FTPS (FTP mit TLS)"
+            case .ftps: String(localized: "FTPS (FTP mit TLS)")
             }
         }
         var defaultPort: Int { self == .sftp ? 22 : 21 }
@@ -290,7 +290,7 @@ enum RemoteFiles {
             err.append(stderr.fileHandleForReading.readDataToEndOfFile())
             guard process.terminationStatus == 0 else {
                 let message = err.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                throw Failure(message: message.isEmpty ? "Verbindung fehlgeschlagen (Code \(process.terminationStatus))." : message)
+                throw Failure(message: message.isEmpty ? String(localized: "Verbindung fehlgeschlagen (Code \(Int(process.terminationStatus))).") : message)
             }
             return out.text
         }.value

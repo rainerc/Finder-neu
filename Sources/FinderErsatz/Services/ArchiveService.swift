@@ -40,11 +40,11 @@ enum ArchiveService {
         var title: String {
             switch self {
             case .zip: "ZIP"
-            case .sevenZip: "7z"
-            case .tarGz: "tar.gz (gzip)"
-            case .tarBz2: "tar.bz2 (bzip2)"
-            case .tarXz: "tar.xz (xz, sehr klein)"
-            case .tar: "tar (unkomprimiert)"
+            case .sevenZip: String(localized: "7z")
+            case .tarGz: String(localized: "tar.gz (gzip)")
+            case .tarBz2: String(localized: "tar.bz2 (bzip2)")
+            case .tarXz: String(localized: "tar.xz (xz, sehr klein)")
+            case .tar: String(localized: "tar (unkomprimiert)")
             }
         }
     }

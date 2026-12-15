@@ -175,8 +175,8 @@ struct DuplicatesSheet: View {
             Button("Markierte in den Papierkorb …", systemImage: "trash") { confirmTrash = true }
                 .disabled(marked.isEmpty || isRunning || groupsWithAllMarked > 0)
                 .help(groupsWithAllMarked > 0
-                      ? "In \(groupsWithAllMarked) Gruppe(n) sind alle Dateien markiert – mindestens eine muss bleiben"
-                      : "Markierte Dateien in den Papierkorb legen (widerrufbar)")
+                      ? String(localized: "In \(groupsWithAllMarked) Gruppe(n) sind alle Dateien markiert – mindestens eine muss bleiben")
+                      : String(localized: "Markierte Dateien in den Papierkorb legen (widerrufbar)"))
             Button("Schließen") { dismiss() }
                 .keyboardShortcut(.cancelAction)
         }

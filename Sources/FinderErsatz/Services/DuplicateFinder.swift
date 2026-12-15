@@ -8,9 +8,9 @@ struct DuplicateOptions: Sendable, Hashable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .content: "Gleicher Inhalt"
-            case .nameAndSize: "Gleicher Name und Größe"
-            case .name: "Gleicher Name"
+            case .content: String(localized: "Gleicher Inhalt")
+            case .nameAndSize: String(localized: "Gleicher Name und Größe")
+            case .name: String(localized: "Gleicher Name")
             }
         }
     }

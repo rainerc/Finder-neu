@@ -20,7 +20,7 @@ enum FileSplitter {
             let number = String(repeating: "0", count: max(0, digits - String(index).count)) + String(index)
             let part = folder.appending(path: "\(source.lastPathComponent).\(number)")
             guard !FileManager.default.fileExists(atPath: part.path) else {
-                throw CocoaError(.fileWriteFileExists, userInfo: [NSLocalizedDescriptionKey: "„\(part.lastPathComponent)“ gibt es im Ziel schon."])
+                throw CocoaError(.fileWriteFileExists, userInfo: [NSLocalizedDescriptionKey: String(localized: "„\(part.lastPathComponent)“ gibt es im Ziel schon.")])
             }
             FileManager.default.createFile(atPath: part.path, contents: nil)
             let output = try FileHandle(forWritingTo: part)
@@ -59,7 +59,7 @@ enum FileSplitter {
 
     static func join(_ parts: [URL], to target: URL, progress: FileTransfer.Progress) async throws {
         guard !FileManager.default.fileExists(atPath: target.path) else {
-            throw CocoaError(.fileWriteFileExists, userInfo: [NSLocalizedDescriptionKey: "„\(target.lastPathComponent)“ gibt es im Ziel schon."])
+            throw CocoaError(.fileWriteFileExists, userInfo: [NSLocalizedDescriptionKey: String(localized: "„\(target.lastPathComponent)“ gibt es im Ziel schon.")])
         }
         let total = parts.reduce(Int64(0)) { $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
         FileManager.default.createFile(atPath: target.path, contents: nil)

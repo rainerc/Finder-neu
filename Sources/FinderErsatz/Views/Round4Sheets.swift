@@ -48,8 +48,8 @@ struct AttributesSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(request.urls.count == 1 ? "Attribute von „\(request.urls[0].lastPathComponent)“"
-                                         : "Attribute von \(request.urls.count) Objekten")
+            Text(request.urls.count == 1 ? String(localized: "Attribute von „\(request.urls[0].lastPathComponent)“")
+                                         : String(localized: "Attribute von \(request.urls.count) Objekten"))
                 .font(.headline)
             Form {
                 Section("Datum") {
@@ -75,7 +75,7 @@ struct AttributesSheet: View {
                         }
                         ForEach(0..<3, id: \.self) { row in
                             GridRow {
-                                Text(["Besitzer", "Gruppe", "Andere"][row])
+                                Text(["Besitzer", String(localized: "Gruppe"), "Andere"][row])
                                 ForEach(0..<3, id: \.self) { column in
                                     Toggle("", isOn: $bits[row * 3 + column]).labelsHidden()
                                 }
@@ -257,8 +257,8 @@ struct PackSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(request.sources.count == 1 ? "„\(request.sources[0].lastPathComponent)“ packen"
-                                            : "\(request.sources.count) Objekte packen")
+            Text(request.sources.count == 1 ? String(localized: "„\(request.sources[0].lastPathComponent)“ packen")
+                                            : String(localized: "\(request.sources.count) Objekte packen"))
                 .font(.headline)
             Form {
                 Picker("Format:", selection: $formatRaw) {
@@ -287,7 +287,7 @@ struct PackSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Button("Packen") {
                     let folder = toOtherPane ? browser.otherPane.currentURL : (request.sources.first?.deletingLastPathComponent() ?? browser.activePane.currentURL)
-                    let base = name.trimmingCharacters(in: .whitespaces).isEmpty ? "Archiv" : name
+                    let base = name.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Archiv") : name
                     let archive = FileService.uniqueURL(for: "\(base).\(format.fileExtension)", in: folder)
                     browser.pack(request.sources, to: archive, format: format, password: format == .zip ? password : nil)
                     dismiss()

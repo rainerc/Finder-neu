@@ -6,7 +6,7 @@ struct TransferSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var request: TransferRequest
 
-    private var verb: String { request.move ? "Verschieben" : "Kopieren" }
+    private var verb: String { request.move ? String(localized: "Verschieben") : String(localized: "Kopieren") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -33,8 +33,8 @@ struct TransferSheet: View {
 
     private var headline: String {
         if request.isSingle {
-            return "„\(request.sources[0].lastPathComponent)“ \(verb.lowercased())"
+            return String(localized: "„\(request.sources[0].lastPathComponent)“ \(verb.lowercased())")
         }
-        return "\(request.sources.count) Objekte \(verb.lowercased())"
+        return String(localized: "\(request.sources.count) Objekte \(verb.lowercased())")
     }
 }

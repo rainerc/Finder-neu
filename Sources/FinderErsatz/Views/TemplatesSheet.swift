@@ -293,7 +293,7 @@ private struct TemplateDetail: View {
                     .background(Color(nsColor: .textBackgroundColor))
                     .clipShape(RoundedRectangle(cornerRadius: 6))
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(.separator))
-                Text(text == savedText ? "Gesichert" : "Wird gesichert …")
+                Text(text == savedText ? String(localized: "Gesichert") : String(localized: "Wird gesichert …"))
                     .font(.caption).foregroundStyle(.secondary)
             }
         } else {

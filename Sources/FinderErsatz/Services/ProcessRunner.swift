@@ -48,7 +48,7 @@ enum ProcessRunner {
         guard process.terminationStatus == 0 else {
             let tool = (executable as NSString).lastPathComponent
             let message = String(decoding: err.value, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            throw Failure(message: "\(tool) ist fehlgeschlagen (Code \(process.terminationStatus)): \(message)")
+            throw Failure(message: String(localized: "\(tool) ist fehlgeschlagen (Code \(Int(process.terminationStatus))): \(message)"))
         }
         return String(decoding: out.value, as: UTF8.self)
     }

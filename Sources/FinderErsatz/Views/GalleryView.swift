@@ -34,7 +34,7 @@ struct GalleryView<Menu: View>: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text(pane.items.isEmpty ? "Ordner ist leer" : "Kein Objekt ausgewählt")
+                        Text(pane.items.isEmpty ? String(localized: "Ordner ist leer") : String(localized: "Kein Objekt ausgewählt"))
                             .foregroundStyle(.secondary)
                     }
                 }

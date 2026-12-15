@@ -23,13 +23,13 @@ enum NetworkMounter {
             // ECANCELED (89) bzw. userCanceledErr (-128): Benutzer hat abgebrochen.
             let message: String? = (status == 0 || status == ECANCELED || status == -128)
                 ? nil
-                : "Verbindung zu „\(url.host ?? url.absoluteString)“ fehlgeschlagen (Fehler \(status))."
+                : String(localized: "Verbindung zu „\(url.host ?? url.absoluteString)“ fehlgeschlagen (Fehler \(Int(status))).")
             MainActor.assumeIsolated {
                 completion(urls, message)
             }
         }
         if status != 0 {
-            completion([], "Verbindung zu „\(url.host ?? url.absoluteString)“ konnte nicht gestartet werden (Fehler \(status)).")
+            completion([], String(localized: "Verbindung zu „\(url.host ?? url.absoluteString)“ konnte nicht gestartet werden (Fehler \(Int(status)))."))
         }
     }
 }

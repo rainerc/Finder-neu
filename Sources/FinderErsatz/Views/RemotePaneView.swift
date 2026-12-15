@@ -86,7 +86,7 @@ struct RemotePaneView: View {
         .contextMenu(forSelectionType: RemoteEntry.ID.self) { ids in
             if !ids.isEmpty {
                 Button(browser.otherPane.remote == nil
-                       ? "Ins andere Fenster laden (F5)" : "Ins andere Fenster laden") {
+                       ? String(localized: "Ins andere Fenster laden (F5)") : String(localized: "Ins andere Fenster laden")) {
                     remote.selection = ids
                     browser.activeSide = side
                     browser.copyToOtherPane()
@@ -143,7 +143,7 @@ struct RemotePaneView: View {
                 Button("Erneut") { Task { await remote.start() } }
                     .buttonStyle(.borderless)
             } else {
-                Text(remote.selection.isEmpty ? remote.status : "\(remote.selection.count) von \(remote.entries.count) ausgewählt")
+                Text(remote.selection.isEmpty ? remote.status : String(localized: "\(remote.selection.count) von \(remote.entries.count) ausgewählt"))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)

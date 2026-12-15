@@ -101,8 +101,8 @@ struct FolderPreviewSheet: View {
 
     private var summary: String {
         let folders = items.filter(\.isBrowsableFolder).count
-        var text = "\(items.count) Objekte (\(folders) Ordner)"
-        if let folderSize { text += " · \(folderSize.formatted(.byteCount(style: .file))) gesamt" }
+        var text = String(localized: "\(items.count) Objekte (\(folders) Ordner)")
+        if let folderSize { text += String(localized: " · \(folderSize.formatted(.byteCount(style: .file))) gesamt") }
         return text
     }
 }

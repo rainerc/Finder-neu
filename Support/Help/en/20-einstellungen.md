@@ -41,7 +41,7 @@ The new language takes effect after a restart. TwinPanes asks whether to restart
 
 The same setting is also available in macOS: System Settings → General → Language & Region → Applications.
 
-> The English translation is still in progress: the main window and Settings are complete, some dialogs are still in German.
+> The English translation is almost complete: only the regular expression help (assistant, workshop and guide) is still in German.
 
 ## Working with other apps
 

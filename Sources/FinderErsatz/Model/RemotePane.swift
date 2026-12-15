@@ -35,7 +35,7 @@ final class RemoteBrowser {
                 if start.isEmpty { start = try await RemoteFiles.home(connection, password: password) }
                 entries = try await RemoteFiles.list(connection, path: start, password: password)
                 path = start
-                status = "\(entries.count) Objekte"
+                status = String(localized: "\(entries.count) Objekte")
                 return
             } catch {
                 let message = error.localizedDescription
@@ -59,7 +59,7 @@ final class RemoteBrowser {
             entries = listed
             path = newPath
             selection = []
-            status = "\(entries.count) Objekte"
+            status = String(localized: "\(entries.count) Objekte")
         } catch {
             errorText = error.localizedDescription
         }
@@ -74,7 +74,7 @@ final class RemoteBrowser {
             entries = try await RemoteFiles.list(connection, path: path, password: password)
             selection = kept.intersection(entries.map(\.id))
             errorText = nil
-            status = "\(entries.count) Objekte"
+            status = String(localized: "\(entries.count) Objekte")
         } catch {
             errorText = error.localizedDescription
         }
@@ -101,12 +101,12 @@ final class RemoteBrowser {
 
     static func askPassword(for connection: RemoteConnection, message: String) -> String? {
         let alert = NSAlert()
-        alert.messageText = "Passwort für \(connection.label)"
-        alert.informativeText = "Anmeldung fehlgeschlagen: \(message)\n\nDas Passwort wird im Schlüsselbund gesichert."
+        alert.messageText = String(localized: "Passwort für \(connection.label)")
+        alert.informativeText = String(localized: "Anmeldung fehlgeschlagen: \(message)\n\nDas Passwort wird im Schlüsselbund gesichert.")
         let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         alert.accessoryView = field
-        alert.addButton(withTitle: "Anmelden")
-        alert.addButton(withTitle: "Abbrechen")
+        alert.addButton(withTitle: String(localized: "Anmelden"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
         alert.window.initialFirstResponder = field
         guard alert.runModal() == .alertFirstButtonReturn, !field.stringValue.isEmpty else { return nil }
         return field.stringValue
@@ -153,15 +153,15 @@ extension BrowserState {
         guard !chosen.isEmpty else { NSSound.beep(); return }
         let folder = pane.currentURL
         let existing = chosen.filter { FileManager.default.fileExists(atPath: folder.appending(path: $0.name).path) }
-        guard let replace = askReplace(existing.map(\.name), where: "im Ordner „\(folder.lastPathComponent)“") else { return }
+        guard let replace = askReplace(existing.map(\.name), where: String(localized: "im Ordner „\(folder.lastPathComponent)“")) else { return }
         let connection = remote.connection, password = remote.password
         let entries = replace ? chosen : chosen.filter { entry in !existing.contains(entry) }
         guard !entries.isEmpty else { flash("Nichts zu tun – alles übersprungen"); return }
         for entry in entries {
             let source = remote.fullPath(entry)
             let local = folder.appending(path: entry.name)
-            let verb = move ? "Verschieben" : "Herunterladen"
-            operations.enqueue(title: "\(verb): \(entry.name) von \(connection.label)", onSuccess: { [weak remote] in
+            let verb = move ? String(localized: "Verschieben") : String(localized: "Herunterladen")
+            operations.enqueue(title: String(localized: "\(verb): \(entry.name) von \(connection.label)"), onSuccess: { [weak remote] in
                 ActionLog.shared.add("\(verb) von \(connection.label)", details: ["\(source) → \(ActionLog.short(local))"])
                 pane.reload()
                 if move, let remote { Task { await remote.reload() } }
@@ -180,14 +180,14 @@ extension BrowserState {
         pane.rememberSelection()
         let names = Set(remote.entries.map(\.name))
         let existing = files.filter { names.contains($0.lastPathComponent) }
-        guard let replace = askReplace(existing.map(\.lastPathComponent), where: "auf \(remote.connection.label)") else { return }
+        guard let replace = askReplace(existing.map(\.lastPathComponent), where: String(localized: "auf \(remote.connection.label)")) else { return }
         let connection = remote.connection, password = remote.password, folder = remote.path
         let chosen = replace ? files : files.filter { !existing.contains($0) }
         guard !chosen.isEmpty else { flash("Nichts zu tun – alles übersprungen"); return }
         for file in chosen {
             let target = RemoteFiles.join(folder, file.lastPathComponent)
-            let verb = move ? "Verschieben" : "Hochladen"
-            operations.enqueue(title: "\(verb): \(file.lastPathComponent) nach \(connection.label)", onSuccess: { [weak self, weak remote] in
+            let verb = move ? String(localized: "Verschieben") : String(localized: "Hochladen")
+            operations.enqueue(title: String(localized: "\(verb): \(file.lastPathComponent) nach \(connection.label)"), onSuccess: { [weak self, weak remote] in
                 ActionLog.shared.add("\(verb) nach \(connection.label)", details: ["\(ActionLog.short(file)) → \(target)"])
                 if move { self?.trash([file]) }
                 if let remote { Task { await remote.reload() } }
@@ -202,12 +202,12 @@ extension BrowserState {
     private func askReplace(_ names: [String], where place: String) -> Bool? {
         guard !names.isEmpty else { return true }
         let alert = NSAlert()
-        alert.messageText = names.count == 1 ? "„\(names[0])“ gibt es \(place) schon."
-                                             : "\(names.count) Objekte gibt es \(place) schon."
+        alert.messageText = names.count == 1 ? String(localized: "„\(names[0])“ gibt es \(place) schon.")
+                                             : String(localized: "\(names.count) Objekte gibt es \(place) schon.")
         alert.informativeText = names.prefix(8).joined(separator: "\n") + (names.count > 8 ? "\n…" : "")
-        alert.addButton(withTitle: "Ersetzen")
-        alert.addButton(withTitle: "Überspringen")
-        alert.addButton(withTitle: "Abbrechen")
+        alert.addButton(withTitle: String(localized: "Ersetzen"))
+        alert.addButton(withTitle: String(localized: "Überspringen"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
         switch alert.runModal() {
         case .alertFirstButtonReturn: return true
         case .alertSecondButtonReturn: return false
@@ -218,7 +218,7 @@ extension BrowserState {
     // MARK: F7, F8, F2 auf dem Server
 
     func remoteNewFolder(_ remote: RemoteBrowser) {
-        guard let name = askText(title: "Neuer Ordner auf \(remote.connection.label)", value: "Neuer Ordner", button: "Anlegen") else { return }
+        guard let name = askText(title: String(localized: "Neuer Ordner auf \(remote.connection.label)"), value: String(localized: "Neuer Ordner"), button: String(localized: "Anlegen")) else { return }
         Task {
             do {
                 try await RemoteFiles.makeFolder(remote.connection, password: remote.password, path: RemoteFiles.join(remote.path, name))
@@ -235,16 +235,16 @@ extension BrowserState {
         let chosen = remote.selectedEntries
         guard !chosen.isEmpty else { NSSound.beep(); return }
         let alert = NSAlert()
-        alert.messageText = chosen.count == 1 ? "„\(chosen[0].name)“ auf dem Server löschen?"
-                                              : "\(chosen.count) Objekte auf dem Server löschen?"
-        alert.informativeText = "Das lässt sich nicht widerrufen – auf dem Server gibt es keinen Papierkorb. Ordner werden samt Inhalt gelöscht."
+        alert.messageText = chosen.count == 1 ? String(localized: "„\(chosen[0].name)“ auf dem Server löschen?")
+                                              : String(localized: "\(chosen.count) Objekte auf dem Server löschen?")
+        alert.informativeText = String(localized: "Das lässt sich nicht widerrufen – auf dem Server gibt es keinen Papierkorb. Ordner werden samt Inhalt gelöscht.")
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Löschen")
-        alert.addButton(withTitle: "Abbrechen")
+        alert.addButton(withTitle: String(localized: "Löschen"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let connection = remote.connection, password = remote.password
         let paths = chosen.map { (remote.fullPath($0), $0.isDirectory) }
-        operations.enqueue(title: "Löschen auf \(connection.label) (\(chosen.count))", onSuccess: { [weak remote] in
+        operations.enqueue(title: String(localized: "Löschen auf \(connection.label) (\(chosen.count))"), onSuccess: { [weak remote] in
             ActionLog.shared.add("Auf \(connection.label) gelöscht", details: paths.map { $0.0 })
             if let remote { Task { await remote.reload() } }
         }) { _ in
@@ -256,7 +256,7 @@ extension BrowserState {
 
     func remoteRename(_ remote: RemoteBrowser) {
         guard let entry = remote.selectedEntries.first, remote.selectedEntries.count == 1 else { NSSound.beep(); return }
-        guard let name = askText(title: "Umbenennen auf \(remote.connection.label)", value: entry.name, button: "Umbenennen"),
+        guard let name = askText(title: String(localized: "Umbenennen auf \(remote.connection.label)"), value: entry.name, button: "Umbenennen"),
               name != entry.name else { return }
         Task {
             do {
@@ -278,7 +278,7 @@ extension BrowserState {
         field.stringValue = value
         alert.accessoryView = field
         alert.addButton(withTitle: button)
-        alert.addButton(withTitle: "Abbrechen")
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
         alert.window.initialFirstResponder = field
         guard alert.runModal() == .alertFirstButtonReturn else { return nil }
         let text = field.stringValue.trimmingCharacters(in: .whitespaces)

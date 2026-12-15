@@ -8,9 +8,9 @@ enum DateStamp {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .today: "Heute"
-            case .modified: "Änderungsdatum"
-            case .created: "Erstellungsdatum"
+            case .today: String(localized: "Heute")
+            case .modified: String(localized: "Änderungsdatum")
+            case .created: String(localized: "Erstellungsdatum")
             }
         }
         func date(for item: FileItem) -> Date {

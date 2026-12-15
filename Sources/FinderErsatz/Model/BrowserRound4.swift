@@ -152,7 +152,7 @@ extension BrowserState {
             }
             if !result.errors.isEmpty {
                 throw CocoaError(.fileWriteNoPermission, userInfo: [
-                    NSLocalizedDescriptionKey: "\(result.errors.count) Objekt(e) ließen sich nicht ändern:\n"
+                    NSLocalizedDescriptionKey: String(localized: "\(result.errors.count) Objekt(e) ließen sich nicht ändern:\n")
                         + result.errors.prefix(5).joined(separator: "\n"),
                 ])
             }
@@ -179,7 +179,7 @@ extension BrowserState {
             folder.appending(path: "\(file.lastPathComponent).\(String(repeating: "0", count: max(0, digits - String(index).count)) + String(index))")
         }
         operations.enqueue(title: String(localized: "Aufteilen: \(file.lastPathComponent)"), onSuccess: { [weak self] in
-            self?.recordUndo(.created(parts), logTitle: "Aufgeteilt: \(file.lastPathComponent) in \(parts.count) Teile")
+            self?.recordUndo(.created(parts), logTitle: String(localized: "Aufgeteilt: \(file.lastPathComponent) in \(parts.count) Teile"))
             self?.reloadAll()
         }) { progress in
             try await FileSplitter.split(file, partSize: partSize, into: folder, progress: progress)
@@ -205,7 +205,7 @@ extension BrowserState {
             return
         }
         operations.enqueue(title: String(localized: "Zusammenfügen: \(target.lastPathComponent) (\(parts.count) Teile)"), onSuccess: { [weak self] in
-            self?.recordUndo(.created([target]), logTitle: "Zusammengefügt: \(target.lastPathComponent) aus \(parts.count) Teilen")
+            self?.recordUndo(.created([target]), logTitle: String(localized: "Zusammengefügt: \(target.lastPathComponent) aus \(parts.count) Teilen"))
             self?.reloadAll()
         }) { progress in
             try await FileSplitter.join(parts, to: target, progress: progress)
@@ -223,7 +223,7 @@ extension BrowserState {
 
     func pack(_ sources: [URL], to archive: URL, format: ArchiveService.PackFormat, password: String?) {
         operations.enqueue(title: String(localized: "Packen: \(archive.lastPathComponent)"), onSuccess: { [weak self] in
-            self?.recordUndo(.created([archive]), logTitle: "Gepackt: \(archive.lastPathComponent) (\(sources.count) Objekte)")
+            self?.recordUndo(.created([archive]), logTitle: String(localized: "Gepackt: \(archive.lastPathComponent) (\(sources.count) Objekte)"))
             self?.reloadAll()
         }) { _ in
             do {

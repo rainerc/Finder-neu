@@ -58,7 +58,7 @@ struct SizeBrowserSheet: View {
                 distribution(current)
                 list(current)
             } else {
-                ContentUnavailableView(wasCancelled ? "Abgebrochen" : "Keine Daten",
+                ContentUnavailableView(wasCancelled ? String(localized: "Abgebrochen") : String(localized: "Keine Daten"),
                                        systemImage: "chart.bar.xaxis",
                                        description: Text("„Neu berechnen“ startet die Analyse erneut."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

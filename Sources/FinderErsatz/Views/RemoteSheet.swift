@@ -230,7 +230,7 @@ struct RemoteSheet: View {
         if !FileManager.default.isReadableFile(atPath: file.path) {
             let panel = NSOpenPanel()
             panel.directoryURL = file.deletingLastPathComponent()
-            panel.message = "FileZilla-Servermanager nicht gefunden – bitte die exportierte XML-Datei wählen (FileZilla: Datei → Exportieren …)"
+            panel.message = String(localized: "FileZilla-Servermanager nicht gefunden – bitte die exportierte XML-Datei wählen (FileZilla: Datei → Exportieren …)")
             panel.allowedContentTypes = [.xml]
             panel.canChooseDirectories = false
             guard panel.runModal() == .OK, let chosen = panel.url else { return }
@@ -251,13 +251,13 @@ struct RemoteSheet: View {
                 added += 1
             }
             persist()
-            var parts = ["\(added) Server aus FileZilla übernommen"]
+            var parts = [String(localized: "\(added) Server aus FileZilla übernommen")]
             if skipped > 0 { parts.append("\(skipped) schon vorhanden") }
-            if withoutPassword > 0 { parts.append("\(withoutPassword) ohne Passwort (wird beim Verbinden abgefragt)") }
+            if withoutPassword > 0 { parts.append(String(localized: "\(withoutPassword) ohne Passwort (wird beim Verbinden abgefragt)")) }
             status = parts.joined(separator: ", ")
-            if sites.isEmpty { errorText = "In „\(file.lastPathComponent)“ wurden keine Server gefunden." }
+            if sites.isEmpty { errorText = String(localized: "In „\(file.lastPathComponent)“ wurden keine Server gefunden.") }
         } catch {
-            errorText = "FileZilla-Datei ließ sich nicht lesen: \(error.localizedDescription)"
+            errorText = String(localized: "FileZilla-Datei ließ sich nicht lesen: \(error.localizedDescription)")
         }
     }
 
@@ -289,7 +289,7 @@ struct RemoteSheet: View {
             }
             path = start
             entries = try await RemoteFiles.list(connection, path: start, password: password)
-            status = "\(entries.count) Objekte"
+            status = String(localized: "\(entries.count) Objekte")
         } catch {
             let message = error.localizedDescription
             if password == nil, message.localizedCaseInsensitiveContains("permission denied")
@@ -311,7 +311,7 @@ struct RemoteSheet: View {
             entries = try await RemoteFiles.list(connection, path: newPath, password: password)
             path = newPath
             selection = []
-            status = "\(entries.count) Objekte"
+            status = String(localized: "\(entries.count) Objekte")
         } catch {
             errorText = error.localizedDescription
         }
@@ -332,7 +332,7 @@ struct RemoteSheet: View {
                 try await RemoteFiles.download(connection, password: password, remotePath: remote, isDirectory: entry.isDirectory, to: local)
             }
         }
-        status = "\(chosen.count) Download(s) in der Warteschlange"
+        status = String(localized: "\(chosen.count) Download(s) in der Warteschlange")
     }
 
     private func upload() async {
@@ -341,13 +341,13 @@ struct RemoteSheet: View {
         let password = password
         let folder = path
         for file in files {
-            browser.operations.enqueue(title: "Hochladen: \(file.lastPathComponent)", onSuccess: {
+            browser.operations.enqueue(title: String(localized: "Hochladen: \(file.lastPathComponent)"), onSuccess: {
                 ActionLog.shared.add("Hochgeladen zu \(connection.label)", details: ["\(ActionLog.short(file)) → \(RemoteFiles.join(folder, file.lastPathComponent))"])
             }) { _ in
                 try await RemoteFiles.upload(connection, password: password, local: file, toFolder: folder)
             }
         }
-        status = "\(files.count) Upload(s) in der Warteschlange – danach „Aktualisieren“"
+        status = String(localized: "\(files.count) Upload(s) in der Warteschlange – danach „Aktualisieren“")
     }
 
     private func makeFolder() async {
@@ -366,10 +366,10 @@ struct RemoteSheet: View {
         guard let connection = connected else { return }
         let chosen = entries.filter { ids.contains($0.id) }
         let alert = NSAlert()
-        alert.messageText = chosen.count == 1 ? "„\(chosen[0].name)“ auf dem Server löschen?" : "\(chosen.count) Objekte auf dem Server löschen?"
-        alert.informativeText = "Das lässt sich nicht widerrufen. Ordner müssen leer sein."
-        alert.addButton(withTitle: "Löschen")
-        alert.addButton(withTitle: "Abbrechen")
+        alert.messageText = chosen.count == 1 ? String(localized: "„\(chosen[0].name)“ auf dem Server löschen?") : String(localized: "\(chosen.count) Objekte auf dem Server löschen?")
+        alert.informativeText = String(localized: "Das lässt sich nicht widerrufen. Ordner müssen leer sein.")
+        alert.addButton(withTitle: String(localized: "Löschen"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         isBusy = true
         defer { isBusy = false }
@@ -394,7 +394,7 @@ private struct RemoteConnectionEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(connection.host.isEmpty ? "Neuer Server" : "Server bearbeiten").font(.headline)
+            Text(connection.host.isEmpty ? String(localized: "Neuer Server") : String(localized: "Server bearbeiten")).font(.headline)
             Form {
                 TextField("Name:", text: $connection.name, prompt: Text("optional"))
                 Picker("Art:", selection: $connection.kind) {
@@ -404,7 +404,7 @@ private struct RemoteConnectionEditor: View {
                 TextField("Server:", text: $connection.host, prompt: Text("z. B. example.com"))
                 TextField("Port:", value: $connection.port, format: .number.grouping(.never))
                 TextField("Benutzer:", text: $connection.user)
-                SecureField("Passwort:", text: $password, prompt: Text(connection.kind == .sftp ? "leer = SSH-Schlüssel" : ""))
+                SecureField("Passwort:", text: $password, prompt: Text(connection.kind == .sftp ? String(localized: "leer = SSH-Schlüssel") : ""))
                 TextField("Startordner:", text: $connection.path, prompt: Text("leer = Benutzerordner"))
             }
             Text("Das Passwort wird im macOS-Schlüsselbund gespeichert.").font(.caption).foregroundStyle(.secondary)

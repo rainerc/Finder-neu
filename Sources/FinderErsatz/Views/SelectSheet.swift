@@ -26,7 +26,7 @@ struct SelectSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(request.select ? "Auswählen" : "Auswahl aufheben").font(.headline)
+            Text(request.select ? String(localized: "Auswählen") : String(localized: "Auswahl aufheben")).font(.headline)
 
             Form {
                 TextField("Name:", text: $pattern, prompt: Text("z. B. *.jpg; *.png"))
@@ -84,7 +84,7 @@ struct SelectSheet: View {
                 Spacer()
                 Button("Abbrechen", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button(request.select ? "Auswählen" : "Abwählen") {
+                Button(request.select ? String(localized: "Auswählen") : String(localized: "Abwählen")) {
                     browser.selectPatternText = pattern
                     browser.applySelection(criteria, select: request.select)
                     dismiss()
@@ -98,9 +98,9 @@ struct SelectSheet: View {
     }
 
     private var hint: String {
-        var text = "Alle gesetzten Bedingungen müssen zutreffen."
-        if useSize { text += " Ordner zählen bei der Größe nur, wenn ihre Größe berechnet ist." }
-        if useContent { text += " Die Inhaltssuche prüft nur Dateien und läuft im Hintergrund." }
+        var text = String(localized: "Alle gesetzten Bedingungen müssen zutreffen.")
+        if useSize { text += String(localized: " Ordner zählen bei der Größe nur, wenn ihre Größe berechnet ist.") }
+        if useContent { text += String(localized: " Die Inhaltssuche prüft nur Dateien und läuft im Hintergrund.") }
         return text
     }
 

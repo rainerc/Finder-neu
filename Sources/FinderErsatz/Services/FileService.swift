@@ -66,7 +66,8 @@ enum FileService {
     static func duplicate(_ url: URL) throws -> URL {
         let ext = url.pathExtension
         let base = url.deletingPathExtension().lastPathComponent
-        let name = ext.isEmpty ? "\(base) Kopie" : "\(base) Kopie.\(ext)"
+        let copyBase = String(localized: "\(base) Kopie")
+        let name = ext.isEmpty ? copyBase : "\(copyBase).\(ext)"
         let target = uniqueURL(for: name, in: url.deletingLastPathComponent())
         try FileManager.default.copyItem(at: url, to: target)
         return target

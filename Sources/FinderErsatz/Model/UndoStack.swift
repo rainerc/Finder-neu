@@ -9,10 +9,10 @@ enum UndoableAction {
 
     var title: String {
         switch self {
-        case .rename: "Umbenennen"
-        case .moved: "Bewegen"
-        case .trashed: "In den Papierkorb legen"
-        case .created: "Erstellen"
+        case .rename: String(localized: "Umbenennen")
+        case .moved: String(localized: "Bewegen")
+        case .trashed: String(localized: "In den Papierkorb legen")
+        case .created: String(localized: "Erstellen")
         }
     }
 

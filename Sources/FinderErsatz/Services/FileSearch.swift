@@ -94,7 +94,7 @@ enum FileSearch {
             do {
                 regex = try NSRegularExpression(pattern: term, options: regexOptions)
             } catch {
-                throw InvalidPattern(message: "Ungültiger regulärer Ausdruck: \(term)")
+                throw InvalidPattern(message: String(localized: "Ungültiger regulärer Ausdruck: \(term)"))
             }
             return { name in regex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil }
         }
@@ -192,7 +192,7 @@ enum FileSearch {
             || ((!criteria.isEmpty || query.searchesEverywhere) && canUseSpotlight(query)) {
             return "mdfind " + spotlightArguments(query, criteria: criteria).map { "'\($0)'" }.joined(separator: " ")
         }
-        return "Ordner durchsuchen ab \(query.root.path) (ohne Spotlight), Bedingungen: \(criteria.count)"
+        return String(localized: "Ordner durchsuchen ab \(query.root.path) (ohne Spotlight), Bedingungen: \(criteria.count)")
     }
 
     /// Fertige Spotlight-Abfrage (Zuletzt benutzt, Tags, intelligente Ordner).
