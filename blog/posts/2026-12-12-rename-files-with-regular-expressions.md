@@ -2,7 +2,7 @@
 title: Rename files with regular expressions
 date: 2026-12-12
 lang: en
-summary: Beispielbeitrag nur auf Deutsch, um die Übersicht zu testen.
+summary: With batch rename and a regular expression, TwinPanes reorders a date in many file names in one step, for example 2026-12-12 to 12.12.2026.
 translation: regex-umbenennen
 tags: Funktionen, RegEx
 ---

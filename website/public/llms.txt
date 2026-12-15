@@ -1,0 +1,38 @@
+# TwinPanes
+
+> TwinPanes is a native dual-pane file manager for macOS by Rainer Clodius. It shows two folder panes side by side and combines this with what Mac users know from the Finder (Quick Look, tags, smart folders, columns, gallery), plus tools otherwise spread over several apps. It runs on macOS 14 Sonoma or later as a universal app for Apple silicon and Intel Macs. Version 1.0 ships on 1 March 2027; until the end of February 2027 there is a free beta.
+
+Key facts:
+
+- Price: one-time purchase, no subscription. Launch price €19 from 1 March to 30 April 2027, then €29. One licence for all your Macs, all 1.x updates included, 30-day free trial, 30-day money-back guarantee. Orders and payment are handled by the reseller Paddle.com.
+- Beta: free until the end of February 2027. To join, email support@twinpanes.com. Active testers get a free licence.
+- Privacy: search, regex help and comparisons run locally on the Mac. No account, no cloud service.
+- Languages: app and built-in help in English and German.
+- Written in Swift with SwiftUI and AppKit, signed and notarized by Apple.
+
+## Features
+
+- Two panes side by side, each with its own tabs; F5 copies and F6 moves to the other pane, with a copy queue and a replace dialog with thumbnails
+- Six views: list, icons, thumbnails, columns, gallery and folder tree
+- Batch rename with regular expressions: workshop with building blocks and live preview, an assistant for common tasks ("reorder date", "swap parts"), patterns derived from example names, a guide in eight chapters
+- Compare and sync folders (by date and size or by content), compare text files side by side, find duplicate files via SHA-256, size browser
+- Stash: collect files from several folders and drop them together; optional floating shelf that appears when you shake a dragged file
+- SFTP, FTP and FTPS servers in a pane, passwords in the macOS keychain, import from FileZilla; SMB and AFP shares on the local network
+- Templates for new files, including folder structures and permissions
+- Spotlight search with conditions as chips, saveable as smart folders
+- Every keyboard shortcut remappable, function keys included; every feature also in the menus
+- Quick filter, branch view, command line, button bar, Git status, checksums (MD5 to SHA-512), text and hex viewer, archives (ZIP, 7z, tar, extract RAR), synchronized browsing, trash with "put back", workspaces, log and undo
+
+## Pages
+
+- [TwinPanes (English)](https://twinpanes.com/): features, screenshots and pricing
+- [TwinPanes (Deutsch)](https://twinpanes.de/de/): the same page in German
+- [Blog](https://twinpanes.com/blog/): news, new versions and background ([Deutsch](https://twinpanes.com/de/blog/), [RSS](https://twinpanes.com/blog/feed.xml))
+- [Forum](https://forum.twinpanes.com/): questions, ideas and bug reports
+
+## Optional
+
+- [Terms](https://twinpanes.com/terms)
+- [Refund policy](https://twinpanes.com/refund)
+- [Privacy](https://twinpanes.com/privacy)
+- [Imprint](https://twinpanes.com/imprint)

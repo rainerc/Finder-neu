@@ -28,6 +28,7 @@ Listen mit - oder 1., > Zitat, ```-Codeblöcke, --- als Trennlinie.
 """
 import datetime as dt
 import html
+import json
 import re
 import shutil
 import sys
@@ -301,8 +302,33 @@ def listing_html(shown, lang, up):
     return ''.join(out) or f'<p>{t["empty"]}</p>'
 
 
-def page(lang, title, body, depth, other_href, canonical, description=''):
-    """depth: Ordnertiefe der Seite unter der Website-Wurzel (für relative Pfade)."""
+def head_extra(lang, title, description, url, alternates=(), ld=None):
+    """Vorschaukarte (Open Graph/Twitter), Sprachverweise und Datenfelder (JSON-LD) für den Seitenkopf.
+    alternates: [(sprache, absolute Adresse)], die Seite selbst eingeschlossen."""
+    e = lambda x: html.escape(x or '', quote=True)
+    out = [f'<link rel="alternate" hreflang="{l}" href="{e(u)}">' for l, u in alternates]
+    out += ['<meta property="og:type" content="{}">'.format('article' if ld and ld.get('@type') == 'BlogPosting' else 'website'),
+            '<meta property="og:site_name" content="TwinPanes">',
+            f'<meta property="og:title" content="{e(title)}">',
+            f'<meta property="og:url" content="{e(url)}">',
+            f'<meta property="og:locale" content="{"de_DE" if lang == "de" else "en_US"}">',
+            f'<meta property="og:image" content="{SITE}/brand/og-image.png">',
+            '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+            '<meta name="twitter:card" content="summary_large_image">']
+    if description:
+        out.insert(len(alternates) + 3, f'<meta property="og:description" content="{e(description)}">')
+    if ld:
+        ld = {'@context': 'https://schema.org', **ld}
+        out.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>')
+    return '\n'.join(out) + '\n'
+
+
+AUTHOR = {'@type': 'Person', '@id': f'{SITE}/#rainer', 'name': 'Rainer Clodius', 'sameAs': ['https://mastodon.social/@rainerc']}
+
+
+def page(lang, title, body, depth, other_href, canonical, description='', extra=''):
+    """depth: Ordnertiefe der Seite unter der Website-Wurzel (für relative Pfade).
+    extra: weitere Zeilen für den Seitenkopf (head_extra)."""
     up = '../' * depth
     t = UI[lang]
     other_lang = 'en' if lang == 'de' else 'de'
@@ -315,6 +341,7 @@ def page(lang, title, body, depth, other_href, canonical, description=''):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · TwinPanes</title>
 {desc}<link rel="canonical" href="{SITE}/{canonical}">
+{extra}
 <link rel="alternate" type="application/rss+xml" title="TwinPanes Blog" href="{up}blog/feed.xml">
 <link href="{up}fonts/fonts.css" rel="stylesheet">
 <link rel="icon" type="image/png" href="{up}icon.png?v=d">
@@ -367,8 +394,19 @@ def build(target, with_drafts=False):
         tr = by_slug.get(p.get('translation') or '')
         other_href = f'{tr["slug"]}.html' if tr else '../' + UI['en' if lang == 'de' else 'de']['index']
         body = article_html(p, tr)
+        url = f'{SITE}/blog/{p["slug"]}'
+        alternates = [(lang, url)] + ([(tr['lang'], f'{SITE}/blog/{tr["slug"]}')] if tr else [])
+        ld = {'@type': 'BlogPosting', 'headline': p['title'], 'description': p.get('summary', ''),
+              'datePublished': p['date'], 'inLanguage': lang, 'url': url, 'mainEntityOfPage': url,
+              'image': f'{SITE}/brand/og-image.png', 'keywords': p.get('tags', []),
+              'author': AUTHOR, 'publisher': AUTHOR,
+              'isPartOf': {'@type': 'Blog', 'name': 'TwinPanes Blog', 'url': f'{SITE}/{"de/" if lang == "de" else ""}blog/'},
+              'about': {'@type': 'SoftwareApplication', 'name': 'TwinPanes', 'url': f'{SITE}/', 'operatingSystem': 'macOS'}}
+        if tr:
+            ld['workTranslation' if lang == 'de' else 'translationOfWork'] = {'@type': 'BlogPosting', 'url': f'{SITE}/blog/{tr["slug"]}', 'inLanguage': tr['lang']}
+        extra = head_extra(lang, p['title'], p.get('summary', ''), url, alternates, ld)
         (blog / f'{p["slug"]}.html').write_text(
-            page(lang, p['title'], body, 1, other_href, f'blog/{p["slug"]}', p.get('summary', '')), encoding='utf8')
+            page(lang, p['title'], body, 1, other_href, f'blog/{p["slug"]}', p.get('summary', ''), extra), encoding='utf8')
 
     # Übersichten: alle Beiträge; hat ein Beitrag eine Fassung in der Sprache der Übersicht, nur diese
     for lang, folder, depth, canonical in (('en', blog, 1, 'blog/'), ('de', de_blog, 2, 'de/blog/')):
@@ -378,7 +416,11 @@ def build(target, with_drafts=False):
         other_href = up + UI['de' if lang == 'en' else 'en']['index']
         body = (f'<h1>{t["title"]}</h1>\n<p class="lead">{t["intro"]}</p>\n{filters_html(shown, lang, up)}\n'
                 f'{listing_html(shown, lang, up)}\n<p class="note"><a href="{up}blog/feed.xml">{t["feed"]}</a></p>')
-        (folder / 'index.html').write_text(page(lang, t['title'], body, depth, other_href, canonical, t['intro']), encoding='utf8')
+        alternates = [('en', f'{SITE}/blog/'), ('de', f'{SITE}/de/blog/')]
+        ld = {'@type': 'Blog', 'name': 'TwinPanes Blog', 'url': f'{SITE}/{canonical}', 'inLanguage': lang,
+              'description': t['intro'], 'author': AUTHOR, 'publisher': AUTHOR}
+        extra = head_extra(lang, f'{t["title"]} · TwinPanes', t['intro'], f'{SITE}/{canonical}', alternates, ld)
+        (folder / 'index.html').write_text(page(lang, t['title'], body, depth, other_href, canonical, t['intro'], extra), encoding='utf8')
 
         # Themenseiten: <Übersicht>/tag/<thema>.html, eine Ebene tiefer
         names = {}

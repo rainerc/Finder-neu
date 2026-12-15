@@ -2,7 +2,7 @@
 title: Dateien mit regulären Ausdrücken umbenennen
 date: 2026-12-12
 lang: de
-summary: Beispielbeitrag nur auf Deutsch, um die Übersicht zu testen.
+summary: Mit dem Stapel-Umbenennen und einem regulären Ausdruck stellt TwinPanes ein Datum in vielen Dateinamen in einem Schritt um, etwa 2026-12-12 zu 12.12.2026.
 translation: rename-files-with-regular-expressions
 tags: Funktionen, RegEx
 ---
