@@ -16,11 +16,11 @@
 
 ## Pfadleiste
 
-Die Pfadleiste im Fensterkopf zeigt, wo du bist. Jedes Element ist anklickbar und springt in diesen Ordner. Per Rechtsklick öffnest du ihn in einem neuen Tab oder im anderen Fenster oder kopierst seinen Pfad.
+Die Pfadleiste unter der Liste (wie im Finder, über der Statuszeile) zeigt, wo du bist; im ruhigen Layout steht sie im schmalen Fensterkopf. Jedes Element ist anklickbar und springt in diesen Ordner. Per Rechtsklick öffnest du ihn in einem neuen Tab oder im anderen Fenster oder kopierst seinen Pfad.
 
 ## Zuletzt besuchte Ordner
 
-Das **Uhr-Symbol** neben der Pfadleiste listet die zuletzt besuchten Ordner (beide Fenster gemeinsam, bis zu 20).
+Das **Uhr-Symbol** im Fensterkopf listet die zuletzt besuchten Ordner (beide Fenster gemeinsam, bis zu 20).
 
 ## Favoriten-Menü
 

@@ -16,11 +16,11 @@
 
 ## Path bar
 
-The path bar in the pane header shows where you are. Each element is clickable and jumps to that folder. Right-click to open it in a new tab or in the other pane, or to copy its path.
+The path bar below the list (as in Finder, above the status line) shows where you are; in the calm layout it sits in the slim pane header. Each element is clickable and jumps to that folder. Right-click to open it in a new tab or in the other pane, or to copy its path.
 
 ## Recently visited folders
 
-The **clock icon** next to the path bar lists the folders you visited recently (shared by both panes, up to 20).
+The **clock icon** in the pane header lists the folders you visited recently (shared by both panes, up to 20).
 
 ## Favorites menu
 

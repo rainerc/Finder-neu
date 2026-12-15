@@ -115,6 +115,11 @@ struct PaneView: View {
                 }
             }
 
+            // Pfadleiste unten wie im Finder (nur im normalen Layout; das ruhige Layout zeigt sie im schmalen Kopf)
+            if !settings.compactLayout {
+                Divider()
+                PaneFooterPathBar(pane: pane, onActivate: { browser.activeSide = side })
+            }
             if !browser.debugHideStatus {
                 Divider()
                 PaneStatusBar(pane: pane)
@@ -624,10 +629,8 @@ struct PaneHeader: View {
                 .disabled(!pane.canGoForward)
             Button("Nach oben", systemImage: "arrow.up") { pane.goUp() }
                 .disabled(!pane.canGoUp)
-            PathBar(url: pane.currentURL) { url in
-                pane.navigate(to: url)
-                onActivate()
-            }
+            // Die Pfadleiste sitzt seit rainerc/twinpanes-issues#17 unter der Liste (`PaneFooterPathBar`),
+            // hier war sie zwischen Navigation und Ansichtsknöpfen nicht mehr lesbar.
             RecentFoldersMenu(pane: pane, onActivate: onActivate)
             Spacer(minLength: 4)
             if showsNewTabButton {
@@ -684,6 +687,8 @@ struct ViewModeButtons: View {
 struct PathBar: View {
     @Environment(BrowserState.self) private var browser
     let url: URL
+    /// Symbolgröße der Elemente (unten unter der Liste kleiner)
+    var iconSize: CGFloat = 14
     let navigate: (URL) -> Void
 
     private var components: [URL] {
@@ -716,7 +721,7 @@ struct PathBar: View {
                     Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary)
                 }
                 let isCurrent = index == components.count - 1
-                PathCrumb(url: component, isCurrent: isCurrent, navigate: navigate)
+                PathCrumb(url: component, isCurrent: isCurrent, iconSize: iconSize, navigate: navigate)
                     .layoutPriority(isCurrent ? 2 : (index == 0 ? 1 : 0))
             }
         }
@@ -731,6 +736,7 @@ private struct PathCrumb: View {
     @Environment(BrowserState.self) private var browser
     let url: URL
     let isCurrent: Bool
+    var iconSize: CGFloat = 14
     let navigate: (URL) -> Void
     @State private var hovering = false
 
@@ -742,7 +748,7 @@ private struct PathCrumb: View {
         HStack(spacing: 3) {
             Image(nsImage: IconCache.icon(for: url))
                 .resizable()
-                .frame(width: 14, height: 14)
+                .frame(width: iconSize, height: iconSize)
             Text(name)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -781,6 +787,23 @@ private struct PathCrumb: View {
 
     private func open() {
         navigate(url)
+    }
+}
+
+/// Pfadleiste unter der Liste, klein wie im Finder (rainerc/twinpanes-issues#17).
+/// Während einer Suche zeigt sie den Ordner, in dem gesucht wird.
+struct PaneFooterPathBar: View {
+    let pane: PaneState
+    var onActivate: () -> Void = {}
+
+    var body: some View {
+        PathBar(url: pane.currentURL, iconSize: 12) { url in
+            pane.navigate(to: url)
+            onActivate()
+        }
+        .font(.caption)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 1)
     }
 }
 
