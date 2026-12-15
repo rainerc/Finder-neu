@@ -4,6 +4,7 @@ date: 2026-12-13
 lang: de
 summary: TwinPanes startet im Januar als kostenlose Beta. Version 1.0 erscheint am 1. März 2027, bis zum 30. April für 19 €.
 translation: beta-and-launch
+tags: Beta
 ---
 Der Zeitplan hat sich geändert. Bevor TwinPanes etwas kostet, gibt es die App zwei Monate lang als kostenlose Beta. So lassen sich Fehler auf möglichst vielen Macs finden, bevor jemand dafür bezahlt.
 
