@@ -29,7 +29,7 @@ Mit {{key:syncBrowsing}} (Menü Gehe zu) folgen beide Fenster einander: Öffnest
 
 ## Arbeitsbereiche
 
-Ein Arbeitsbereich speichert beide Seiten mit allen Tabs, Ansichten, dem aktiven Fenster und den Vorschau-Einstellungen.
+Ein Arbeitsbereich speichert beide Seiten mit allen Tabs, Ansichten, Sortierungen, dem aktiven Fenster und den Vorschau-Einstellungen.
 
 1. Ordner und Tabs so einrichten, wie du sie brauchst.
 2. Menü **Fenster → Arbeitsbereiche → Arbeitsbereich sichern …** und einen Namen vergeben.
@@ -39,4 +39,4 @@ Fehlt ein gespeicherter Ordner inzwischen, öffnet TwinPanes den nächsten vorha
 
 ## Letzter Stand beim Start
 
-TwinPanes merkt sich beim Beenden beide Fenster mit allen Tabs und stellt sie beim nächsten Start wieder her. Abschalten in den [Einstellungen](help:einstellungen).
+TwinPanes merkt sich beim Beenden beide Fenster mit allen Tabs (samt Ansicht und Sortierung) und stellt sie beim nächsten Start wieder her. Abschalten in den [Einstellungen](help:einstellungen).

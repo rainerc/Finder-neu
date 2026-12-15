@@ -29,7 +29,7 @@ With {{key:syncBrowsing}} (Go menu) both panes follow each other: open a subfold
 
 ## Workspaces
 
-A workspace stores both sides with all tabs, views, the active pane and the preview settings.
+A workspace stores both sides with all tabs, views, sort orders, the active pane and the preview settings.
 
 1. Set up folders and tabs the way you need them.
 2. Choose **Window → Workspaces → Save Workspace …** and give it a name.
@@ -39,4 +39,4 @@ If a saved folder no longer exists, TwinPanes opens the nearest existing parent 
 
 ## Restore on launch
 
-When you quit, TwinPanes remembers both panes with all tabs and restores them on the next launch. You can turn this off in [Settings](help:einstellungen).
+When you quit, TwinPanes remembers both panes with all tabs (including view and sort order) and restores them on the next launch. You can turn this off in [Settings](help:einstellungen).

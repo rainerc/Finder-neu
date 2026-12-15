@@ -571,6 +571,8 @@ final class PaneState: Identifiable {
 
     /// Sortierung vor einer Abfrage mit eigener Sortierung (z. B. „Zuletzt benutzt“), wird danach wiederhergestellt.
     @ObservationIgnored private var sortOrderBeforeSearch: [KeyPathComparator<FileItem>]?
+    /// Sortierung des Ordners – während einer Suche mit eigener Sortierung die von davor (zum Sichern der Sitzung)
+    var folderSortOrder: [KeyPathComparator<FileItem>] { sortOrderBeforeSearch ?? sortOrder }
 
     /// Protokoll der letzten Such-Schritte (Hilfe → Such-Diagnose kopieren)
     @ObservationIgnored private(set) var searchLog: [String] = []

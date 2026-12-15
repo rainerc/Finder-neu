@@ -7,6 +7,10 @@ struct WorkspaceTab: Codable, Hashable {
     var path: String
     var viewMode: String
     var showHidden: Bool
+    /// Sortierung: Spalten-ID aus `FileColumn` und Richtung (rainerc/twinpanes-issues#18).
+    /// Optional, damit ältere gespeicherte Stände ohne diese Angaben lesbar bleiben.
+    var sortKey: String? = nil
+    var sortAscending: Bool? = nil
 }
 
 /// Eine Seite (links/rechts) mit ihren Tabs
@@ -120,7 +124,10 @@ extension BrowserState {
     func captureWorkspace(name: String) -> Workspace {
         func side(_ group: PaneGroup) -> WorkspaceSide {
             WorkspaceSide(tabs: group.tabs.map { pane in
-                WorkspaceTab(path: pane.currentURL.path, viewMode: pane.viewMode.rawValue, showHidden: pane.showHidden)
+                let sort = pane.folderSortOrder.first
+                return WorkspaceTab(path: pane.currentURL.path, viewMode: pane.viewMode.rawValue, showHidden: pane.showHidden,
+                                    sortKey: sort.flatMap(FileColumn.key(for:)),
+                                    sortAscending: sort.map { $0.order == .forward })
             }, selected: group.selectedIndex)
         }
         return Workspace(name: name, left: side(left), right: side(right), activeIsLeft: activeSide == .left,
@@ -134,6 +141,10 @@ extension BrowserState {
                 let pane = PaneState(url: Self.existingFolder(tab.path))
                 pane.viewMode = ViewMode(rawValue: tab.viewMode) ?? .list
                 if tab.showHidden { pane.toggleHidden() }
+                if let key = tab.sortKey,
+                   let comparator = FileColumn.comparator(for: key, ascending: tab.sortAscending ?? true) {
+                    pane.sortOrder = [comparator]
+                }
                 return pane
             }
         }
