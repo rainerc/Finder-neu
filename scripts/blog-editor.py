@@ -56,6 +56,8 @@ CONVERT = ('.png', '.jpg', '.jpeg', '.tif', '.tiff', '.heic', '.heif')
 KEEP = ('.webp', '.gif', '.svg', '.avif')
 MAX_WIDTH = 1440  # Textspalte 720 px, doppelt für Retina
 preview_proc = None
+# Stand des Codes beim Start; blog-editor-starten.sh vergleicht ihn und startet einen veralteten Editor neu
+CODE_STAMP = '-'.join(str(int(f.stat().st_mtime)) for f in (Path(__file__).resolve(), SCRIPTS / 'blog.py'))
 
 mimetypes.add_type('image/webp', '.webp')
 mimetypes.add_type('image/avif', '.avif')
@@ -471,6 +473,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.host_ok():
             return self.send(403, 'Falscher Host', 'text/plain; charset=utf-8')
         path = unquote(urlsplit(self.path).path)
+        if path == '/version':
+            return self.send(200, CODE_STAMP, 'text/plain; charset=utf-8')
         if path == '/':
             return self.send(200, PAGE.replace('__TOKEN__', TOKEN), 'text/html; charset=utf-8')
         if path.startswith('/site/'):
@@ -674,6 +678,11 @@ function log(text, err) {
   if (err) line.className = 'e';
   el.append(line); el.scrollTop = el.scrollHeight;
   $('foot').classList.remove('zu'); $('footstate').textContent = 'ausblenden';
+}
+function draftNote() {
+  const d = posts.filter(p => p.draft);
+  return d.length ? `\n\nNICHT dabei, weil als Entwurf markiert (Haken „Entwurf“ entfernen und sichern, um sie zu veröffentlichen):\n` +
+    d.map(p => `• ${fmtDate(p.date)} ${p.title} (${p.lang})`).join('\n') : '';
 }
 function fail(e) { log(e.message, true); alert(e.message); }
 async function busy(btn, label, fn) {
@@ -927,7 +936,7 @@ $('commit').onclick = () => busy($('commit'), 'Pushe …', async () => {
   const def = 'Blog: ' + (cur && cur.title ? cur.title : 'Beiträge aktualisiert');
   const msg = prompt('Seiten werden ohne Entwürfe neu erzeugt, dann werden blog/ und die erzeugten Seiten committet und auf main gepusht.\n\n' +
     (git.length ? 'Offen:\n' + git.slice(0, 12).join('\n') + (git.length > 12 ? `\n… und ${git.length - 12} weitere` : '') : 'Zurzeit keine Änderungen.') +
-    '\n\nCommit-Nachricht:', def);
+    draftNote() + '\n\nCommit-Nachricht:', def);
   if (!msg) return;
   const j = await api('/api/commit', {message: msg});
   log(j.output);
@@ -936,11 +945,12 @@ $('upload').onclick = () => busy($('upload'), 'Lädt hoch …', async () => {
   if (dirty && !(await save())) return;
   await api('/api/git');
   const warnGit = git.length ? `\n\nAchtung: ${git.length} Änderung(en) sind noch nicht committet.` : '';
-  if (!confirm('Website auf twinpanes.com hochladen?\n\nDie Seiten werden ohne Entwürfe neu erzeugt. Danach ersetzt scripts/website.sh --hochladen ALLE Dateien der Live-Seite durch den Stand von website/public.' + warnGit)) return;
+  if (!confirm('Website auf twinpanes.com hochladen?\n\nDie Seiten werden ohne Entwürfe neu erzeugt. Danach ersetzt scripts/website.sh --hochladen ALLE Dateien der Live-Seite durch den Stand von website/public.' + warnGit + draftNote())) return;
   if (!confirm('Wirklich jetzt hochladen? Das ist sofort öffentlich.')) return;
   log('Hochladen gestartet …');
   const j = await api('/api/upload', {confirm: 'hochladen'});
   log(j.output);
+  if (posts.some(p => p.draft)) log('Nicht hochgeladen (Entwurf): ' + posts.filter(p => p.draft).map(p => p.title).join(', '));
 });
 
 $('quit').onclick = async () => {

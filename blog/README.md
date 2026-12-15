@@ -8,7 +8,7 @@ python3 -I scripts/blog-editor.py
 
 Startet eine lokale Oberfläche (http://localhost:8790/, nur auf diesem Mac erreichbar) und öffnet sie im Standardbrowser. Strg-C im Terminal beendet den Editor samt Vorschau.
 
-Ohne Terminal: Kurzbefehl **„Blog-Editor“** (Kurzbefehle-App, auch in der Menüleiste). Er führt `~/finder-neu/scripts/blog-editor-starten.sh` aus: startet den Editor im Hintergrund (Ausgabe in `~/Library/Logs/blog-editor.log`) oder öffnet ihn nur, wenn er schon läuft. Beenden über den Knopf **Beenden** im Editor oder `scripts/blog-editor-starten.sh --beenden`. Der Kurzbefehl braucht in Kurzbefehle → Einstellungen → Erweitert „Skripte ausführen erlauben“.
+Ohne Terminal: Kurzbefehl **„Blog-Editor“** (Kurzbefehle-App, auch in der Menüleiste). Er führt `~/finder-neu/scripts/blog-editor-starten.sh` aus: startet den Editor im Hintergrund (Ausgabe in `~/Library/Logs/blog-editor.log`) oder öffnet ihn nur, wenn er schon läuft. Hat sich der Code des Editors seit dem Start geändert, startet der Kurzbefehl ihn selbst neu (ungesicherte Änderungen im alten Fenster lassen sich danach nicht mehr sichern). Beenden über den Knopf **Beenden** im Editor oder `scripts/blog-editor-starten.sh --beenden`. Der Kurzbefehl braucht in Kurzbefehle → Einstellungen → Erweitert „Skripte ausführen erlauben“.
 
 - **Links** alle Beiträge mit Datum, Sprache, ⇄ für verknüpfte Übersetzung und „Entwurf“; Suchfeld oben
 - **Neuer Beitrag** legt einen Entwurf mit heutigem Datum an. Adresse (slug) entsteht aus dem Titel, bis man sie selbst ändert; Datei ist immer `posts/<Datum>-<Adresse>.md`. Datum oder Adresse ändern benennt die Datei um (bei veröffentlichten Beiträgen warnt der Editor, weil sich die Adresse ändert)
@@ -21,7 +21,7 @@ Ohne Terminal: Kurzbefehl **„Blog-Editor“** (Kurzbefehle-App, auch in der Me
 - **Seiten erzeugen** ruft `blog.py` auf; mit „Entwürfe mitnehmen“ (Standard) einschließlich Entwürfen. Ausgabe und Hinweise stehen im Protokoll unten
 - **Vorschau öffnen** erzeugt die Seiten und startet `website.sh --vorschau` (http://localhost:8788/, öffnet den aktuellen Beitrag)
 - **Committen und pushen** (Zahl = offene Änderungen): erzeugt die Seiten **ohne** Entwürfe neu, committet nur `blog/`, `website/public/blog/` und `website/public/de/blog/` und pusht auf `main` (bei Ablehnung einmal `git pull --rebase`, dann erneut)
-- **Auf twinpanes.com hochladen …** (rot): zwei Rückfragen, erzeugt die Seiten ohne Entwürfe und lädt mit `website.sh --hochladen` die **ganze** Website hoch. Vorher committen, sonst warnt der Editor
+- **Auf twinpanes.com hochladen …** (rot): zwei Rückfragen (die nennen Beiträge, die als Entwurf **nicht** mit hochgehen), erzeugt die Seiten ohne Entwürfe und lädt mit `website.sh --hochladen` die **ganze** Website hoch. Vorher committen, sonst warnt der Editor
 
 ## Von Hand
 
