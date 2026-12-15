@@ -493,6 +493,10 @@ struct PaneView: View {
         }
         if selected.count == 1, !selected[0].isDirectory {
             if Int(selected[0].fileExtension) != nil {
+                entries.append(.action(String(localized: "Teile hier zusammenfügen")) {
+                    activate(pane, ids)
+                    browser.joinSelectedParts(here: true)
+                })
                 entries.append(.action(String(localized: "Teile zusammenfügen (ins andere Fenster)")) {
                     activate(pane, ids)
                     browser.joinSelectedParts()

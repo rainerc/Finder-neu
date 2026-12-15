@@ -630,6 +630,8 @@
 "%lld Objekte als Pfadnamen kopieren" = "Copy %lld Items as Pathnames";
 "Alle Tags entfernen" = "Remove All Tags";
 "Teile zusammenfügen (ins andere Fenster)" = "Join Parts (into Other Pane)";
+"Teile hier zusammenfügen" = "Join Parts Here";
+"„%@“ gibt es in diesem Ordner schon." = "“%@” already exists in this folder.";
 "Namen kopieren" = "Copy Names";
 "Name kopieren" = "Copy Name";
 "Inhalt vergleichen …" = "Compare Contents …";

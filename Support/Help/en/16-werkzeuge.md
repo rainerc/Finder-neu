@@ -30,7 +30,7 @@ TwinPanes can extract ZIP, tar variants, 7z, RAR and more.
 
 ## Split and join
 
-{{key:splitFile}} splits a large file into parts of a fixed size (`.001`, `.002` …), e.g. for media with a size limit. {{key:joinFiles}} joins them again in the other pane.
+{{key:splitFile}} splits a large file into parts of a fixed size (`.001`, `.002` …), e.g. for media with a size limit. {{key:joinFiles}} joins them again in the other pane. The context menu of a part also offers **Join Parts Here**, which creates the file in the same folder as the parts.
 
 ## From the context menu
 

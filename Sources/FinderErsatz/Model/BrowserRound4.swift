@@ -186,8 +186,9 @@ extension BrowserState {
         }
     }
 
-    /// Ausgewählte .001-Datei (oder irgendein Teil) → alle Teile ins andere Fenster zusammenfügen
-    func joinSelectedParts() {
+    /// Ausgewählte .001-Datei (oder irgendein Teil) → alle Teile zusammenfügen: ins andere Fenster
+    /// (wie im Total Commander) oder mit `here` in den Ordner der Teile
+    func joinSelectedParts(here: Bool = false) {
         guard let selected = activePane.selectedItems.first(where: { !$0.isDirectory && Int($0.fileExtension) != nil }) else {
             NSSound.beep()
             flash("Bitte den ersten Teil auswählen (z. B. „Film.mkv.001“)")
@@ -199,9 +200,12 @@ extension BrowserState {
         let first = base.appendingPathExtension(String(repeating: "0", count: max(0, digits - 1)) + "1")
         let parts = FileSplitter.parts(startingWith: FileManager.default.fileExists(atPath: first.path) ? first : selected.url)
         guard !parts.isEmpty else { NSSound.beep(); return }
-        let target = otherPane.currentURL.appending(path: base.lastPathComponent)
+        let folder = here ? selected.url.deletingLastPathComponent() : otherPane.currentURL
+        let target = folder.appending(path: base.lastPathComponent)
         guard !FileManager.default.fileExists(atPath: target.path) else {
-            alertMessage = String(localized: "„\(target.lastPathComponent)“ gibt es im anderen Fenster schon.")
+            alertMessage = here
+                ? String(localized: "„\(target.lastPathComponent)“ gibt es in diesem Ordner schon.")
+                : String(localized: "„\(target.lastPathComponent)“ gibt es im anderen Fenster schon.")
             return
         }
         operations.enqueue(title: String(localized: "Zusammenfügen: \(target.lastPathComponent) (\(parts.count) Teile)"), onSuccess: { [weak self] in

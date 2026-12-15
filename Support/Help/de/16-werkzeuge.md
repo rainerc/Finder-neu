@@ -30,7 +30,7 @@ Entpacken kann TwinPanes ZIP, tar-Varianten, 7z, RAR und weitere Formate.
 
 ## Aufteilen und Zusammenfügen
 
-{{key:splitFile}} teilt eine große Datei in Teile fester Größe (`.001`, `.002` …), z. B. für Datenträger mit Größengrenze. {{key:joinFiles}} setzt sie im anderen Fenster wieder zusammen.
+{{key:splitFile}} teilt eine große Datei in Teile fester Größe (`.001`, `.002` …), z. B. für Datenträger mit Größengrenze. {{key:joinFiles}} setzt sie im anderen Fenster wieder zusammen. Im Kontextmenü eines Teils gibt es außerdem **Teile hier zusammenfügen**: Die Datei entsteht dann im selben Ordner wie die Teile.
 
 ## Aus dem Kontextmenü
 
