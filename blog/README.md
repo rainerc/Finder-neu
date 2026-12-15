@@ -1,5 +1,27 @@
 # Blog für twinpanes.com
 
+## Blog-Editor (grafisch)
+
+```
+python3 -I scripts/blog-editor.py
+```
+
+Startet eine lokale Oberfläche (http://localhost:8790/, nur auf diesem Mac erreichbar) und öffnet sie im Standardbrowser. Strg-C im Terminal beendet den Editor samt Vorschau.
+
+- **Links** alle Beiträge mit Datum, Sprache, ⇄ für verknüpfte Übersetzung und „Entwurf“; Suchfeld oben
+- **Neuer Beitrag** legt einen Entwurf mit heutigem Datum an. Adresse (slug) entsteht aus dem Titel, bis man sie selbst ändert; Datei ist immer `posts/<Datum>-<Adresse>.md`. Datum oder Adresse ändern benennt die Datei um (bei veröffentlichten Beiträgen warnt der Editor, weil sich die Adresse ändert)
+- **Sichern** (⌘S) schreibt die Datei. Ungesicherte Änderungen zeigt „ungesichert“; beim Wechseln fragt der Editor nach
+- **Übersetzung**: Auswahl eines Beitrags der anderen Sprache; der Editor trägt die Verknüpfung in beiden Dateien ein und löst alte Verknüpfungen. **Übersetzung anlegen** öffnet eine neue Fassung in der anderen Sprache, schon verknüpft
+- **Text** in Markdown mit Knöpfen für Überschrift, fett (⌘B), kursiv (⌘I), Link (⌘K), Listen, Zitat, Code, Trennlinie. Rechts die Vorschau im Stil der Website, darüber die Hinweise von `blog.py` (Gedankenstriche, gerade Anführungszeichen) sowie fehlende Kurzfassung oder Bilder
+- **Bilder**: „Bild hinzufügen …“, ins Textfeld ziehen oder einsetzen (⌘V). PNG, JPEG, HEIC und TIFF werden per `cwebp` (Qualität 85, höchstens 1440 px breit, gedreht nach EXIF) als WebP nach `img/` gesichert, WebP, GIF und SVG unverändert. Der Verweis `![Beschreibung](img/…)` landet an der Schreibmarke, „Beschreibung“ ist markiert zum Überschreiben. „Vorhandenes Bild …“ fügt ein schon abgelegtes Bild ein
+- **Löschen …** legt die Datei in den Papierkorb und entfernt Verknüpfungen auf sie; Bilder bleiben
+- **Seiten erzeugen** ruft `blog.py` auf; mit „Entwürfe mitnehmen“ (Standard) einschließlich Entwürfen. Ausgabe und Hinweise stehen im Protokoll unten
+- **Vorschau öffnen** erzeugt die Seiten und startet `website.sh --vorschau` (http://localhost:8788/, öffnet den aktuellen Beitrag)
+- **Committen und pushen** (Zahl = offene Änderungen): erzeugt die Seiten **ohne** Entwürfe neu, committet nur `blog/`, `website/public/blog/` und `website/public/de/blog/` und pusht auf `main` (bei Ablehnung einmal `git pull --rebase`, dann erneut)
+- **Auf twinpanes.com hochladen …** (rot): zwei Rückfragen, erzeugt die Seiten ohne Entwürfe und lädt mit `website.sh --hochladen` die **ganze** Website hoch. Vorher committen, sonst warnt der Editor
+
+## Von Hand
+
 - Beiträge: `posts/JJJJ-MM-TT-adresse.md`, Bilder: `img/` (im Text `![Beschreibung](img/datei.webp)`)
 - Kopf jedes Beitrags zwischen zwei Zeilen `---`: `title`, `date` (JJJJ-MM-TT), `lang` (de/en), `summary`, optional `slug`, `translation` (slug der anderen Sprachfassung), `draft: true`
 - Ein Beitrag erscheint in der Sprache, in der er geschrieben ist; mit `translation` werden zwei Fassungen verknüpft. Die deutsche Übersicht (`/de/blog/`) zeigt dann die deutsche, die englische (`/blog/`) die englische Fassung

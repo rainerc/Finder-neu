@@ -4,8 +4,9 @@
 # (chmod 600), nie in Git oder in website/.
 #
 #   ./scripts/website.sh              baut und zeigt den Ordner an
-#   ./scripts/website.sh --vorschau   baut, startet http://localhost:8788/ und öffnet
-#                                     die Seite im Standardbrowser
+#   ./scripts/website.sh --vorschau [pfad]
+#                                     baut, startet http://localhost:8788/ und öffnet
+#                                     die Seite (oder z. B. de/blog/) im Standardbrowser
 #   ./scripts/website.sh --hochladen  baut, fragt nach und lädt mit wrangler hoch
 #                                     (ersetzt ALLE Dateien auf twinpanes.com)
 set -euo pipefail
@@ -40,7 +41,7 @@ esac
 case "${1:-}" in
   --vorschau)
     PORT=8788
-    URL="http://localhost:$PORT/"
+    URL="http://localhost:$PORT/${2:-}"
     # Eine alte Vorschau dieses Skripts wird beendet, alles andere auf dem Port nicht
     for pid in $(lsof -nP -t -iTCP:$PORT -sTCP:LISTEN 2>/dev/null); do
       if ps -o command= -p $pid | grep -q "http.server $PORT .*twinpanes-website"; then
