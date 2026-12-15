@@ -203,6 +203,7 @@ struct BrowserCommands: Commands {
             }
             .keyboardShortcut(settings.keyboardShortcut(for: .pasteFiles))
             item(.moveFilesHere) { browser.pasteFromPasteboard(move: true) }
+            Divider()
             Button(ShortcutAction.selectAll.title) {
                 if textEditing { NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil) } else { browser.selectAll() }
             }
