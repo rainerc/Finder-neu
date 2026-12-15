@@ -124,7 +124,7 @@ extension BrowserState {
         case .app:
             let app = URL(filePath: button.appPath)
             guard FileManager.default.fileExists(atPath: app.path) else {
-                alertMessage = "Das Programm „\(button.appPath)“ gibt es nicht mehr."
+                alertMessage = String(localized: "Das Programm „\(button.appPath)“ gibt es nicht mehr.")
                 return
             }
             let configuration = NSWorkspace.OpenConfiguration()

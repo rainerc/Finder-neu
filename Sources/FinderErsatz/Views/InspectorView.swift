@@ -41,7 +41,7 @@ private struct InspectorContent: View {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.headline).lineLimit(3).textSelection(.enabled)
-                        Text(item.kind + (selectionCount > 1 ? " – \(selectionCount) Objekte ausgewählt" : ""))
+                        Text(item.kind + (selectionCount > 1 ? " – " + String(localized: "\(selectionCount) Objekte ausgewählt") : ""))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -52,17 +52,17 @@ private struct InspectorContent: View {
                         }
                     }
                     Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 5) {
-                        row("Größe", sizeText)
-                        row("Ort", item.url.deletingLastPathComponent().path)
-                        row("Erstellt", item.created.formatted(date: .abbreviated, time: .shortened))
-                        row("Geändert", item.modified.formatted(date: .abbreviated, time: .shortened))
+                        row(String(localized: "Größe"), sizeText)
+                        row(String(localized: "Ort"), item.url.deletingLastPathComponent().path)
+                        row(String(localized: "Erstellt"), item.created.formatted(date: .abbreviated, time: .shortened))
+                        row(String(localized: "Geändert"), item.modified.formatted(date: .abbreviated, time: .shortened))
                         if item.accessed > .distantPast {
-                            row("Geöffnet", item.accessed.formatted(date: .abbreviated, time: .shortened))
+                            row(String(localized: "Geöffnet"), item.accessed.formatted(date: .abbreviated, time: .shortened))
                         }
                         ForEach(metadata) { entry in
                             row(entry.label, entry.value)
                         }
-                        row("Rechte", item.permissions)
+                        row(String(localized: "Rechte"), item.permissions)
                     }
                     .font(.caption)
                     HStack {
@@ -89,8 +89,8 @@ private struct InspectorContent: View {
 
     private var sizeText: String {
         guard item.isDirectory else { return item.size.formatted(.byteCount(style: .file)) }
-        if folderSizeSkipped { return "– (Netzlaufwerk, siehe ⌘I)" }
-        guard let folderSize else { return "Wird berechnet …" }
+        if folderSizeSkipped { return String(localized: "– (Netzlaufwerk, siehe ⌘I)") }
+        guard let folderSize else { return String(localized: "Wird berechnet …") }
         return folderSize.formatted(.byteCount(style: .file))
     }
 
@@ -115,29 +115,29 @@ enum SpotlightMetadata {
         func value(_ key: CFString) -> Any? { MDItemCopyAttribute(item, key) }
         var result: [Entry] = []
         if let width = value(kMDItemPixelWidth) as? NSNumber, let height = value(kMDItemPixelHeight) as? NSNumber {
-            result.append(Entry(label: "Abmessungen", value: "\(width.intValue) × \(height.intValue)"))
+            result.append(Entry(label: String(localized: "Abmessungen"), value: "\(width.intValue) × \(height.intValue)"))
         }
         if let duration = value(kMDItemDurationSeconds) as? NSNumber {
             let seconds = Duration.seconds(duration.doubleValue)
-            result.append(Entry(label: "Dauer", value: seconds.formatted(.time(pattern: duration.doubleValue >= 3600 ? .hourMinuteSecond : .minuteSecond))))
+            result.append(Entry(label: String(localized: "Dauer"), value: seconds.formatted(.time(pattern: duration.doubleValue >= 3600 ? .hourMinuteSecond : .minuteSecond))))
         }
         if let pages = value(kMDItemNumberOfPages) as? NSNumber {
-            result.append(Entry(label: "Seiten", value: pages.stringValue))
+            result.append(Entry(label: String(localized: "Seiten"), value: pages.stringValue))
         }
         if let authors = value(kMDItemAuthors) as? [String], !authors.isEmpty {
-            result.append(Entry(label: "Autor", value: authors.joined(separator: ", ")))
+            result.append(Entry(label: String(localized: "Autor"), value: authors.joined(separator: ", ")))
         }
         if let make = value(kMDItemAcquisitionModel) as? String {
-            result.append(Entry(label: "Kamera", value: make))
+            result.append(Entry(label: String(localized: "Kamera"), value: make))
         }
         if let version = value(kMDItemVersion) as? String {
-            result.append(Entry(label: "Version", value: version))
+            result.append(Entry(label: String(localized: "Version"), value: version))
         }
         if let origins = value(kMDItemWhereFroms) as? [String], let first = origins.first {
-            result.append(Entry(label: "Herkunft", value: first))
+            result.append(Entry(label: String(localized: "Herkunft"), value: first))
         }
         if let used = value(kMDItemLastUsedDate) as? Date {
-            result.append(Entry(label: "Zuletzt benutzt", value: used.formatted(date: .abbreviated, time: .shortened)))
+            result.append(Entry(label: String(localized: "Zuletzt verwendet"), value: used.formatted(date: .abbreviated, time: .shortened)))
         }
         return result
     }
@@ -207,7 +207,7 @@ struct PanePreview: View {
                 PanePreviewContent(item: item, selectionCount: selected.count)
                     .id(item.url)
             } else {
-                Text(pane.items.isEmpty ? "Keine Objekte" : "Objekt auswählen, um es hier anzuzeigen")
+                Text(pane.items.isEmpty ? String(localized: "Keine Objekte") : String(localized: "Objekt auswählen, um es hier anzuzeigen"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -232,7 +232,7 @@ private struct PanePreviewContent: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(item.name).font(.headline).lineLimit(2).textSelection(.enabled)
-                    Text(item.kind + (selectionCount > 1 ? " – \(selectionCount) ausgewählt" : ""))
+                    Text(item.kind + (selectionCount > 1 ? " – " + String(localized: "\(selectionCount) ausgewählt") : ""))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 3) {
@@ -275,7 +275,7 @@ private struct PanePreviewContent: View {
 
     private var sizeText: String {
         guard item.isDirectory else { return item.size.formatted(.byteCount(style: .file)) }
-        if folderSizeSkipped { return "– (Netzlaufwerk, siehe ⌘I)" }
-        return folderSize.map { $0.formatted(.byteCount(style: .file)) } ?? "Wird berechnet …"
+        if folderSizeSkipped { return String(localized: "– (Netzlaufwerk, siehe ⌘I)") }
+        return folderSize.map { $0.formatted(.byteCount(style: .file)) } ?? String(localized: "Wird berechnet …")
     }
 }

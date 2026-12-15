@@ -318,38 +318,38 @@ struct PaneView: View {
         var entries: [MenuEntry] = []
         guard !selected.isEmpty else {
             entries += [
-                .action("Neuer Ordner") {
+                .action(String(localized: "Neuer Ordner")) {
                     browser.activeSide = side
                     browser.newFolder()
                 },
-                .submenu("Neue Datei", TemplateStore.shared.templates.map { template -> MenuEntry in
+                .submenu(String(localized: "Neue Datei"), TemplateStore.shared.templates.map { template -> MenuEntry in
                     .action(template.name, image: MenuEntry.icon(forFile: template.url.path)) {
                         browser.activeSide = side
                         browser.newFile(from: template)
                     }
-                } + [.divider, .action("Vorlagen verwalten …") { browser.showTemplates = true }]),
-                .action("Einsetzen") {
+                } + [.divider, .action(String(localized: "Vorlagen verwalten …")) { browser.showTemplates = true }]),
+                .action(String(localized: "Einsetzen")) {
                     browser.activeSide = side
                     browser.pasteFromPasteboard(move: false)
                 },
-                .action("Informationen") {
+                .action(String(localized: "Informationen")) {
                     browser.activeSide = side
                     browser.showInfo()
                 },
-                .action("Suchen …") {
+                .action(String(localized: "Suchen …")) {
                     browser.activeSide = side
                     browser.showSearch()
                 },
-                .action("Ordner zu Favoriten hinzufügen") { browser.favorites.add([pane.currentURL]) },
-                .action("Größen-Browser …") {
+                .action(String(localized: "Ordner zu Favoriten hinzufügen")) { browser.favorites.add([pane.currentURL]) },
+                .action(String(localized: "Größen-Browser …")) {
                     browser.activeSide = side
                     browser.showSizeBrowser(for: pane.currentURL)
                 },
-                .action("Terminal hier öffnen") { AppLauncher.openTerminal(at: pane.currentURL) },
+                .action(String(localized: "Terminal hier öffnen")) { AppLauncher.openTerminal(at: pane.currentURL) },
                 .divider,
             ]
             if TrashService.isTrash(pane.currentURL) {
-                entries.append(.action("Papierkorb entleeren …", destructive: true) {
+                entries.append(.action(String(localized: "Papierkorb entleeren …"), destructive: true) {
                     browser.activeSide = side
                     browser.emptyTrash()
                 })
@@ -359,90 +359,90 @@ struct PaneView: View {
             return entries
         }
 
-        entries.append(.action("Öffnen") { open(ids, in: pane) })
+        entries.append(.action(String(localized: "Öffnen")) { open(ids, in: pane) })
         let folderURLs = selected.compactMap(\.folderTarget)
         if !folderURLs.isEmpty {
-            entries.append(.action("In neuem Tab öffnen") {
+            entries.append(.action(String(localized: "In neuem Tab öffnen")) {
                 browser.activeSide = side
                 folderURLs.forEach { browser.openInNewTab($0) }
             })
         }
         let archives = selected.map(\.url).filter(ArchiveService.isArchive)
         if !archives.isEmpty {
-            entries.append(.action("Mit Standard-App öffnen") { browser.openWithDefaultApp(archives) })
+            entries.append(.action(String(localized: "Mit Standard-App öffnen")) { browser.openWithDefaultApp(archives) })
         }
         let files = selected.filter { !$0.isBrowsableFolder }.map(\.url)
         if let first = files.first {
             var apps: [MenuEntry] = []
             for (index, app) in browser.applications(toOpen: first).prefix(15).enumerated() {
-                let title = FileManager.default.displayName(atPath: app.path) + (index == 0 ? " (Standard)" : "")
+                let title = FileManager.default.displayName(atPath: app.path) + (index == 0 ? " " + String(localized: "(Standard)") : "")
                 apps.append(.action(title, image: MenuEntry.icon(forFile: app.path)) { browser.open(files, with: app) })
             }
-            apps += [.divider, .action("Andere …") { browser.open(files, choosingApplication: true) }]
-            entries.append(.submenu("Öffnen mit", apps))
+            apps += [.divider, .action(String(localized: "Andere …")) { browser.open(files, choosingApplication: true) }]
+            entries.append(.submenu(String(localized: "Öffnen mit"), apps))
         }
         if selected.count == 1, selected[0].isPackage {
-            entries.append(.action("Paketinhalt anzeigen") {
+            entries.append(.action(String(localized: "Paketinhalt anzeigen")) {
                 browser.activeSide = side
                 browser.showPackageContents(selected[0].url)
             })
         }
         if pane.activeSearch != nil, selected.count == 1 {
-            entries.append(.action("Im Ordner zeigen") { pane.reveal(selected[0]) })
+            entries.append(.action(String(localized: "Im Ordner zeigen")) { pane.reveal(selected[0]) })
         }
-        entries.append(.action("Schnellansicht") {
+        entries.append(.action(String(localized: "Schnellansicht")) {
             activate(pane, ids)
             browser.toggleQuickLook()
         })
         if !folderURLs.isEmpty {
-            entries.append(.action("Quick Look mit XRay") {
+            entries.append(.action(String(localized: "Quick Look mit XRay")) {
                 activate(pane, ids)
                 browser.toggleQuickLook(forceSystemPreview: true)
             })
         }
         entries += previewToggleEntries
-        entries.append(.action("Umbenennen …") {
+        entries.append(.action(String(localized: "Umbenennen …")) {
             activate(pane, ids)
             browser.beginRename()
         })
         if selected.count > 1 {
-            entries.append(.action("\(selected.count) Objekte umbenennen …") {
+            entries.append(.action(String(localized: "\(selected.count) Objekte umbenennen …")) {
                 activate(pane, ids)
                 browser.beginBatchRename()
             })
         }
         entries += [
-            .action("Umbenennen mit Regex …") {
+            .action(String(localized: "Umbenennen mit Regex …")) {
                 activate(pane, ids)
                 browser.beginBatchRename(regex: true)
             },
-            .action("Im Texteditor umbenennen …") {
+            .action(String(localized: "Im Texteditor umbenennen …")) {
                 activate(pane, ids)
                 browser.showRenameEditor()
             },
-            .action("Attribute ändern …") {
+            .action(String(localized: "Attribute ändern …")) {
                 activate(pane, ids)
                 browser.showAttributes()
             },
-            .action("Informationen") {
+            .action(String(localized: "Informationen")) {
                 activate(pane, ids)
                 browser.showInfo()
             },
-            .action("Duplizieren") {
+            .action(String(localized: "Duplizieren")) {
                 activate(pane, ids)
                 browser.duplicateSelection()
             },
-            .action("Alias erstellen") {
+            .action(String(localized: "Alias erstellen")) {
                 activate(pane, ids)
                 browser.makeAliasForSelection()
             },
             // Wie im Finder: mit gedrückter ⌥-Taste wird daraus „… als Pfadname kopieren“.
             .withAlternate(
-                .action(selected.count == 1 ? "„\(selected[0].name)“ kopieren" : "\(selected.count) Objekte kopieren") {
+                .action(selected.count == 1 ? String(localized: "„\(selected[0].name)“ kopieren") : String(localized: "\(selected.count) Objekte kopieren")) {
                     activate(pane, ids)
                     browser.copySelectionToPasteboard()
                 },
-                alternate: .action(selected.count == 1 ? "„\(selected[0].name)“ als Pfadname kopieren" : "\(selected.count) Objekte als Pfadnamen kopieren") {
+                alternate: .action(selected.count == 1 ? String(localized: "„\(selected[0].name)“ als Pfadname kopieren") : String(localized: "\(selected.count) Objekte als Pfadnamen kopieren")) {
                     activate(pane, ids)
                     browser.copyPathsToPasteboard()
                 }
@@ -452,43 +452,43 @@ struct PaneView: View {
         ]
         var tagEntries: [MenuEntry] = FinderTag.allCases.map { tag in
             let isSet = selected.allSatisfy { tag.isContained(in: $0.tagList) }
-            return .action(tag.rawValue + (isSet ? " ✓" : ""), image: MenuEntry.symbol("circle.fill", color: NSColor(tag.color))) {
+            return .action(tag.title + (isSet ? " ✓" : ""), image: MenuEntry.symbol("circle.fill", color: NSColor(tag.color))) {
                 browser.toggleTag(tag, for: selected)
             }
         }
-        tagEntries += [.divider, .action("Alle Tags entfernen") { browser.removeAllTags(for: selected) }]
+        tagEntries += [.divider, .action(String(localized: "Alle Tags entfernen")) { browser.removeAllTags(for: selected) }]
         entries += [
-            .submenu("Tags", tagEntries),
+            .submenu(String(localized: "Tags"), tagEntries),
             .divider,
-            .action("In anderes Fenster kopieren") {
+            .action(String(localized: "In anderes Fenster kopieren")) {
                 activate(pane, ids)
                 browser.copyToOtherPane()
             },
-            .action("In anderes Fenster verschieben") {
+            .action(String(localized: "In anderes Fenster verschieben")) {
                 activate(pane, ids)
                 browser.moveToOtherPane()
             },
             .divider,
-            .action("Als ZIP komprimieren") {
+            .action(String(localized: "Als ZIP komprimieren")) {
                 activate(pane, ids)
                 browser.compressSelection()
             },
-            .action("Packen …") {
+            .action(String(localized: "Packen …")) {
                 activate(pane, ids)
                 browser.showPack()
             },
         ]
         if !archives.isEmpty {
             entries += [
-                .action("Entpacken (hierher)") {
+                .action(String(localized: "Entpacken (hierher)")) {
                     activate(pane, ids)
                     browser.extractSelection(toOtherPane: false)
                 },
-                .action("Entpacken ins andere Fenster") {
+                .action(String(localized: "Entpacken ins andere Fenster")) {
                     activate(pane, ids)
                     browser.extractSelection(toOtherPane: true)
                 },
-                .action("Archivinhalt auflisten") {
+                .action(String(localized: "Archivinhalt auflisten")) {
                     activate(pane, ids)
                     browser.listSelectedArchive()
                 },
@@ -496,53 +496,53 @@ struct PaneView: View {
         }
         if selected.count == 1, !selected[0].isDirectory {
             if Int(selected[0].fileExtension) != nil {
-                entries.append(.action("Teile zusammenfügen (ins andere Fenster)") {
+                entries.append(.action(String(localized: "Teile zusammenfügen (ins andere Fenster)")) {
                     activate(pane, ids)
                     browser.joinSelectedParts()
                 })
             } else {
-                entries.append(.action("Datei aufteilen …") {
+                entries.append(.action(String(localized: "Datei aufteilen …")) {
                     activate(pane, ids)
                     browser.showSplit()
                 })
             }
         }
         entries.append(.divider)
-        entries.append(.action("Zur Sammelablage hinzufügen") {
+        entries.append(.action(String(localized: "Zur Sammelablage hinzufügen")) {
             activate(pane, ids)
             browser.addSelectionToDropStack()
         })
-        entries.append(.action("Als Vorlage sichern") {
+        entries.append(.action(String(localized: "Als Vorlage sichern")) {
             activate(pane, ids)
             browser.saveSelectionAsTemplates()
         })
         if !folderURLs.isEmpty {
-            entries.append(.action("Zu Favoriten hinzufügen") { browser.favorites.add(folderURLs) })
+            entries.append(.action(String(localized: "Zu Favoriten hinzufügen")) { browser.favorites.add(folderURLs) })
         }
         if selected.count == 1, selected[0].isDirectory {
-            entries.append(.action("Größen-Browser …") {
+            entries.append(.action(String(localized: "Größen-Browser …")) {
                 activate(pane, ids)
                 browser.showSizeBrowser(for: selected[0].url)
             })
         }
         entries += [
-            .action("Pfad kopieren") {
+            .action(String(localized: "Pfad kopieren")) {
                 activate(pane, ids)
                 browser.copyPathsToPasteboard()
             },
-            .action(ids.count > 1 ? "Namen kopieren" : "Name kopieren") {
+            .action(ids.count > 1 ? String(localized: "Namen kopieren") : String(localized: "Name kopieren")) {
                 activate(pane, ids)
                 browser.copyNamesToPasteboard()
             },
-            .action("Inhalt vergleichen …") {
+            .action(String(localized: "Inhalt vergleichen …")) {
                 activate(pane, ids)
                 browser.showFileCompare()
             },
-            .action("Terminal hier öffnen") {
+            .action(String(localized: "Terminal hier öffnen")) {
                 activate(pane, ids)
                 browser.openTerminal()
             },
-            .action("Im Finder zeigen") {
+            .action(String(localized: "Im Finder zeigen")) {
                 activate(pane, ids)
                 browser.revealInFinder()
             },
@@ -550,22 +550,22 @@ struct PaneView: View {
         ]
         if TrashService.isTrash(pane.currentURL) {
             entries += [
-                .action("Zurücklegen") {
+                .action(String(localized: "Zurücklegen")) {
                     activate(pane, ids)
                     browser.putBackSelection()
                 },
-                .action("Papierkorb entleeren …", destructive: true) {
+                .action(String(localized: "Papierkorb entleeren …"), destructive: true) {
                     activate(pane, ids)
                     browser.emptyTrash()
                 },
             ]
         } else {
-            entries.append(.action("In den Papierkorb", destructive: true) {
+            entries.append(.action(String(localized: "In den Papierkorb"), destructive: true) {
                 activate(pane, ids)
                 browser.trashSelection()
             })
         }
-        entries.append(.action("Endgültig löschen …", destructive: true) {
+        entries.append(.action(String(localized: "Endgültig löschen …"), destructive: true) {
             activate(pane, ids)
             browser.deleteSelectionImmediately()
         })
@@ -575,8 +575,8 @@ struct PaneView: View {
     /// Vorschau unten / rechts ein- und ausschalten (mit Häkchen).
     private var previewToggleEntries: [MenuEntry] {
         [
-            .toggle("Vorschaubereich unten", isOn: browser.showPanePreview) { browser.showPanePreview.toggle() },
-            .toggle("Vorschau-Spalte rechts", isOn: browser.showInspector) { browser.showInspector.toggle() },
+            .toggle(String(localized: "Vorschaubereich unten"), isOn: browser.showPanePreview) { browser.showPanePreview.toggle() },
+            .toggle(String(localized: "Vorschau-Spalte rechts"), isOn: browser.showInspector) { browser.showInspector.toggle() },
         ]
     }
 
@@ -887,7 +887,7 @@ struct BranchViewBanner: View {
             if pane.isBranchLoading {
                 ProgressView().controlSize(.small)
             } else {
-                Text("(\(pane.allItems.count)\(pane.allItems.count >= 20_000 ? "+, gekürzt" : ""))")
+                Text(pane.allItems.count >= 20_000 ? String(localized: "(\(pane.allItems.count)+, gekürzt)") : "(\(pane.allItems.count))")
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
@@ -1057,8 +1057,8 @@ struct PaneTitle: View {
             .font(.caption)
             .foregroundStyle(browser.syncBrowsing ? Color.accentColor : Color.secondary)
             .help(browser.syncBrowsing
-                  ? "Synchrones Blättern ist an – Klick schaltet es aus (⌃⌘Y)"
-                  : "Synchrones Blättern: das andere Fenster wechselt mit in Unterordner und nach oben (⌃⌘Y)")
+                  ? String(localized: "Synchrones Blättern ist an – Klick schaltet es aus (⌃⌘Y)")
+                  : String(localized: "Synchrones Blättern: das andere Fenster wechselt mit in Unterordner und nach oben (⌃⌘Y)"))
         }
         .foregroundStyle(isActive ? .primary : .secondary)
         .padding(.horizontal, 10)

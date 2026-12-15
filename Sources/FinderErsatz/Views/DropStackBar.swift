@@ -40,9 +40,11 @@ struct DropStackBar: View {
                 // Griff: alle (bzw. die ausgewählten) zusammen herausziehen
                 MultiFileDragHandle(urls: { stack.chosen })
                     .frame(width: 30, height: 30)
-                    .help("Ziehen: \(stack.selection.isEmpty ? "alle" : "die ausgewählten") Dateien zusammen herausziehen (z. B. in Mail oder den Finder)")
+                    .help(stack.selection.isEmpty
+                          ? String(localized: "Ziehen: alle Dateien zusammen herausziehen (z. B. in Mail oder den Finder)")
+                          : String(localized: "Ziehen: die ausgewählten Dateien zusammen herausziehen (z. B. in Mail oder den Finder)"))
 
-                Button(stack.selection.count == stack.items.count ? "Keine" : "Alle", systemImage: "checkmark.circle") {
+                Button(stack.selection.count == stack.items.count ? String(localized: "Keine") : String(localized: "Alle"), systemImage: "checkmark.circle") {
                     if stack.selection.count == stack.items.count { stack.selection.removeAll() } else { stack.selectAll() }
                 }
                 .buttonStyle(.borderless)
@@ -149,7 +151,7 @@ struct MultiFileDragHandle: NSViewRepresentable {
 
         override init(frame: NSRect) {
             super.init(frame: frame)
-            imageView.image = NSImage(systemSymbolName: "hand.draw", accessibilityDescription: "Alle ziehen")
+            imageView.image = NSImage(systemSymbolName: "hand.draw", accessibilityDescription: String(localized: "Alle ziehen"))
             imageView.symbolConfiguration = .init(pointSize: 18, weight: .regular)
             imageView.contentTintColor = .secondaryLabelColor
             imageView.translatesAutoresizingMaskIntoConstraints = false

@@ -60,15 +60,15 @@ struct FolderTreePane: View {
     private func menu(for url: URL, isFolder: Bool) -> NSMenu {
         var entries: [MenuEntry] = []
         if isFolder {
-            entries.append(.action("Öffnen") { open(url, isFolder: true) })
-            entries.append(.action("Im anderen Fenster öffnen") { otherPane.navigate(to: url) })
-            entries.append(.action("Terminal hier öffnen") { AppLauncher.openTerminal(at: url) })
+            entries.append(.action(String(localized: "Öffnen")) { open(url, isFolder: true) })
+            entries.append(.action(String(localized: "Im anderen Fenster öffnen")) { otherPane.navigate(to: url) })
+            entries.append(.action(String(localized: "Terminal hier öffnen")) { AppLauncher.openTerminal(at: url) })
         } else {
-            entries.append(.action("Öffnen") { NSWorkspace.shared.open(url) })
+            entries.append(.action(String(localized: "Öffnen")) { NSWorkspace.shared.open(url) })
         }
         entries.append(.divider)
-        entries.append(.action("Im Finder zeigen") { NSWorkspace.shared.activateFileViewerSelecting([url]) })
-        entries.append(.action("Pfad kopieren") {
+        entries.append(.action(String(localized: "Im Finder zeigen")) { NSWorkspace.shared.activateFileViewerSelecting([url]) })
+        entries.append(.action(String(localized: "Pfad kopieren")) {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(url.path, forType: .string)
         })

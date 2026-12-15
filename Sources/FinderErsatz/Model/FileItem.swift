@@ -67,7 +67,7 @@ struct FileItem: Identifiable, Hashable, Sendable {
         self.isHidden = v.isHidden ?? url.lastPathComponent.hasPrefix(".")
         self.size = Int64(v.fileSize ?? 0)
         self.modified = v.contentModificationDate ?? .distantPast
-        self.kind = v.localizedTypeDescription ?? (isDirectory ? "Ordner" : "Dokument")
+        self.kind = v.localizedTypeDescription ?? (isDirectory ? String(localized: "Ordner") : String(localized: "Dokument"))
         self.created = v.creationDate ?? .distantPast
         self.accessed = v.contentAccessDate ?? .distantPast
         self.fileExtension = (isDirectory && !isPackage) ? "" : url.pathExtension.lowercased()

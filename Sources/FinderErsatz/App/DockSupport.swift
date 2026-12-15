@@ -82,7 +82,7 @@ extension AppDelegate {
         if !favorites.isEmpty {
             items.append(.separator())
             for favorite in favorites {
-                items.append(entry(favorite.name, favorite.url))
+                items.append(entry(favorite.title, favorite.url))
                 shown.insert(favorite.url.normalizedFileURL)
             }
         }

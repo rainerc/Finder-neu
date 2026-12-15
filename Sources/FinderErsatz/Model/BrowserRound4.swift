@@ -128,7 +128,7 @@ extension BrowserState {
 
     func applyAttributes(_ changes: AttributeChanges, to urls: [URL]) {
         guard !changes.isEmpty else { return }
-        operations.enqueue(title: "Attribute ändern (\(urls.count))", onSuccess: { [weak self] in
+        operations.enqueue(title: String(localized: "Attribute ändern (\(urls.count))"), onSuccess: { [weak self] in
             self?.reloadAll()
         }) { _ in
             let result = changes.apply(to: urls)
@@ -178,7 +178,7 @@ extension BrowserState {
         let parts = (1...count).map { index in
             folder.appending(path: "\(file.lastPathComponent).\(String(repeating: "0", count: max(0, digits - String(index).count)) + String(index))")
         }
-        operations.enqueue(title: "Aufteilen: \(file.lastPathComponent)", onSuccess: { [weak self] in
+        operations.enqueue(title: String(localized: "Aufteilen: \(file.lastPathComponent)"), onSuccess: { [weak self] in
             self?.recordUndo(.created(parts), logTitle: "Aufgeteilt: \(file.lastPathComponent) in \(parts.count) Teile")
             self?.reloadAll()
         }) { progress in
@@ -201,10 +201,10 @@ extension BrowserState {
         guard !parts.isEmpty else { NSSound.beep(); return }
         let target = otherPane.currentURL.appending(path: base.lastPathComponent)
         guard !FileManager.default.fileExists(atPath: target.path) else {
-            alertMessage = "„\(target.lastPathComponent)“ gibt es im anderen Fenster schon."
+            alertMessage = String(localized: "„\(target.lastPathComponent)“ gibt es im anderen Fenster schon.")
             return
         }
-        operations.enqueue(title: "Zusammenfügen: \(target.lastPathComponent) (\(parts.count) Teile)", onSuccess: { [weak self] in
+        operations.enqueue(title: String(localized: "Zusammenfügen: \(target.lastPathComponent) (\(parts.count) Teile)"), onSuccess: { [weak self] in
             self?.recordUndo(.created([target]), logTitle: "Zusammengefügt: \(target.lastPathComponent) aus \(parts.count) Teilen")
             self?.reloadAll()
         }) { progress in
@@ -222,7 +222,7 @@ extension BrowserState {
     }
 
     func pack(_ sources: [URL], to archive: URL, format: ArchiveService.PackFormat, password: String?) {
-        operations.enqueue(title: "Packen: \(archive.lastPathComponent)", onSuccess: { [weak self] in
+        operations.enqueue(title: String(localized: "Packen: \(archive.lastPathComponent)"), onSuccess: { [weak self] in
             self?.recordUndo(.created([archive]), logTitle: "Gepackt: \(archive.lastPathComponent) (\(sources.count) Objekte)")
             self?.reloadAll()
         }) { _ in

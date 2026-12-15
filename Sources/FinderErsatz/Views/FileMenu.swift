@@ -122,7 +122,7 @@ enum NativeMenu {
             item.submenu = make(children, anchor: anchor)
             menu.addItem(item)
         case let .share(urls):
-            menu.addItem(ClosureMenuItem(title: "Teilen …", image: MenuEntry.symbol("square.and.arrow.up")) { [weak anchor] in
+            menu.addItem(ClosureMenuItem(title: String(localized: "Teilen …"), image: MenuEntry.symbol("square.and.arrow.up")) { [weak anchor] in
                 guard let anchor else { return }
                 let picker = NSSharingServicePicker(items: urls)
                 var point = NSPoint(x: anchor.bounds.midX, y: anchor.bounds.midY)

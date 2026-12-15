@@ -14,6 +14,16 @@ struct Favorite: Identifiable, Codable, Hashable {
 
     var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
 
+    /// Anzeigename: Bei Standardordnern mit unverändertem Namen der Name in der Sprache der App
+    /// (gespeichert ist der Name von damals, z. B. „Schreibtisch“); selbst vergebene Namen bleiben.
+    var title: String {
+        let standardNames = ["Schreibtisch", "Desktop", "Dokumente", "Documents", "Downloads", "Bilder", "Pictures",
+                             "Musik", "Music", "Filme", "Movies", "Programme", "Applications", "iCloud Drive"]
+        let display = FileManager.default.displayName(atPath: url.path)
+        let isStandard = url == UserHome.url || url.deletingLastPathComponent() == UserHome.url || url.path == "/Applications"
+        return isStandard && (standardNames.contains(name) || name == url.lastPathComponent) ? display : name
+    }
+
     /// SF-Symbol passend zu bekannten Ordnern, sonst Ordnersymbol.
     var symbolName: String {
         let home = UserHome.url

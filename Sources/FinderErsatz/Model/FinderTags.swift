@@ -28,6 +28,9 @@ enum FinderTag: String, CaseIterable, Identifiable {
         Self.englishNames.first { $0.value == self && $0.key != "Grey" }?.key ?? rawValue
     }
 
+    /// Name in der Sprache der App (zur Anzeige; gespeichert wird weiter der vorhandene Name)
+    var title: String { AppLanguage.running == .english ? englishName : rawValue }
+
     /// Farbe zu einem Tag-Namen (nil bei eigenen Tags ohne Farbe).
     static func color(for name: String) -> Color? {
         (FinderTag(rawValue: name) ?? englishNames[name])?.color

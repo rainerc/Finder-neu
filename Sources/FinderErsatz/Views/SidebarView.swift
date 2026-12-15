@@ -58,7 +58,7 @@ struct SidebarView: View {
         List(selection: selection) {
             Section("Favoriten", isExpanded: $showFavorites) {
                 ForEach(favorites.items) { favorite in
-                    Label(favorite.name, systemImage: favorite.symbolName)
+                    Label(favorite.title, systemImage: favorite.symbolName)
                         .opacity(favorite.exists ? 1 : 0.4)
                         .help(favorite.url.path)
                         .tag(favorite.url)
@@ -106,12 +106,12 @@ struct SidebarView: View {
             Section("Tags", isExpanded: $showTags) {
                 ForEach(FinderTag.allCases) { tag in
                     Label {
-                        Text(tag.rawValue)
+                        Text(tag.title)
                     } icon: {
                         Image(systemName: "circle.fill").foregroundStyle(tag.color)
                     }
                     .tag(SearchQuery.tagTag(tag.rawValue))
-                    .help("Alle Objekte mit dem Tag „\(tag.rawValue)“ (Spotlight)")
+                    .help("Alle Objekte mit dem Tag „\(tag.title)“ (Spotlight)")
                 }
             }
 
@@ -213,7 +213,7 @@ struct SidebarView: View {
                         Button("Server verwalten …") { browser.showRemoteConnections = true }
                     }
                 }
-                Button(remoteConnections.isEmpty ? "Server hinzufügen …" : "Server verwalten …", systemImage: "plus.circle") {
+                Button(remoteConnections.isEmpty ? String(localized: "Server hinzufügen …") : String(localized: "Server verwalten …"), systemImage: "plus.circle") {
                     browser.showRemoteConnections = true
                 }
                 .buttonStyle(.borderless)
@@ -307,7 +307,7 @@ struct SidebarView: View {
         Button("Im Finder zeigen") { NSWorkspace.shared.activateFileViewerSelecting([favorite.url]) }
         Divider()
         Button("Umbenennen …") {
-            renameText = favorite.name
+            renameText = favorite.title
             renaming = favorite
         }
         Button("Aus Favoriten entfernen", role: .destructive) { favorites.remove(favorite) }
@@ -351,7 +351,7 @@ struct SidebarView: View {
     private func connect() {
         let address = serverAddress.trimmingCharacters(in: .whitespaces)
         guard let url = URL(string: address), url.scheme != nil, url.host != nil else {
-            browser.alertMessage = "Ungültige Serveradresse „\(address)“."
+            browser.alertMessage = String(localized: "Ungültige Serveradresse „\(address)“.")
             return
         }
         // macOS übernimmt Anmeldung und Freigabeauswahl; danach öffnet sich die Freigabe im aktiven Fenster.
@@ -401,10 +401,10 @@ struct SidebarView: View {
     private func smartFolderHelp(_ folder: SmartFolder) -> String {
         let query = folder.query
         var parts: [String] = []
-        if !query.term.isEmpty { parts.append("„\(query.term)“ (\(query.mode.title))") }
-        if !query.contentText.isEmpty { parts.append("enthält „\(query.contentText)“") }
+        if !query.term.isEmpty { parts.append(String(localized: "„\(query.term)“ (\(query.mode.title))")) }
+        if !query.contentText.isEmpty { parts.append(String(localized: "enthält „\(query.contentText)“")) }
         parts += query.criteria.filter(\.isComplete).map(SearchCriterionRow.summary)
-        parts.append(query.searchesEverywhere ? "auf diesem Mac" : "in \(query.root.path)")
+        parts.append(query.searchesEverywhere ? String(localized: "auf diesem Mac") : String(localized: "in \(query.root.path)"))
         return parts.joined(separator: ", ")
     }
 }

@@ -259,7 +259,7 @@ final class BrowserState {
         guard !sources.isEmpty else { return }
         let name = sources.count == 1 ? "\(sources[0].lastPathComponent).zip" : "Archiv.zip"
         let archive = FileService.uniqueURL(for: name, in: pane.currentURL)
-        operations.enqueue(title: "Komprimieren: \(archive.lastPathComponent)", onSuccess: {
+        operations.enqueue(title: String(localized: "Komprimieren: \(archive.lastPathComponent)"), onSuccess: {
             pane.reload()
             pane.selection = [archive.normalizedFileURL]
         }) { _ in
@@ -271,13 +271,13 @@ final class BrowserState {
     func extractSelection(toOtherPane: Bool) {
         let archives = activePane.selectedItems.map(\.url).filter(ArchiveService.isArchive)
         guard !archives.isEmpty else {
-            alertMessage = "Bitte ein Archiv auswählen (zip, tar.gz, 7z, rar …)."
+            alertMessage = String(localized: "Bitte ein Archiv auswählen (zip, tar.gz, 7z, rar …).")
             return
         }
         let target = toOtherPane ? otherPane.currentURL : activePane.currentURL
         for archive in archives {
             let folder = FileService.uniqueURL(for: ArchiveService.baseName(of: archive), in: target)
-            operations.enqueue(title: "Entpacken: \(archive.lastPathComponent)") { _ in
+            operations.enqueue(title: String(localized: "Entpacken: \(archive.lastPathComponent)")) { _ in
                 try ArchiveService.extract(archive, to: folder)
             }
         }
@@ -286,7 +286,7 @@ final class BrowserState {
     /// „Archiv wie Ordner öffnen“: entpackt eine temporäre Kopie und zeigt sie an.
     func browseArchive(_ archive: URL, in pane: PaneState) {
         let folder = ArchiveService.browseFolder(for: archive)
-        operations.enqueue(title: "Öffne Archiv: \(archive.lastPathComponent)", onSuccess: {
+        operations.enqueue(title: String(localized: "Öffne Archiv: \(archive.lastPathComponent)"), onSuccess: {
             pane.navigate(to: folder)
         }) { _ in
             try ArchiveService.extract(archive, to: folder)
@@ -338,7 +338,7 @@ final class BrowserState {
         let path = UserHome.expandTilde(request.destinationPath)
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue else {
-            alertMessage = "Der Zielordner „\(path)“ existiert nicht."
+            alertMessage = String(localized: "Der Zielordner „\(path)“ existiert nicht.")
             return
         }
         let folder = URL(filePath: path).normalizedFileURL
@@ -348,13 +348,13 @@ final class BrowserState {
             return TransferItem(source: source, destination: folder.appending(path: targetName), move: request.move)
         }
         if items.contains(where: { $0.source.normalizedFileURL == $0.destination.normalizedFileURL }) {
-            alertMessage = "Quelle und Ziel sind identisch."
+            alertMessage = String(localized: "Quelle und Ziel sind identisch.")
             return
         }
-        let verb = request.move ? "Verschieben" : "Kopieren"
+        let verb = request.move ? String(localized: "Verschieben") : String(localized: "Kopieren")
         // Der F5/F6-Dialog schließt gerade noch – ein sofort danach gesetztes zweites Sheet
         // (Überschreiben-Dialog) zeigt SwiftUI sonst nicht an.
-        enqueue(title: "\(verb) nach „\(folder.lastPathComponent)“", items: items, afterSheet: true)
+        enqueue(title: String(localized: "\(verb) nach „\(folder.lastPathComponent)“"), items: items, afterSheet: true)
     }
 
     /// Drag & Drop in den aktuellen Ordner des Fensters.
@@ -393,7 +393,7 @@ final class BrowserState {
             TransferItem(source: $0, destination: folder.appending(path: $0.lastPathComponent),
                          move: !copyOnly && Self.dropMoves($0, to: folder, modifiers: modifiers))
         }
-        enqueue(title: "Ablegen in „\(folder.lastPathComponent)“", items: items)
+        enqueue(title: String(localized: "Ablegen in „\(folder.lastPathComponent)“"), items: items)
         return true
     }
 
@@ -474,7 +474,7 @@ final class BrowserState {
     func showCompare() {
         let left = pane(.left), right = pane(.right)
         guard left.currentURL != right.currentURL else {
-            alertMessage = "Beide Fenster zeigen denselben Ordner – zum Vergleichen im anderen Fenster einen anderen Ordner öffnen."
+            alertMessage = String(localized: "Beide Fenster zeigen denselben Ordner – zum Vergleichen im anderen Fenster einen anderen Ordner öffnen.")
             return
         }
         compareRequest = CompareRequest(left: left.currentURL, right: right.currentURL)
@@ -500,7 +500,7 @@ final class BrowserState {
             }
         }
         guard let pair else {
-            alertMessage = "Zum Vergleichen zwei Dateien auswählen – beide im aktiven Fenster oder je eine links und rechts."
+            alertMessage = String(localized: "Zum Vergleichen zwei Dateien auswählen – beide im aktiven Fenster oder je eine links und rechts.")
             return
         }
         fileCompareRequest = FileCompareRequest(left: pair.0, right: pair.1)
@@ -549,8 +549,8 @@ final class BrowserState {
             right.selection = Set(differing.compactMap(\.right?.url))
             let onlyLeft = entries.filter { $0.status == .leftOnly }.count
             let onlyRight = entries.filter { $0.status == .rightOnly }.count
-            flash(differing.isEmpty ? "Keine Unterschiede" :
-                    "\(differing.count) Unterschiede (nur links \(onlyLeft), nur rechts \(onlyRight)) – ausgewählt")
+            flash(differing.isEmpty ? String(localized: "Keine Unterschiede") :
+                    String(localized: "\(differing.count) Unterschiede (nur links \(onlyLeft), nur rechts \(onlyRight)) – ausgewählt"))
         }
     }
 
@@ -563,7 +563,7 @@ final class BrowserState {
                                 replaceExisting: FileManager.default.fileExists(atPath: destination.path))
         }
         guard !items.isEmpty else { return }
-        enqueueRecordingUndo(title: "Abgleich \(toRight ? "nach rechts" : "nach links") (\(items.count))", items: items)
+        enqueueRecordingUndo(title: toRight ? String(localized: "Abgleich nach rechts (\(items.count))") : String(localized: "Abgleich nach links (\(items.count))"), items: items)
     }
 
     // MARK: Netzwerk
@@ -629,10 +629,16 @@ final class BrowserState {
         let text = (paths.isEmpty ? [activePane.currentURL.path] : paths).joined(separator: "\n")
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        flash(paths.count > 1 ? "\(paths.count) Pfade kopiert" : "Pfad kopiert: \(text)")
+        flash(paths.count > 1 ? String(localized: "\(paths.count) Pfade kopiert") : String(localized: "Pfad kopiert: \(text)"))
     }
 
     /// Kurze Rückmeldung in der Aktionsleiste (verschwindet nach 2,5 s).
+    /// Texte als Literal werden übersetzt (`String.LocalizationValue`), fertige Strings unverändert gezeigt.
+    func flash(_ message: String.LocalizationValue) {
+        flash(String(localized: message))
+    }
+
+    @_disfavoredOverload
     func flash(_ message: String) {
         flashMessage = message
         let token = UUID()
@@ -712,7 +718,7 @@ final class BrowserState {
         let text = (names.isEmpty ? [activePane.currentURL.lastPathComponent] : names).joined(separator: "\n")
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        flash(names.count > 1 ? "\(names.count) Namen kopiert" : "Name kopiert: \(text)")
+        flash(names.count > 1 ? String(localized: "\(names.count) Namen kopiert") : String(localized: "Name kopiert: \(text)"))
     }
 
     // MARK: Duplizieren, Alias, Öffnen mit, Paketinhalt, Gehe zu
@@ -788,7 +794,7 @@ final class BrowserState {
         let path = UserHome.expandTilde(goToFolderPath.trimmingCharacters(in: .whitespaces))
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else {
-            alertMessage = "„\(path)“ wurde nicht gefunden."
+            alertMessage = String(localized: "„\(path)“ wurde nicht gefunden.")
             return
         }
         let url = URL(filePath: path).normalizedFileURL

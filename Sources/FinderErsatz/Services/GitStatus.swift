@@ -19,13 +19,13 @@ enum GitFileStatus: String, Sendable, Hashable {
 
     var title: String {
         switch self {
-        case .modified: "geändert"
-        case .added: "neu hinzugefügt"
-        case .renamed: "umbenannt"
-        case .deleted: "gelöscht"
-        case .untracked: "neu (nicht in Git)"
-        case .conflicted: "Konflikt"
-        case .ignored: "ignoriert"
+        case .modified: String(localized: "geändert")
+        case .added: String(localized: "neu hinzugefügt")
+        case .renamed: String(localized: "umbenannt")
+        case .deleted: String(localized: "gelöscht")
+        case .untracked: String(localized: "neu (nicht in Git)")
+        case .conflicted: String(localized: "Konflikt")
+        case .ignored: String(localized: "ignoriert")
         }
     }
 }
@@ -48,7 +48,7 @@ struct GitRepoInfo: Sendable {
         if ahead > 0 { text += " ↑\(ahead)" }
         if behind > 0 { text += " ↓\(behind)" }
         let changed = entries.values.filter { $0 != .ignored }.count
-        if changed > 0 { text += " · \(changed) Änderung\(changed == 1 ? "" : "en")" }
+        if changed > 0 { text += " · " + (changed == 1 ? String(localized: "1 Änderung") : String(localized: "\(changed) Änderungen")) }
         return text
     }
 }

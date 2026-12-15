@@ -199,7 +199,7 @@ extension ContentView {
     /// Pfad des aktiven Fensters (mit ~ für den Benutzerordner); bei Treffern einer Suche deren Ort.
     var windowSubtitle: String {
         let pane = browser.activePane
-        let path = pane.activeSearch.map { $0.searchesEverywhere ? "Alle Volumes" : $0.root.path } ?? pane.currentURL.path
+        let path = pane.activeSearch.map { $0.searchesEverywhere ? String(localized: "Alle Volumes") : $0.root.path } ?? pane.currentURL.path
         return UserHome.abbreviate(path)
     }
 }
@@ -220,8 +220,8 @@ struct ActionBar: View {
             Button("F2 Umbenennen") { browser.beginRename() }
             Button("F3 Ansicht") { browser.toggleQuickLook() }
             // Pfeil zeigt die Richtung: vom aktiven ins andere Fenster
-            Button(browser.activeSide == .left ? "F5 Kopieren →" : "F5 Kopieren ←") { browser.copyToOtherPane() }
-            Button(browser.activeSide == .left ? "F6 Verschieben →" : "F6 Verschieben ←") { browser.moveToOtherPane() }
+            Button(browser.activeSide == .left ? String(localized: "F5 Kopieren →") : String(localized: "F5 Kopieren ←")) { browser.copyToOtherPane() }
+            Button(browser.activeSide == .left ? String(localized: "F6 Verschieben →") : String(localized: "F6 Verschieben ←")) { browser.moveToOtherPane() }
             Button("⇧⌘N Neuer Ordner") { browser.newFolder() }
             // Klick legt eine Textdatei an, der Pfeil bietet die anderen Typen
             Menu("⌃⇧⌘N Neue Datei") {
@@ -235,7 +235,7 @@ struct ActionBar: View {
             }
             .menuStyle(.button)
             .fixedSize()
-            Button(browser.activePaneIsTrash ? "⌘⌫ Zurücklegen" : "⌘⌫ Papierkorb") { browser.trashOrPutBack() }
+            Button(browser.activePaneIsTrash ? String(localized: "⌘⌫ Zurücklegen") : String(localized: "⌘⌫ Papierkorb")) { browser.trashOrPutBack() }
             Spacer()
             if let message = browser.flashMessage {
                 Label(message, systemImage: "checkmark.circle.fill")

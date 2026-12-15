@@ -37,7 +37,7 @@ private struct JobRow: View {
                 } else {
                     ProgressView().progressViewStyle(.linear)   // unbestimmt (z. B. Packen)
                 }
-                Text(job.isCancelling ? "Wird abgebrochen …" : job.currentName)
+                Text(job.isCancelling ? String(localized: "Wird abgebrochen …") : job.currentName)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -53,6 +53,6 @@ private struct JobRow: View {
     private var progressText: String {
         let done = job.completedBytes.formatted(.byteCount(style: .file))
         let total = job.totalBytes.formatted(.byteCount(style: .file))
-        return "\(done) von \(total)"
+        return String(localized: "\(done) von \(total)")
     }
 }

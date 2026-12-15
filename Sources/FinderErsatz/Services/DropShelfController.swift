@@ -54,7 +54,7 @@ final class DropShelfController: NSObject {
         }
         if statusItem == nil, !MenuBarController.isEnabled {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-            item.button?.image = NSImage(systemSymbolName: "tray.full", accessibilityDescription: "Sammelablage")
+            item.button?.image = NSImage(systemSymbolName: "tray.full", accessibilityDescription: String(localized: "Sammelablage"))
             item.button?.target = self
             item.button?.action = #selector(statusItemClicked(_:))
             item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -134,7 +134,7 @@ final class DropShelfController: NSObject {
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 230, height: 380),
                             styleMask: [.titled, .closable, .resizable, .utilityWindow, .nonactivatingPanel, .fullSizeContentView],
                             backing: .buffered, defer: false)
-        panel.title = "Sammelablage"
+        panel.title = String(localized: "Sammelablage")
         panel.titlebarAppearsTransparent = true
         panel.isFloatingPanel = true
         panel.level = .floating
@@ -308,8 +308,10 @@ struct DropShelfView: View {
                 HStack(spacing: 8) {
                     MultiFileDragHandle(urls: { DropStack.shared.chosen })
                         .frame(width: 28, height: 28)
-                        .help("Ziehen: \(stack.selection.isEmpty ? "alle" : "die ausgewählten") Dateien zusammen herausziehen")
-                    Text(stack.selection.isEmpty ? "\(stack.items.count) Dateien" : "\(stack.selection.count) von \(stack.items.count)")
+                        .help(stack.selection.isEmpty
+                              ? String(localized: "Ziehen: alle Dateien zusammen herausziehen")
+                              : String(localized: "Ziehen: die ausgewählten Dateien zusammen herausziehen"))
+                    Text(stack.selection.isEmpty ? String(localized: "\(stack.items.count) Dateien") : String(localized: "\(stack.selection.count) von \(stack.items.count)"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)

@@ -10,15 +10,15 @@ struct SearchCriterion: Identifiable, Hashable, Codable, Sendable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .kind: "Art"
-            case .name: "Name"
-            case .fileExtension: "Dateiendung"
-            case .contents: "Inhalt"
-            case .modified: "Änderungsdatum"
-            case .created: "Erstellungsdatum"
-            case .lastOpened: "Zuletzt geöffnet"
-            case .size: "Größe"
-            case .tag: "Tag"
+            case .kind: String(localized: "Art")
+            case .name: String(localized: "Name")
+            case .fileExtension: String(localized: "Dateiendung")
+            case .contents: String(localized: "Inhalt")
+            case .modified: String(localized: "Änderungsdatum")
+            case .created: String(localized: "Erstellungsdatum")
+            case .lastOpened: String(localized: "Zuletzt geöffnet")
+            case .size: String(localized: "Größe")
+            case .tag: String(localized: "Tag")
             }
         }
         var isDate: Bool { [Attribute.modified, .created, .lastOpened].contains(self) }
@@ -30,11 +30,11 @@ struct SearchCriterion: Identifiable, Hashable, Codable, Sendable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .contains: "enthält"
-            case .begins: "beginnt mit"
-            case .ends: "endet mit"
-            case .equals: "ist"
-            case .notContains: "enthält nicht"
+            case .contains: String(localized: "enthält")
+            case .begins: String(localized: "beginnt mit")
+            case .ends: String(localized: "endet mit")
+            case .equals: String(localized: "ist")
+            case .notContains: String(localized: "enthält nicht")
             }
         }
     }
@@ -44,16 +44,16 @@ struct SearchCriterion: Identifiable, Hashable, Codable, Sendable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .withinLast: "innerhalb der letzten"
-            case .today: "heute"
-            case .yesterday: "gestern"
-            case .thisWeek: "diese Woche"
-            case .thisMonth: "diesen Monat"
-            case .thisYear: "dieses Jahr"
-            case .inYear: "im Jahr"
-            case .before: "vor dem"
-            case .after: "nach dem"
-            case .exactly: "am"
+            case .withinLast: String(localized: "innerhalb der letzten")
+            case .today: String(localized: "heute")
+            case .yesterday: String(localized: "gestern")
+            case .thisWeek: String(localized: "diese Woche")
+            case .thisMonth: String(localized: "diesen Monat")
+            case .thisYear: String(localized: "dieses Jahr")
+            case .inYear: String(localized: "im Jahr")
+            case .before: String(localized: "vor dem")
+            case .after: String(localized: "nach dem")
+            case .exactly: String(localized: "am")
             }
         }
     }
@@ -63,10 +63,10 @@ struct SearchCriterion: Identifiable, Hashable, Codable, Sendable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .days: "Tage"
-            case .weeks: "Wochen"
-            case .months: "Monate"
-            case .years: "Jahre"
+            case .days: String(localized: "Tage")
+            case .weeks: String(localized: "Wochen")
+            case .months: String(localized: "Monate")
+            case .years: String(localized: "Jahre")
             }
         }
         var component: Calendar.Component {
@@ -82,7 +82,7 @@ struct SearchCriterion: Identifiable, Hashable, Codable, Sendable {
     enum SizeOperator: String, CaseIterable, Identifiable, Codable, Sendable {
         case greater, less
         var id: String { rawValue }
-        var title: String { self == .greater ? "größer als" : "kleiner als" }
+        var title: String { self == .greater ? String(localized: "größer als") : String(localized: "kleiner als") }
     }
 
     enum SizeUnit: String, CaseIterable, Identifiable, Codable, Sendable {
@@ -103,17 +103,17 @@ struct SearchCriterion: Identifiable, Hashable, Codable, Sendable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .folder: "Ordner"
-            case .image: "Bild"
-            case .movie: "Film"
-            case .audio: "Musik / Audio"
+            case .folder: String(localized: "Ordner")
+            case .image: String(localized: "Bild")
+            case .movie: String(localized: "Film")
+            case .audio: String(localized: "Musik / Audio")
             case .pdf: "PDF"
-            case .text: "Text"
-            case .document: "Dokument (Word, Pages …)"
-            case .presentation: "Präsentation"
-            case .spreadsheet: "Tabelle"
-            case .archive: "Archiv (ZIP …)"
-            case .application: "Programm"
+            case .text: String(localized: "Text")
+            case .document: String(localized: "Dokument (Word, Pages …)")
+            case .presentation: String(localized: "Präsentation")
+            case .spreadsheet: String(localized: "Tabelle")
+            case .archive: String(localized: "Archiv (ZIP …)")
+            case .application: String(localized: "Programm")
             }
         }
         /// Spotlight-Typen (kMDItemContentTypeTree) bzw. UTTypes für die direkte Prüfung

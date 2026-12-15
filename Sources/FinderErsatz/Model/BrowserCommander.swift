@@ -26,7 +26,7 @@ extension BrowserState {
     /// Klappt ein Menü mit Favoriten (Ziffern 1–9), zuletzt besuchten Ordnern und Volumes an der Maus auf.
     /// Auswahl öffnet den Ordner im aktiven Fenster.
     func showFavoritesMenu() {
-        let menu = NSMenu(title: "Favoriten")
+        let menu = NSMenu(title: String(localized: "Favoriten"))
         menu.autoenablesItems = false
         let pane = activePane
 
@@ -40,22 +40,22 @@ extension BrowserState {
             return item
         }
 
-        let header = NSMenuItem(title: "Favoriten", action: nil, keyEquivalent: "")
+        let header = NSMenuItem(title: String(localized: "Favoriten"), action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
         if favorites.items.isEmpty {
-            let empty = NSMenuItem(title: "Noch keine Favoriten", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: String(localized: "Noch keine Favoriten"), action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
         }
         for (index, favorite) in favorites.items.enumerated() {
-            menu.addItem(entry(favorite.name, favorite.url, key: index < 9 ? "\(index + 1)" : ""))
+            menu.addItem(entry(favorite.title, favorite.url, key: index < 9 ? "\(index + 1)" : ""))
         }
         menu.addItem(.separator())
 
         let current = pane.currentURL
         let isFavorite = favorites.items.contains { $0.url.normalizedFileURL == current }
-        let add = ClosureMenuItem(title: "„\(pane.title)“ zu Favoriten hinzufügen",
+        let add = ClosureMenuItem(title: String(localized: "„\(pane.title)“ zu Favoriten hinzufügen"),
                                   image: NSImage(systemSymbolName: "star", accessibilityDescription: nil)) { [weak self] in
             self?.favorites.add([current])
             self?.flash("„\(current.lastPathComponent)“ zu Favoriten hinzugefügt")
@@ -68,7 +68,7 @@ extension BrowserState {
         // Zuletzt besuchte Ordner
         let recents = RecentFolders.shared.urls.filter { $0 != current }.prefix(15)
         if !recents.isEmpty {
-            let recentItem = NSMenuItem(title: "Zuletzt besucht", action: nil, keyEquivalent: "")
+            let recentItem = NSMenuItem(title: String(localized: "Zuletzt besucht"), action: nil, keyEquivalent: "")
             recentItem.image = NSImage(systemSymbolName: "clock", accessibilityDescription: nil)
             let submenu = NSMenu()
             for url in recents {
@@ -121,7 +121,7 @@ extension BrowserState {
             } else {
                 pane.selection.subtract(ids)
             }
-            self?.flash("\(ids.count) Objekt(e) \(select ? "ausgewählt" : "abgewählt")")
+            self?.flash(select ? String(localized: "\(ids.count) Objekt(e) ausgewählt") : String(localized: "\(ids.count) Objekt(e) abgewählt"))
         }
         guard criteria.usesContent else {
             finish(candidates.map(\.id))
@@ -138,7 +138,7 @@ extension BrowserState {
 
     func toggleSyncBrowsing() {
         syncBrowsing.toggle()
-        flash(syncBrowsing ? "Synchrones Blättern an – das andere Fenster folgt" : "Synchrones Blättern aus")
+        flash(syncBrowsing ? String(localized: "Synchrones Blättern an – das andere Fenster folgt") : String(localized: "Synchrones Blättern aus"))
     }
 
     /// Wird von `PaneState` bei jedem Ordnerwechsel gerufen. Folgt nur dem aktiven Fenster

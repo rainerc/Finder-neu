@@ -15,12 +15,12 @@ enum CommandRunner {
     }
 
     static let placeholderHelp: [(String, String)] = [
-        ("%s", "ausgewählte Objekte (volle Pfade)"),
-        ("%n", "Namen der ausgewählten Objekte"),
-        ("%p", "aktueller Ordner"),
-        ("%o", "Ordner des anderen Fensters"),
-        ("%t", "Auswahl im anderen Fenster"),
-        ("%%", "ein Prozentzeichen"),
+        ("%s", String(localized: "ausgewählte Objekte (volle Pfade)")),
+        ("%n", String(localized: "Namen der ausgewählten Objekte")),
+        ("%p", String(localized: "aktueller Ordner")),
+        ("%o", String(localized: "Ordner des anderen Fensters")),
+        ("%t", String(localized: "Auswahl im anderen Fenster")),
+        ("%%", String(localized: "ein Prozentzeichen")),
     ]
 
     /// Für die Shell sicher in einfache Anführungszeichen setzen

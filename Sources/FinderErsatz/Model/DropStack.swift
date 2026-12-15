@@ -99,7 +99,7 @@ extension BrowserState {
         }
         let added = DropStack.shared.add(urls)
         settings.showDropStack = true
-        flash(added == 0 ? "Schon in der Sammelablage" : "\(added) in die Sammelablage gelegt (\(DropStack.shared.items.count) insgesamt)")
+        flash(added == 0 ? String(localized: "Schon in der Sammelablage") : String(localized: "\(added) in die Sammelablage gelegt (\(DropStack.shared.items.count) insgesamt)"))
     }
 
     /// Inhalt der Sammelablage (Auswahl oder alles) ins aktive Fenster kopieren/verschieben
@@ -120,7 +120,7 @@ extension BrowserState {
             flash("Die Dateien liegen schon in diesem Ordner")
             return
         }
-        enqueue(title: "Sammelablage \(move ? "verschieben" : "kopieren") nach „\(folder.lastPathComponent)“", items: items)
+        enqueue(title: move ? String(localized: "Sammelablage verschieben nach „\(folder.lastPathComponent)“") : String(localized: "Sammelablage kopieren nach „\(folder.lastPathComponent)“"), items: items)
         if move { stack.relocate(items.map { (from: $0.source, to: $0.destination) }) }
     }
 

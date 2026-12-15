@@ -136,7 +136,7 @@ extension BrowserState {
     func remoteTransfer(move: Bool) -> Bool {
         if let remote = activePane.remote {
             if otherPane.remote != nil {
-                alertMessage = "Kopieren direkt von Server zu Server geht nicht – bitte über einen Ordner auf dem Mac."
+                alertMessage = String(localized: "Kopieren direkt von Server zu Server geht nicht – bitte über einen Ordner auf dem Mac.")
             } else {
                 download(remote.selectedEntries, from: remote, to: otherPane, move: move)
             }

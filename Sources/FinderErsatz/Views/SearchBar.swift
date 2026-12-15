@@ -80,12 +80,12 @@ struct SearchBar: View {
                     Button("Änderungen sichern") {
                         browser.smartFolders.update(editing, query: query)
                         start()
-                        browser.flash("Intelligenter Ordner aktualisiert")
+                        browser.flash(String(localized: "Intelligenter Ordner aktualisiert"))
                     }
                     .disabled(query.isEmpty)
                     .help("Geänderte Kriterien im intelligenten Ordner speichern")
                 }
-                Button(pane.editingSmartFolder == nil ? "Sichern …" : "Als neuen sichern …",
+                Button(pane.editingSmartFolder == nil ? String(localized: "Sichern …") : String(localized: "Als neuen sichern …"),
                        systemImage: "folder.badge.gearshape") {
                     var saved = query
                     if pane.editingSmartFolder == nil { saved.root = pane.currentURL }
@@ -208,8 +208,8 @@ struct SearchBar: View {
     }
 
     private var fieldPrompt: String {
-        if query.mode == .wildcard { return "z. B. *.jpg; *.png" }
-        return query.criteria.isEmpty ? "Suchbegriff – Name, Inhalt, Art, Tag, Datum …" : "Weiteren Begriff eingeben …"
+        if query.mode == .wildcard { return String(localized: "z. B. *.jpg; *.png") }
+        return query.criteria.isEmpty ? String(localized: "Suchbegriff – Name, Inhalt, Art, Tag, Datum …") : String(localized: "Weiteren Begriff eingeben …")
     }
 
     /// Vorschläge zum eingetippten Text, wie in Mail („Betreff enthält …“, „Von …“).
@@ -224,43 +224,45 @@ struct SearchBar: View {
             criterion.text = text
             return criterion
         }
-        result.append(("Name enthält „\(text)“", textCriterion(.name)))
-        result.append(("Name beginnt mit „\(text)“", textCriterion(.name, .begins)))
-        result.append(("Inhalt enthält „\(text)“", textCriterion(.contents)))
-        result.append(("Tag „\(text)“", textCriterion(.tag, .equals)))
+        result.append((String(localized: "Name enthält „\(text)“"), textCriterion(.name)))
+        result.append((String(localized: "Name beginnt mit „\(text)“"), textCriterion(.name, .begins)))
+        result.append((String(localized: "Inhalt enthält „\(text)“"), textCriterion(.contents)))
+        result.append((String(localized: "Tag „\(text)“"), textCriterion(.tag, .equals)))
         let lower = text.lowercased()
         // Art, wenn der Text dazu passt („bild“, „pdf“, „ordner“ …)
         for kind in SearchCriterion.Kind.allCases
         where lower.count >= 2 && (kind.title.lowercased().hasPrefix(lower) || kind.rawValue.hasPrefix(lower)) {
             var criterion = SearchCriterion(attribute: .kind)
             criterion.kind = kind
-            result.append(("Art: \(kind.title)", criterion))
+            result.append((String(localized: "Art: \(kind.title)"), criterion))
         }
         // Dateiendung bei kurzen Wörtern ohne Leerzeichen („pdf“, „.jpg“)
         let ext = lower.trimmingCharacters(in: CharacterSet(charactersIn: "."))
         if !ext.isEmpty, ext.count <= 5, !ext.contains(" "), ext.allSatisfy({ $0.isLetter || $0.isNumber }) {
             var criterion = SearchCriterion(attribute: .fileExtension)
             criterion.text = ext
-            result.append(("Endung .\(ext)", criterion))
+            result.append((String(localized: "Endung .\(ext)"), criterion))
         }
         // Datumsangaben: „heute“, „gestern“, „woche“, „monat“, „jahr“ oder eine Jahreszahl
         let dateWords: [(String, SearchCriterion.DateOperator)] = [
             ("heute", .today), ("gestern", .yesterday), ("diese woche", .thisWeek),
             ("diesen monat", .thisMonth), ("dieses jahr", .thisYear),
+            ("today", .today), ("yesterday", .yesterday), ("this week", .thisWeek),
+            ("this month", .thisMonth), ("this year", .thisYear),
         ]
         for (word, op) in dateWords
         where lower.count >= 3 && (word.hasPrefix(lower) || word.split(separator: " ").last.map({ $0.hasPrefix(lower) }) == true) {
             var criterion = SearchCriterion(attribute: .modified)
             criterion.dateOperator = op
-            result.append(("Geändert \(op.title)", criterion))
+            result.append((String(localized: "Geändert \(op.title)"), criterion))
         }
         if let year = Int(text), (1970...2100).contains(year) {
             var criterion = SearchCriterion(attribute: .modified)
             criterion.dateOperator = .inYear
             criterion.amount = year
-            result.append(("Geändert im Jahr \(text)", criterion))
+            result.append((String(localized: "Geändert im Jahr \(text)"), criterion))
             criterion.attribute = .created
-            result.append(("Erstellt im Jahr \(text)", criterion))
+            result.append((String(localized: "Erstellt im Jahr \(text)"), criterion))
         }
         return result
     }
@@ -288,16 +290,16 @@ struct SearchBar: View {
 
     private var scopeDescription: String {
         let base = query.scope == .thisMac
-            ? "Sucht auf diesem Mac (Spotlight-Index)"
-            : "Sucht in „\(folderName)“ und allen Unterordnern"
+            ? String(localized: "Sucht auf diesem Mac (Spotlight-Index)")
+            : String(localized: "Sucht in „\(folderName)“ und allen Unterordnern")
         let active = query.criteria.filter(\.isComplete).count
-        return active == 0 ? base : base + " · \(active) Bedingung\(active == 1 ? "" : "en")"
+        return active == 0 ? base : base + " · " + (active == 1 ? String(localized: "1 Bedingung") : String(localized: "\(active) Bedingungen"))
     }
 
     private var suggestedName: String {
         if !query.term.isEmpty { return query.term }
         if !query.contentText.isEmpty { return query.contentText }
-        return query.criteria.first.map(SearchCriterionRow.summary) ?? "Suche"
+        return query.criteria.first.map(SearchCriterionRow.summary) ?? String(localized: "Suche")
     }
 
     private func addCriterion(after id: SearchCriterion.ID?) {
@@ -356,7 +358,7 @@ struct SearchCriterionRow: View {
             }
             .labelsHidden()
             .fixedSize()
-            TextField(criterion.attribute == .tag ? "z. B. Rot, Wichtig" : "Text", text: $criterion.text)
+            TextField(criterion.attribute == .tag ? String(localized: "z. B. Rot, Wichtig") : String(localized: "Text"), text: $criterion.text)
                 .textFieldStyle(.roundedBorder)
                 .frame(minWidth: 120, maxWidth: 260)
         case .fileExtension:
@@ -411,14 +413,14 @@ struct SearchCriterionRow: View {
     /// Kurzbeschreibung, z. B. „Art: Bild“ – als Namensvorschlag beim Sichern.
     static func summary(_ criterion: SearchCriterion) -> String {
         switch criterion.attribute {
-        case .kind: return "Art: \(criterion.kind.title)"
-        case .fileExtension: return "Endung .\(criterion.text.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))"
+        case .kind: return String(localized: "Art: \(criterion.kind.title)")
+        case .fileExtension: return String(localized: "Endung .\(criterion.text.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))")
         case .name, .contents, .tag:
             return "\(criterion.attribute.title) \(criterion.textOperator.title) „\(criterion.text)“"
         case .modified, .created, .lastOpened:
             let when: String = switch criterion.dateOperator {
-            case .withinLast: "letzte \(criterion.amount) \(criterion.dateUnit.title)"
-            case .inYear: "im Jahr \(String(criterion.amount))"
+            case .withinLast: String(localized: "letzte \(criterion.amount) \(criterion.dateUnit.title)")
+            case .inYear: String(localized: "im Jahr \(String(criterion.amount))")
             case .before, .after, .exactly:
                 "\(criterion.dateOperator.title) \(criterion.date.formatted(date: .numeric, time: .omitted))"
             default: criterion.dateOperator.title

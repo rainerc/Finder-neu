@@ -146,7 +146,7 @@ struct CommandOutputPanel: View {
                 .buttonStyle(.borderless)
             }
             ScrollView {
-                Text(output.text.isEmpty ? (output.isRunning ? "läuft …" : "(keine Ausgabe)") : output.text)
+                Text(output.text.isEmpty ? (output.isRunning ? String(localized: "läuft …") : String(localized: "(keine Ausgabe)")) : output.text)
                     .font(.system(.caption, design: .monospaced))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,8 +247,8 @@ private struct ToolButtonView: View {
 
     private var helpText: String {
         switch button.kind {
-        case .app: button.passSelection ? "Öffnet die Auswahl mit \(button.title)" : "Startet \(button.title)"
-        case .command: button.command + (button.runInTerminal ? "  (im Terminal)" : "")
+        case .app: button.passSelection ? String(localized: "Öffnet die Auswahl mit \(button.title)") : String(localized: "Startet \(button.title)")
+        case .command: button.command + (button.runInTerminal ? "  " + String(localized: "(im Terminal)") : "")
         }
     }
 }
@@ -329,7 +329,7 @@ struct ButtonEditorSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(request.isNew ? "Neuer Knopf" : "Knopf bearbeiten").font(.headline)
+            Text(request.isNew ? String(localized: "Neuer Knopf") : String(localized: "Knopf bearbeiten")).font(.headline)
             Form {
                 TextField("Titel:", text: $button.title)
                 if !Distribution.isAppStore {

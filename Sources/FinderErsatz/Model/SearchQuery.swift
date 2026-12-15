@@ -7,10 +7,10 @@ struct SearchQuery: Sendable, Hashable, Codable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .contains: "Name enthält"
-            case .wildcard: "Platzhalter (*, ?)"
-            case .regex: "Regulärer Ausdruck"
-            case .spotlight: "Spotlight"
+            case .contains: String(localized: "Name enthält")
+            case .wildcard: String(localized: "Platzhalter (*, ?)")
+            case .regex: String(localized: "Regulärer Ausdruck")
+            case .spotlight: String(localized: "Spotlight")
             }
         }
     }
@@ -21,7 +21,7 @@ struct SearchQuery: Sendable, Hashable, Codable {
         var title: String {
             switch self {
             case .utf8: "UTF-8"
-            case .latin1: "Latin-1 / Windows"
+            case .latin1: String(localized: "Latin-1 / Windows")
             case .utf16: "UTF-16"
             }
         }
@@ -102,7 +102,7 @@ struct SearchQuery: Sendable, Hashable, Codable {
     /// Dateien, die in den letzten 30 Tagen benutzt wurden (wie „Zuletzt benutzt“ im Finder).
     static var recents: SearchQuery {
         var query = SearchQuery(root: UserHome.url)
-        query.title = "Zuletzt benutzt"
+        query.title = String(localized: "Zuletzt benutzt")
         query.spotlightQuery = #"kMDItemLastUsedDate >= $time.today(-30) && kMDItemContentType != "public.folder""#
         query.sidebarTag = recentsTag
         return query
@@ -115,7 +115,7 @@ struct SearchQuery: Sendable, Hashable, Codable {
     /// Alle Objekte mit einem Tag (auch unter dem englischen Namen gesetzte Standard-Tags).
     static func tagged(_ name: String, alternative: String? = nil) -> SearchQuery {
         var query = SearchQuery(root: URL(filePath: "/"))
-        query.title = "Tag: \(name)"
+        query.title = String(localized: "Tag: \(name)")
         let names = [name] + (alternative.map { [$0] } ?? [])
         query.spotlightQuery = names.map { "kMDItemUserTags == \"\($0.replacingOccurrences(of: "\"", with: "\\\""))\"" }
             .joined(separator: " || ")
