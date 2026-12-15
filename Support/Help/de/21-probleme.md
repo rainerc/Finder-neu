@@ -1,7 +1,7 @@
 # Probleme lösen
 @symbol: stethoscope
 @section: Einstellungen und Hilfe
-@keywords: Feedback, Rückmeldung, Mail, Fehler, Berechtigung, Zugriff verweigert, Festplattenvollzugriff, Netzwerkvolumes, langsam, XRay, Diagnose, Funktionstasten, Spotlight
+@keywords: Problembericht, Logdatei, Absturz, Absturzbericht, Feedback, Rückmeldung, Mail, Fehler, Berechtigung, Zugriff verweigert, Festplattenvollzugriff, Netzwerkvolumes, langsam, XRay, Diagnose, Funktionstasten, Spotlight
 
 ## „Zugriff verweigert“ oder leere Ordner
 
@@ -30,7 +30,22 @@ Manche Kombinationen belegen andere Apps systemweit (z. B. Alfred, Raycast, Hook
 - „Dieser Mac“ nutzt Spotlight. Ist ein Ordner oder Laufwerk von Spotlight ausgeschlossen, findet die Suche dort nichts – dann im Ordner selbst suchen.
 - Netzwerkfreigaben werden direkt durchsucht und brauchen länger.
 
-## Fehlerbericht
+## Problembericht
+
+**Hilfe → Problembericht erstellen …** fasst alles zusammen, was bei einem Fehler weiterhilft:
+
+- deine Beschreibung („Was hast du gerade gemacht, was ist passiert?“)
+- App-Version, macOS, Mac-Modell
+- die Einstellungen von TwinPanes – ohne Lizenz, Passwörter, Server, Favoriten, Verläufe und Pfade
+- die letzten 200 Einträge aus dem Protokoll und das Kopier-Protokoll
+- Such- und Layout-Diagnose
+- Absturzberichte von TwinPanes aus den letzten 14 Tagen (abschaltbar)
+
+Dein Benutzername wird immer ersetzt. Datei- und Ordnernamen werden durch Platzhalter wie „Name-3.pdf“ ersetzt; Endung und Ordnerstruktur bleiben erkennbar. Ist der Name selbst das Problem (z. B. Sonderzeichen), schalte „Dateinamen im Klartext“ ein. Im Fenster siehst du vorher den vollständigen Inhalt.
+
+„Per Mail senden“ öffnet eine neue Mail an support@twinpanes.com mit dem Bericht als ZIP-Anhang; abschicken musst du sie selbst. Ohne eingerichtetes Mailprogramm zeigt TwinPanes die ZIP-Datei im Finder, damit du sie z. B. per Webmail an diese Adresse schicken kannst.
+
+## Einzelne Diagnosen
 
 Im Menü **Hilfe → Diagnose** kopieren „Such-Diagnose“, „Kopier-Diagnose“ und „Layout-Diagnose“ technische Angaben in die Zwischenablage, die du einem Fehlerbericht beifügen kannst. Das [Protokoll](help:befehlszeile) zeigt alle Dateiaktionen und Fehler.
 

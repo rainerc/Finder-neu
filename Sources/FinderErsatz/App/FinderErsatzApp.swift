@@ -369,6 +369,7 @@ struct BrowserCommands: Commands {
             Button("Probleme lösen") { openHelp(topic: "probleme") }
             Divider()
             item(.feedback) { Feedback.compose() }
+            item(.problemReport) { ProblemReportWindowController.shared.show() }
             Divider()
             Menu("Diagnose") {
                 diagnosticItems

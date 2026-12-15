@@ -1,7 +1,7 @@
 # Troubleshooting
 @symbol: stethoscope
 @section: Settings and Help
-@keywords: feedback, mail, error, permission, access denied, Full Disk Access, network volumes, slow, XRay, diagnostics, function keys, Spotlight
+@keywords: problem report, log file, crash, crash report, feedback, mail, error, permission, access denied, Full Disk Access, network volumes, slow, XRay, diagnostics, function keys, Spotlight
 
 ## “Access denied” or empty folders
 
@@ -30,7 +30,22 @@ Some combinations are taken system-wide by other apps (e.g. Alfred, Raycast, Hoo
 - “This Mac” uses Spotlight. If a folder or drive is excluded from Spotlight, the search finds nothing there – search inside the folder instead.
 - Network shares are searched directly and take longer.
 
-## Bug reports
+## Problem report
+
+**Help → Create Problem Report …** collects everything that helps with a bug:
+
+- your description (“What were you doing, and what happened?”)
+- app version, macOS, Mac model
+- TwinPanes’s settings – without licence, passwords, servers, favourites, histories and paths
+- the last 200 entries of the log and the copy log
+- search and layout diagnostics
+- TwinPanes crash reports from the last 14 days (can be turned off)
+
+Your user name is always replaced. File and folder names are replaced by placeholders such as “Name-3.pdf”; extensions and folder structure stay recognisable. If the name itself is the problem (e.g. special characters), turn on “Include file names as they are”. The window shows the full content beforehand.
+
+“Send by Email” opens a new mail to support@twinpanes.com with the report as a ZIP attachment; you send it yourself. Without a mail app set up, TwinPanes shows the ZIP file in the Finder so you can send it to that address, e.g. via webmail.
+
+## Individual diagnostics
 
 In the **Help → Diagnostics** menu, “Such-Diagnose”, “Kopier-Diagnose” and “Layout-Diagnose” copy technical details to the clipboard that you can attach to a bug report. The [log](help:befehlszeile) shows all file actions and errors.
 
