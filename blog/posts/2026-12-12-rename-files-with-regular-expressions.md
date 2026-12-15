@@ -17,5 +17,5 @@ Example with code: `^(\d{4})-(\d{2})-(\d{2})` becomes `$3. $2. $1`.
 ```
 
 1. Select files
-2. Open "Stacle Rename"
+2. Open "Batch Rename"
 3. Choose "Regex" mode
