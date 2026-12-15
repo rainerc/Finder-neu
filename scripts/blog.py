@@ -270,7 +270,7 @@ def filters_html(shown, lang, up, active=None):
         months[key] = months.get(key, 0) + 1
     out = []
     if tags:
-        items = [chip(t['back'], base, on=active is None)] if active else []
+        items = [chip(t['back'], base, on=active is None)]  # auf der Übersicht hervorgehoben, auf Themenseiten Link
         items += [chip(name, f'{base}tag/{s}.html', n, on=s == active) for s, (name, n) in sorted(tags.items(), key=lambda kv: kv[1][0].casefold())]
         out.append(f'<p class="chips"><b>{t["topics"]}</b>{"".join(items)}</p>')
     if months and not active:
