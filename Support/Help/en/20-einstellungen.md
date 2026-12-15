@@ -41,8 +41,6 @@ The new language takes effect after a restart. TwinPanes asks whether to restart
 
 The same setting is also available in macOS: System Settings → General → Language & Region → Applications.
 
-> The English translation is almost complete: only the regular expression help (assistant, workshop and guide) is still in German.
-
 ## Working with other apps
 
 - **Hookmark** and other tools ask TwinPanes via AppleScript for the selected files (`selected paths`) and the current folder (`current folder`).

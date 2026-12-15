@@ -82,7 +82,7 @@ struct RegexGuideView: View {
             if isRename {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Ersetzen").font(.caption).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
-                    Text(replacement.isEmpty ? "(leer)" : replacement).font(.body.monospaced()).textSelection(.enabled)
+                    Text(replacement.isEmpty ? String(localized: "(leer)") : replacement).font(.body.monospaced()).textSelection(.enabled)
                 }
             }
             if let sample {
@@ -138,7 +138,10 @@ struct RegexGuideChapter: Identifiable {
     var table: [(String, String)] = []
     var examples: [RegexGuideExample] = []
 
-    static let all: [RegexGuideChapter] = [
+    /// Inhalt in der App-Sprache (englische Fassung mit eigenen Beispielnamen in `RegexGuideContentEN.swift`).
+    static var all: [RegexGuideChapter] { AppLanguage.running == .english ? english : german }
+
+    static let german: [RegexGuideChapter] = [
         RegexGuideChapter(
             id: "intro", title: "Was ist ein regulärer Ausdruck?", symbol: "questionmark.circle",
             paragraphs: [

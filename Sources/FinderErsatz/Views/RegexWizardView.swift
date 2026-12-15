@@ -32,7 +32,7 @@ struct RegexWizardView: View {
     var body: some View {
         HSplitView {
             List(selection: $goal) {
-                Section(purpose == .search ? "Welche Dateien suchst du?" : "Was soll mit den Namen passieren?") {
+                Section(purpose == .search ? String(localized: "Welche Dateien suchst du?") : String(localized: "Was soll mit den Namen passieren?")) {
                     ForEach(WizardGoal.goals(for: purpose)) { goal in
                         Label {
                             VStack(alignment: .leading, spacing: 1) {
@@ -98,7 +98,7 @@ struct RegexWizardView: View {
                         if purpose == .rename {
                             HStack(alignment: .firstTextBaseline) {
                                 Text("Ersetzen").font(.caption).foregroundStyle(.secondary).frame(width: 70, alignment: .leading)
-                                Text(built.replacement.isEmpty ? "(nichts – Treffer wird gelöscht)" : built.replacement)
+                                Text(built.replacement.isEmpty ? String(localized: "(nichts – Treffer wird gelöscht)") : built.replacement)
                                     .font(.body.monospaced())
                                     .foregroundStyle(built.replacement.isEmpty ? .secondary : .primary)
                                     .textSelection(.enabled)
@@ -135,8 +135,8 @@ struct RegexWizardView: View {
                     Text("3. Vorschau mit deinen Dateinamen")
                     Spacer()
                     if regex != nil {
-                        Text(purpose == .search ? "\(affected.count) von \(results.count) Namen gefunden"
-                                                : "\(affected.count) von \(results.count) Namen ändern sich")
+                        Text(purpose == .search ? String(localized: "\(affected.count) von \(results.count) Namen gefunden")
+                                                : String(localized: "\(affected.count) von \(results.count) Namen ändern sich"))
                             .font(.caption)
                             .foregroundStyle(affected.isEmpty ? Color.orange : Color.secondary)
                     }
@@ -266,7 +266,7 @@ struct RegexWizardView: View {
             LabeledContent("Name enthält NICHT") { TextField("z. B. Kopie", text: $text1) }
         case .containsNumber:
             Stepper(value: $digitCount, in: 0...12) {
-                Text(digitCount == 0 ? "Beliebig viele Ziffern" : "Genau \(digitCount) Ziffern am Stück")
+                Text(digitCount == 0 ? String(localized: "Beliebig viele Ziffern") : String(localized: "Genau \(digitCount) Ziffern am Stück"))
             }
         }
     }
@@ -292,19 +292,19 @@ struct RegexWizardView: View {
         case .replaceText:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: esc(text1), replacement: escTemplate(text2),
-                         explanation: "Jedes Vorkommen von „\(text1)“ wird durch „\(text2)“ ersetzt. Sonderzeichen wie . ( ) werden automatisch mit \\ geschützt.")
+                         explanation: String(localized: "Jedes Vorkommen von „\(text1)“ wird durch „\(text2)“ ersetzt. Sonderzeichen wie . ( ) werden automatisch mit \\ geschützt."))
         case .removeText:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: esc(text1), replacement: "",
-                         explanation: "Jedes Vorkommen von „\(text1)“ wird gelöscht (Ersetzung ist leer).")
+                         explanation: String(localized: "Jedes Vorkommen von „\(text1)“ wird gelöscht (Ersetzung ist leer)."))
         case .insertFront:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "^", replacement: escTemplate(text1),
-                         explanation: "^ ist der Anfang des Namens. Dort wird „\(text1)“ eingesetzt.")
+                         explanation: String(localized: "^ ist der Anfang des Namens. Dort wird „\(text1)“ eingesetzt."))
         case .insertBack:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "^(.*?)" + ext, replacement: "$1" + escTemplate(text1) + "$2",
-                         explanation: "Gruppe 1 (.*?) ist der Name ohne Endung, Gruppe 2 die Endung. Dazwischen wird „\(text1)“ eingesetzt: $1\(text1)$2.")
+                         explanation: String(localized: "Gruppe 1 (.*?) ist der Name ohne Endung, Gruppe 2 die Endung. Dazwischen wird „\(text1)“ eingesetzt: $1\(text1)$2."))
         case .changeExtension:
             guard !text2.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             let from = text1.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
@@ -312,23 +312,23 @@ struct RegexWizardView: View {
             let pattern = from.isEmpty ? #"\.[^.]+$"# : #"\."# + esc(from) + "$"
             return Built(pattern: pattern, replacement: "." + escTemplate(to),
                          explanation: from.isEmpty
-                            ? "\\.[^.]+$ ist der letzte Punkt mit allem danach (die Endung). Sie wird zu „.\(to)“."
-                            : "Nur Namen, die auf „.\(from)“ enden, bekommen die Endung „.\(to)“. $ heißt: ganz am Ende.")
+                            ? String(localized: "\\.[^.]+$ ist der letzte Punkt mit allem danach (die Endung). Sie wird zu „.\(to)“.")
+                            : String(localized: "Nur Namen, die auf „.\(from)“ enden, bekommen die Endung „.\(to)“. $ heißt: ganz am Ende."))
         case .keepNumber:
             return Built(pattern: #"^\D*(\d+).*?"# + ext,
                          replacement: escTemplate(text1) + "$1" + escTemplate(text2) + "$2",
-                         explanation: "\\D* überspringt alles bis zur ersten Ziffer, (\\d+) merkt sich die Nummer als Gruppe 1, (\\.[^.]+)? die Endung als Gruppe 2. Neuer Name: „\(text1)“ + Nummer + „\(text2)“ + Endung.")
+                         explanation: String(localized: "\\D* überspringt alles bis zur ersten Ziffer, (\\d+) merkt sich die Nummer als Gruppe 1, (\\.[^.]+)? die Endung als Gruppe 2. Neuer Name: „\(text1)“ + Nummer + „\(text2)“ + Endung."))
         case .reorderDate:
             let input = dateInput
             let output = dateOutput
             let template = output.template(year: input.yearGroup, month: input.monthGroup, day: input.dayGroup)
             return Built(pattern: input.pattern, replacement: template,
-                         explanation: "Jahr, Monat und Tag werden als Gruppen gemerkt ($\(input.yearGroup) = Jahr, $\(input.monthGroup) = Monat, $\(input.dayGroup) = Tag) und in neuer Reihenfolge zusammengesetzt: \(template).")
+                         explanation: String(localized: "Jahr, Monat und Tag werden als Gruppen gemerkt ($\(input.yearGroup) = Jahr, $\(input.monthGroup) = Monat, $\(input.dayGroup) = Tag) und in neuer Reihenfolge zusammengesetzt: \(template)."))
         case .swapParts:
             guard !separator.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "^(.+?)" + esc(separator) + "(.+?)" + ext,
                          replacement: "$2" + escTemplate(separator) + "$1$3",
-                         explanation: "(.+?) vor dem Trennzeichen ist Gruppe 1, danach Gruppe 2, die Endung Gruppe 3. Ersetzt wird durch $2\(separator)$1$3 – also vertauscht.")
+                         explanation: String(localized: "(.+?) vor dem Trennzeichen ist Gruppe 1, danach Gruppe 2, die Endung Gruppe 3. Ersetzt wird durch $2\(separator)$1$3 – also vertauscht."))
         case .unifySeparators:
             var chars = ""
             if unifySpaces { chars += " " }
@@ -336,62 +336,64 @@ struct RegexWizardView: View {
             if unifyDashes { chars += "-" }   // Bindestrich zuletzt: in [ ] dann wörtlich
             guard !chars.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "[\(chars)]+", replacement: escTemplate(text1),
-                         explanation: "[\(chars)]+ trifft ein oder mehrere dieser Zeichen hintereinander. Jede solche Stelle wird zu „\(text1)“.")
+                         explanation: String(localized: "[\(chars)]+ trifft ein oder mehrere dieser Zeichen hintereinander. Jede solche Stelle wird zu „\(text1)“."))
         case .removeLeadingNumber:
             return Built(pattern: #"^\d+[\s._-]*"#, replacement: "",
-                         explanation: "^\\d+ sind Ziffern am Anfang, [\\s._-]* danach folgende Leerzeichen, Punkte, Unterstriche oder Bindestriche. Alles wird entfernt.")
+                         explanation: String(localized: "^\\d+ sind Ziffern am Anfang, [\\s._-]* danach folgende Leerzeichen, Punkte, Unterstriche oder Bindestriche. Alles wird entfernt."))
         case .removeBrackets:
             return Built(pattern: #"\s*[\(\[][^\)\]]*[\)\]]"#, replacement: "",
-                         explanation: "Eine öffnende Klammer ( oder [, beliebiger Inhalt ohne schließende Klammer, dann ) oder ]. Davor stehende Leerzeichen werden mit entfernt.")
+                         explanation: String(localized: "Eine öffnende Klammer ( oder [, beliebiger Inhalt ohne schließende Klammer, dann ) oder ]. Davor stehende Leerzeichen werden mit entfernt."))
         case .removeCopySuffix:
             return Built(pattern: #"( Kopie( \d+)?| copy( \d+)?| \(\d+\))"# + ext, replacement: "$4",
-                         explanation: "Trifft „ Kopie“, „ Kopie 2“, „ copy“ oder „ (1)“ direkt vor der Endung. Ersetzt wird nur durch die Endung ($4).")
+                         explanation: String(localized: "Trifft „ Kopie“, „ Kopie 2“, „ copy“ oder „ (1)“ direkt vor der Endung. Ersetzt wird nur durch die Endung ($4)."))
         case .collapseSpaces:
             return Built(pattern: #"\s{2,}"#, replacement: " ",
-                         explanation: "\\s{2,} sind zwei oder mehr Leerzeichen hintereinander. Sie werden zu einem einzigen.")
+                         explanation: String(localized: "\\s{2,} sind zwei oder mehr Leerzeichen hintereinander. Sie werden zu einem einzigen."))
         case .extensions:
             let items = list(text1).map { esc($0.trimmingCharacters(in: CharacterSet(charactersIn: "."))) }
             guard !items.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             let pattern = items.count == 1 ? #"\."# + items[0] + "$" : #"\.("# + items.joined(separator: "|") + ")$"
             return Built(pattern: pattern, replacement: "",
-                         explanation: "\\. ist ein echter Punkt, \(items.count > 1 ? "(…|…) heißt „eines davon“, " : "")$ heißt: ganz am Ende des Namens.")
+                         explanation: items.count > 1
+                            ? String(localized: "\\. ist ein echter Punkt, (…|…) heißt „eines davon“, $ heißt: ganz am Ende des Namens.")
+                            : String(localized: "\\. ist ein echter Punkt, $ heißt: ganz am Ende des Namens."))
         case .startsWith:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "^" + esc(text1), replacement: "",
-                         explanation: "^ ist der Anfang des Namens – der Name muss mit „\(text1)“ beginnen.")
+                         explanation: String(localized: "^ ist der Anfang des Namens – der Name muss mit „\(text1)“ beginnen."))
         case .endsWith:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: esc(text1) + ext, replacement: "",
-                         explanation: "„\(text1)“ muss direkt vor der Endung (oder ganz am Ende) stehen. (\\.[^.]+)?$ ist die optionale Endung.")
+                         explanation: String(localized: "„\(text1)“ muss direkt vor der Endung (oder ganz am Ende) stehen. (\\.[^.]+)?$ ist die optionale Endung."))
         case .contains:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: esc(text1), replacement: "",
-                         explanation: "Ohne ^ und $ darf „\(text1)“ irgendwo im Namen stehen.")
+                         explanation: String(localized: "Ohne ^ und $ darf „\(text1)“ irgendwo im Namen stehen."))
         case .containsAll:
             guard !text1.isEmpty, !text2.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "^(?=.*" + esc(text1) + ")(?=.*" + esc(text2) + ")", replacement: "",
-                         explanation: "(?=.*…) ist eine Vorausschau: „irgendwo weiter hinten steht …“. Zwei davon hintereinander verlangen beide Wörter in beliebiger Reihenfolge.")
+                         explanation: String(localized: "(?=.*…) ist eine Vorausschau: „irgendwo weiter hinten steht …“. Zwei davon hintereinander verlangen beide Wörter in beliebiger Reihenfolge."))
         case .containsAny:
             let items = list(text1).map(esc)
             guard !items.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "(" + items.joined(separator: "|") + ")", replacement: "",
-                         explanation: "| heißt „oder“: eines der Wörter muss vorkommen.")
+                         explanation: String(localized: "| heißt „oder“: eines der Wörter muss vorkommen."))
         case .containsNot:
             guard !text1.isEmpty else { return Built(pattern: "", replacement: "", explanation: "") }
             return Built(pattern: "^(?!.*" + esc(text1) + ")", replacement: "",
-                         explanation: "(?!.*…) ist eine verneinte Vorausschau: Der Name passt nur, wenn „\(text1)“ nirgends vorkommt.")
+                         explanation: String(localized: "(?!.*…) ist eine verneinte Vorausschau: Der Name passt nur, wenn „\(text1)“ nirgends vorkommt."))
         case .containsNumber:
             let pattern = digitCount == 0 ? #"\d+"# : #"(?<!\d)\d{\#(digitCount)}(?!\d)"#
             return Built(pattern: pattern, replacement: "",
                          explanation: digitCount == 0
-                            ? "\\d ist eine Ziffer, + heißt „eine oder mehr“."
-                            : "\\d{\(digitCount)} sind genau \(digitCount) Ziffern; (?<!\\d) und (?!\\d) stellen sicher, dass davor und danach keine weitere Ziffer steht.")
+                            ? String(localized: "\\d ist eine Ziffer, + heißt „eine oder mehr“.")
+                            : String(localized: "\\d{\(digitCount)} sind genau \(digitCount) Ziffern; (?<!\\d) und (?!\\d) stellen sicher, dass davor und danach keine weitere Ziffer steht."))
         case .containsDate:
             return Built(pattern: #"\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4}|(19|20)\d{6}"#, replacement: "",
-                         explanation: "Drei Varianten mit | (oder): 2025-03-14, 14.3.2025 oder 20250314.")
+                         explanation: String(localized: "Drei Varianten mit | (oder): 2025-03-14, 14.3.2025 oder 20250314."))
         case .copies:
             return Built(pattern: #"( Kopie( \d+)?| copy( \d+)?| \(\d+\))(\.[^.]+)?$"#, replacement: "",
-                         explanation: "Findet Duplikate wie „Bild Kopie.jpg“, „Bild Kopie 2.jpg“ oder „Bild (1).jpg“.")
+                         explanation: String(localized: "Findet Duplikate wie „Bild Kopie.jpg“, „Bild Kopie 2.jpg“ oder „Bild (1).jpg“."))
         }
     }
 }
@@ -420,78 +422,78 @@ struct WizardGoal: Identifiable, Hashable {
     }
 
     static let renameGoals: [WizardGoal] = [
-        WizardGoal(kind: .replaceText, title: "Text ersetzen", symbol: "arrow.left.arrow.right",
-                   example: "IMG_0042.jpg → Urlaub_0042.jpg",
-                   help: "Ein bestimmtes Wort oder Zeichen überall im Namen durch etwas anderes ersetzen."),
-        WizardGoal(kind: .removeText, title: "Text entfernen", symbol: "eraser",
-                   example: "Bericht_final.pdf → Bericht.pdf",
-                   help: "Einen bestimmten Text aus allen Namen löschen."),
-        WizardGoal(kind: .insertFront, title: "Vorne etwas einfügen", symbol: "text.insert",
-                   example: "Strand.jpg → 2025 Strand.jpg",
-                   help: "Vor jeden Namen denselben Text setzen, z. B. ein Datum oder Projektkürzel."),
-        WizardGoal(kind: .insertBack, title: "Vor der Endung einfügen", symbol: "text.append",
-                   example: "Brief.docx → Brief (alt).docx",
-                   help: "Text ans Ende des Namens hängen – aber vor .jpg, .pdf usw."),
-        WizardGoal(kind: .changeExtension, title: "Endung ändern", symbol: "doc.badge.gearshape",
-                   example: "Foto.jpeg → Foto.jpg",
-                   help: "Die Dateiendung umbenennen. Achtung: Der Inhalt wird dabei nicht umgewandelt."),
-        WizardGoal(kind: .keepNumber, title: "Nummer behalten, Rest neu", symbol: "number",
-                   example: "IMG_1234.JPG → Urlaub 1234.JPG",
-                   help: "Die erste Zahl im Namen bleibt, alles andere wird durch einen neuen Namen ersetzt."),
-        WizardGoal(kind: .reorderDate, title: "Datum umstellen", symbol: "calendar",
-                   example: "Rechnung 14.03.2025.pdf → Rechnung 2025-03-14.pdf",
-                   help: "Ein Datum im Namen in eine andere Reihenfolge bringen – am besten Jahr zuerst, dann sortiert es richtig."),
-        WizardGoal(kind: .swapParts, title: "Teile tauschen", symbol: "arrow.triangle.swap",
-                   example: "Beatles - Help.mp3 → Help - Beatles.mp3",
-                   help: "Zwei durch ein Trennzeichen getrennte Teile vertauschen."),
-        WizardGoal(kind: .unifySeparators, title: "Trennzeichen vereinheitlichen", symbol: "line.3.horizontal",
-                   example: "mein_tolles  Bild.png → mein tolles Bild.png",
-                   help: "Leerzeichen, Unterstriche und Bindestriche durch ein einheitliches Zeichen ersetzen."),
-        WizardGoal(kind: .removeLeadingNumber, title: "Nummerierung vorne entfernen", symbol: "list.number",
-                   example: "01 - Intro.mp3 → Intro.mp3",
-                   help: "Ziffern am Anfang samt folgenden Trennzeichen entfernen."),
-        WizardGoal(kind: .removeBrackets, title: "Klammern entfernen", symbol: "parentheses",
-                   example: "Film (2019) [HD].mkv → Film.mkv",
-                   help: "Alles in runden oder eckigen Klammern samt Klammern löschen."),
-        WizardGoal(kind: .removeCopySuffix, title: "„Kopie“ / „(1)“ entfernen", symbol: "doc.on.doc",
-                   example: "Bild Kopie 2.jpg → Bild.jpg",
-                   help: "Zusätze, die macOS oder Browser beim Duplizieren anhängen, wieder entfernen."),
-        WizardGoal(kind: .collapseSpaces, title: "Doppelte Leerzeichen", symbol: "space",
-                   example: "Mein   Text.txt → Mein Text.txt",
-                   help: "Mehrere Leerzeichen hintereinander zu einem zusammenfassen."),
+        WizardGoal(kind: .replaceText, title: String(localized: "Text ersetzen"), symbol: "arrow.left.arrow.right",
+                   example: String(localized: "IMG_0042.jpg → Urlaub_0042.jpg"),
+                   help: String(localized: "Ein bestimmtes Wort oder Zeichen überall im Namen durch etwas anderes ersetzen.")),
+        WizardGoal(kind: .removeText, title: String(localized: "Text entfernen"), symbol: "eraser",
+                   example: String(localized: "Bericht_final.pdf → Bericht.pdf"),
+                   help: String(localized: "Einen bestimmten Text aus allen Namen löschen.")),
+        WizardGoal(kind: .insertFront, title: String(localized: "Vorne etwas einfügen"), symbol: "text.insert",
+                   example: String(localized: "Strand.jpg → 2025 Strand.jpg"),
+                   help: String(localized: "Vor jeden Namen denselben Text setzen, z. B. ein Datum oder Projektkürzel.")),
+        WizardGoal(kind: .insertBack, title: String(localized: "Vor der Endung einfügen"), symbol: "text.append",
+                   example: String(localized: "Brief.docx → Brief (alt).docx"),
+                   help: String(localized: "Text ans Ende des Namens hängen – aber vor .jpg, .pdf usw.")),
+        WizardGoal(kind: .changeExtension, title: String(localized: "Endung ändern"), symbol: "doc.badge.gearshape",
+                   example: String(localized: "Foto.jpeg → Foto.jpg"),
+                   help: String(localized: "Die Dateiendung umbenennen. Achtung: Der Inhalt wird dabei nicht umgewandelt.")),
+        WizardGoal(kind: .keepNumber, title: String(localized: "Nummer behalten, Rest neu"), symbol: "number",
+                   example: String(localized: "IMG_1234.JPG → Urlaub 1234.JPG"),
+                   help: String(localized: "Die erste Zahl im Namen bleibt, alles andere wird durch einen neuen Namen ersetzt.")),
+        WizardGoal(kind: .reorderDate, title: String(localized: "Datum umstellen"), symbol: "calendar",
+                   example: String(localized: "Rechnung 14.03.2025.pdf → Rechnung 2025-03-14.pdf"),
+                   help: String(localized: "Ein Datum im Namen in eine andere Reihenfolge bringen – am besten Jahr zuerst, dann sortiert es richtig.")),
+        WizardGoal(kind: .swapParts, title: String(localized: "Teile tauschen"), symbol: "arrow.triangle.swap",
+                   example: String(localized: "Beatles - Help.mp3 → Help - Beatles.mp3"),
+                   help: String(localized: "Zwei durch ein Trennzeichen getrennte Teile vertauschen.")),
+        WizardGoal(kind: .unifySeparators, title: String(localized: "Trennzeichen vereinheitlichen"), symbol: "line.3.horizontal",
+                   example: String(localized: "mein_tolles  Bild.png → mein tolles Bild.png"),
+                   help: String(localized: "Leerzeichen, Unterstriche und Bindestriche durch ein einheitliches Zeichen ersetzen.")),
+        WizardGoal(kind: .removeLeadingNumber, title: String(localized: "Nummerierung vorne entfernen"), symbol: "list.number",
+                   example: String(localized: "01 - Intro.mp3 → Intro.mp3"),
+                   help: String(localized: "Ziffern am Anfang samt folgenden Trennzeichen entfernen.")),
+        WizardGoal(kind: .removeBrackets, title: String(localized: "Klammern entfernen"), symbol: "parentheses",
+                   example: String(localized: "Film (2019) [HD].mkv → Film.mkv"),
+                   help: String(localized: "Alles in runden oder eckigen Klammern samt Klammern löschen.")),
+        WizardGoal(kind: .removeCopySuffix, title: String(localized: "„Kopie“ / „(1)“ entfernen"), symbol: "doc.on.doc",
+                   example: String(localized: "Bild Kopie 2.jpg → Bild.jpg"),
+                   help: String(localized: "Zusätze, die macOS oder Browser beim Duplizieren anhängen, wieder entfernen.")),
+        WizardGoal(kind: .collapseSpaces, title: String(localized: "Doppelte Leerzeichen"), symbol: "space",
+                   example: String(localized: "Mein   Text.txt → Mein Text.txt"),
+                   help: String(localized: "Mehrere Leerzeichen hintereinander zu einem zusammenfassen.")),
     ]
 
     static let searchGoals: [WizardGoal] = [
-        WizardGoal(kind: .extensions, title: "Bestimmte Endungen", symbol: "doc",
-                   example: "jpg, png → Foto.jpg, Logo.png",
-                   help: "Alle Dateien mit einer oder mehreren Endungen finden."),
-        WizardGoal(kind: .startsWith, title: "Name beginnt mit …", symbol: "text.alignleft",
-                   example: "Rechnung → Rechnung 2025.pdf",
-                   help: "Nur Namen, die mit einem bestimmten Text anfangen."),
-        WizardGoal(kind: .endsWith, title: "Name endet mit …", symbol: "text.alignright",
-                   example: "_final → Bericht_final.pdf",
-                   help: "Nur Namen, die (vor der Endung) mit einem bestimmten Text aufhören."),
-        WizardGoal(kind: .contains, title: "Name enthält …", symbol: "text.magnifyingglass",
-                   example: "Steuer → Steuererklärung.pdf",
-                   help: "Der Text darf irgendwo im Namen stehen."),
-        WizardGoal(kind: .containsAll, title: "Enthält beide Wörter", symbol: "plus.circle",
-                   example: "Rechnung + 2025 → 2025 Rechnung Strom.pdf",
-                   help: "Beide Wörter müssen vorkommen, die Reihenfolge ist egal."),
-        WizardGoal(kind: .containsAny, title: "Enthält eines der Wörter", symbol: "questionmark.circle",
-                   example: "Rechnung, Beleg → Beleg Tanken.pdf",
-                   help: "Mindestens eines der Wörter muss vorkommen."),
-        WizardGoal(kind: .containsNot, title: "Enthält NICHT …", symbol: "minus.circle",
-                   example: "Kopie → alle außer „Bild Kopie.jpg“",
-                   help: "Alle Namen, in denen ein bestimmter Text nicht vorkommt."),
-        WizardGoal(kind: .containsNumber, title: "Enthält eine Zahl", symbol: "number",
-                   example: "4 Ziffern → Urlaub 2025.jpg",
-                   help: "Namen mit Ziffern – auf Wunsch genau so viele am Stück, z. B. Jahreszahlen."),
-        WizardGoal(kind: .containsDate, title: "Enthält ein Datum", symbol: "calendar",
-                   example: "Scan 2025-03-14.pdf, Brief 14.3.2025.docx",
-                   help: "Namen mit Datum in üblichen Schreibweisen."),
-        WizardGoal(kind: .copies, title: "Kopien / Duplikate", symbol: "doc.on.doc",
-                   example: "Bild Kopie.jpg, Bild (1).jpg",
-                   help: "Dateien, die nach einem Duplikat aussehen."),
+        WizardGoal(kind: .extensions, title: String(localized: "Bestimmte Endungen"), symbol: "doc",
+                   example: String(localized: "jpg, png → Foto.jpg, Logo.png"),
+                   help: String(localized: "Alle Dateien mit einer oder mehreren Endungen finden.")),
+        WizardGoal(kind: .startsWith, title: String(localized: "Name beginnt mit …"), symbol: "text.alignleft",
+                   example: String(localized: "Rechnung → Rechnung 2025.pdf"),
+                   help: String(localized: "Nur Namen, die mit einem bestimmten Text anfangen.")),
+        WizardGoal(kind: .endsWith, title: String(localized: "Name endet mit …"), symbol: "text.alignright",
+                   example: String(localized: "_final → Bericht_final.pdf"),
+                   help: String(localized: "Nur Namen, die (vor der Endung) mit einem bestimmten Text aufhören.")),
+        WizardGoal(kind: .contains, title: String(localized: "Name enthält …"), symbol: "text.magnifyingglass",
+                   example: String(localized: "Steuer → Steuererklärung.pdf"),
+                   help: String(localized: "Der Text darf irgendwo im Namen stehen.")),
+        WizardGoal(kind: .containsAll, title: String(localized: "Enthält beide Wörter"), symbol: "plus.circle",
+                   example: String(localized: "Rechnung + 2025 → 2025 Rechnung Strom.pdf"),
+                   help: String(localized: "Beide Wörter müssen vorkommen, die Reihenfolge ist egal.")),
+        WizardGoal(kind: .containsAny, title: String(localized: "Enthält eines der Wörter"), symbol: "questionmark.circle",
+                   example: String(localized: "Rechnung, Beleg → Beleg Tanken.pdf"),
+                   help: String(localized: "Mindestens eines der Wörter muss vorkommen.")),
+        WizardGoal(kind: .containsNot, title: String(localized: "Enthält NICHT …"), symbol: "minus.circle",
+                   example: String(localized: "Kopie → alle außer „Bild Kopie.jpg“"),
+                   help: String(localized: "Alle Namen, in denen ein bestimmter Text nicht vorkommt.")),
+        WizardGoal(kind: .containsNumber, title: String(localized: "Enthält eine Zahl"), symbol: "number",
+                   example: String(localized: "4 Ziffern → Urlaub 2025.jpg"),
+                   help: String(localized: "Namen mit Ziffern – auf Wunsch genau so viele am Stück, z. B. Jahreszahlen.")),
+        WizardGoal(kind: .containsDate, title: String(localized: "Enthält ein Datum"), symbol: "calendar",
+                   example: String(localized: "Scan 2025-03-14.pdf, Brief 14.3.2025.docx"),
+                   help: String(localized: "Namen mit Datum in üblichen Schreibweisen.")),
+        WizardGoal(kind: .copies, title: String(localized: "Kopien / Duplikate"), symbol: "doc.on.doc",
+                   example: String(localized: "Bild Kopie.jpg, Bild (1).jpg"),
+                   help: String(localized: "Dateien, die nach einem Duplikat aussehen.")),
     ]
 }
 
@@ -507,12 +509,12 @@ enum DateFormatChoice: String, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .dayMonthYear: "TT.MM.JJJJ (14.03.2025)"
-        case .dayMonthYearDash: "TT-MM-JJJJ oder TT_MM_JJJJ (14-03-2025)"
-        case .isoDashes: "JJJJ-MM-TT (2025-03-14)"
-        case .compact: "JJJJMMTT (20250314)"
-        case .isoUnderscore: "JJJJ_MM_TT (2025_03_14)"
-        case .germanDots: "TT.MM.JJJJ (14.03.2025)"
+        case .dayMonthYear: String(localized: "TT.MM.JJJJ (14.03.2025)")
+        case .dayMonthYearDash: String(localized: "TT-MM-JJJJ oder TT_MM_JJJJ (14-03-2025)")
+        case .isoDashes: String(localized: "JJJJ-MM-TT (2025-03-14)")
+        case .compact: String(localized: "JJJJMMTT (20250314)")
+        case .isoUnderscore: String(localized: "JJJJ_MM_TT (2025_03_14)")
+        case .germanDots: String(localized: "TT.MM.JJJJ (14.03.2025)")
         }
     }
 

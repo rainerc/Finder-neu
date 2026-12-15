@@ -26,9 +26,9 @@ struct RegexHelperSheet: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .workshop: "Werkstatt"
-            case .wizard: "Assistent: Was möchtest du tun?"
-            case .guide: "Anleitung & Beispiele"
+            case .workshop: String(localized: "Werkstatt")
+            case .wizard: String(localized: "Assistent: Was möchtest du tun?")
+            case .guide: String(localized: "Anleitung & Beispiele")
             }
         }
     }
@@ -97,8 +97,8 @@ struct RegexHelperSheet: View {
             }
             Divider()
             HStack {
-                Text(purpose == .search ? "Das Muster wird für die Suche übernommen."
-                                        : "Muster und Ersetzung werden ins Umbenennen übernommen.")
+                Text(purpose == .search ? String(localized: "Das Muster wird für die Suche übernommen.")
+                                        : String(localized: "Muster und Ersetzung werden ins Umbenennen übernommen."))
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Abbrechen", role: .cancel) { dismiss() }
@@ -110,7 +110,7 @@ struct RegexHelperSheet: View {
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
                 .disabled(regex == nil || tab != .workshop)
-                .help(tab == .workshop ? "" : "Im Assistenten „Verwenden“ klicken")
+                .help(tab == .workshop ? "" : String(localized: "Im Assistenten „Verwenden“ klicken"))
             }
             .padding(12)
         }
@@ -246,7 +246,7 @@ struct RegexHelperSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         let matched = results.filter { !$0.matches.isEmpty }.prefix(50)
                         if matched.isEmpty {
-                            Text(regex == nil ? "–" : "Kein Name passt.").foregroundStyle(.secondary)
+                            Text(regex == nil ? "–" : String(localized: "Kein Name passt.")).foregroundStyle(.secondary)
                         }
                         ForEach(Array(matched)) { result in
                             VStack(alignment: .leading, spacing: 2) {
@@ -255,7 +255,7 @@ struct RegexHelperSheet: View {
                                     Text("Treffer \(index + 1): „\(match.text)“  Pos. \(match.range.location)–\(match.range.location + match.range.length)")
                                         .font(.caption.monospaced())
                                     ForEach(Array(match.groups.enumerated()), id: \.offset) { groupIndex, group in
-                                        Text("   $\(groupIndex + 1) = " + (group.map { "„\($0)“" } ?? "(leer)"))
+                                        Text("   $\(groupIndex + 1) = " + (group.map { "„\($0)“" } ?? String(localized: "(leer)")))
                                             .font(.caption.monospaced())
                                             .foregroundStyle(RegexSyntax.groupColor(groupIndex + 1))
                                     }
@@ -305,7 +305,7 @@ struct RegexHelperSheet: View {
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(block.title + " – " + block.explanation).font(.callout)
                                             if let sample = RegexBuildingBlock.examples[block.snippet] {
-                                                Text("✓ \(sample.match)   ✗ \(sample.noMatch)")
+                                                Text(verbatim: "✓ \(Bundle.main.localizedString(forKey: sample.match, value: nil, table: nil))   ✗ \(Bundle.main.localizedString(forKey: sample.noMatch, value: nil, table: nil))")
                                                     .font(.caption.monospaced())
                                                     .foregroundStyle(.secondary)
                                             }
@@ -450,45 +450,45 @@ enum RegexSyntax {
         while i < chars.count {
             let c = chars[i]
             switch c {
-            case "^": add("^", "Anfang des Namens", .anchor); i += 1
-            case "$": add("$", "Ende des Namens", .anchor); i += 1
-            case ".": add(".", "ein beliebiges Zeichen", .any); i += 1
-            case "|": add("|", "ODER – das Linke oder das Rechte", .alternation); i += 1
+            case "^": add("^", String(localized: "Anfang des Namens"), .anchor); i += 1
+            case "$": add("$", String(localized: "Ende des Namens"), .anchor); i += 1
+            case ".": add(".", String(localized: "ein beliebiges Zeichen"), .any); i += 1
+            case "|": add("|", String(localized: "ODER – das Linke oder das Rechte"), .alternation); i += 1
             case "(":
                 var text = "("
                 let explanation: String
                 let rest = String(chars[(i + 1)...].prefix(3))
                 if rest.hasPrefix("?:") {
-                    text = "(?:"; explanation = "Gruppe (wird nicht als $n gemerkt)"
+                    text = "(?:"; explanation = String(localized: "Gruppe (wird nicht als $n gemerkt)")
                 } else if rest.hasPrefix("?=") {
-                    text = "(?="; explanation = "danach muss folgen … (wird nicht mitgenommen)"
+                    text = "(?="; explanation = String(localized: "danach muss folgen … (wird nicht mitgenommen)")
                 } else if rest.hasPrefix("?!") {
-                    text = "(?!"; explanation = "danach darf NICHT folgen …"
+                    text = "(?!"; explanation = String(localized: "danach darf NICHT folgen …")
                 } else if rest.hasPrefix("?<") && !rest.hasPrefix("?<=") && !rest.hasPrefix("?<!") {
                     var name = ""
                     var j = i + 3
                     while j < chars.count, chars[j] != ">" { name.append(chars[j]); j += 1 }
                     group += 1
-                    text = "(?<\(name)>"; explanation = "benannte Gruppe „\(name)“ = $\(group)"
+                    text = "(?<\(name)>"; explanation = String(localized: "benannte Gruppe „\(name)“ = $\(group)")
                 } else {
                     group += 1
-                    explanation = "Beginn von Gruppe $\(group) (wird gemerkt)"
+                    explanation = String(localized: "Beginn von Gruppe $\(group) (wird gemerkt)")
                 }
                 add(text, explanation, .group)
                 i += text.count
                 depth += 1
             case ")":
                 depth = max(depth - 1, 0)
-                add(")", "Ende der Gruppe", .group)
+                add(")", String(localized: "Ende der Gruppe"), .group)
                 i += 1
             case "*", "+", "?":
                 var text = String(c)
                 if i + 1 < chars.count, chars[i + 1] == "?" { text += "?" }
-                let lazy = text.count == 2 ? ", so wenig wie möglich" : ""
+                let lazy = text.count == 2 ? String(localized: ", so wenig wie möglich") : ""
                 let explanation = switch c {
-                case "*": "das Vorige beliebig oft (auch gar nicht)\(lazy)"
-                case "+": "das Vorige einmal oder öfter\(lazy)"
-                default: "das Vorige darf fehlen\(lazy)"
+                case "*": String(localized: "das Vorige beliebig oft (auch gar nicht)\(lazy)")
+                case "+": String(localized: "das Vorige einmal oder öfter\(lazy)")
+                default: String(localized: "das Vorige darf fehlen\(lazy)")
                 }
                 add(text, explanation, .quantifier)
                 i += text.count
@@ -500,10 +500,10 @@ enum RegexSyntax {
                 let inner = text.trimmingCharacters(in: CharacterSet(charactersIn: "{}"))
                 let bounds = inner.split(separator: ",", omittingEmptySubsequences: false)
                 let explanation: String
-                if bounds.count == 1 { explanation = "das Vorige genau \(inner)-mal" }
-                else if bounds.count == 2, bounds[1].isEmpty { explanation = "das Vorige mindestens \(bounds[0])-mal" }
-                else if bounds.count == 2 { explanation = "das Vorige \(bounds[0]) bis \(bounds[1])-mal" }
-                else { explanation = "Wiederholung" }
+                if bounds.count == 1 { explanation = String(localized: "das Vorige genau \(inner)-mal") }
+                else if bounds.count == 2, bounds[1].isEmpty { explanation = String(localized: "das Vorige mindestens \(String(bounds[0]))-mal") }
+                else if bounds.count == 2 { explanation = String(localized: "das Vorige \(String(bounds[0])) bis \(String(bounds[1]))-mal") }
+                else { explanation = String(localized: "Wiederholung") }
                 add(text, explanation, .quantifier)
                 i = j + 1
             case "[":
@@ -518,26 +518,26 @@ enum RegexSyntax {
                 if j < chars.count { text.append("]") }
                 let inner = String(text.dropFirst().dropLast())
                 let explanation = inner.hasPrefix("^")
-                    ? "ein Zeichen, das NICHT in [\(inner.dropFirst())] vorkommt"
-                    : "ein Zeichen aus [\(inner)]"
+                    ? String(localized: "ein Zeichen, das NICHT in [\(String(inner.dropFirst()))] vorkommt")
+                    : String(localized: "ein Zeichen aus [\(inner)]")
                 add(text, explanation, .characterClass)
                 i = j + 1
             case "\\":
-                guard i + 1 < chars.count else { add("\\", "unvollständiges Escape", .escape); i += 1; break }
+                guard i + 1 < chars.count else { add("\\", String(localized: "unvollständiges Escape"), .escape); i += 1; break }
                 let e = chars[i + 1]
                 let explanation: String
                 var kind: Kind = .characterClass
                 switch e {
-                case "d": explanation = "eine Ziffer 0–9"
-                case "D": explanation = "ein Zeichen, das keine Ziffer ist"
-                case "w": explanation = "ein Buchstabe, eine Ziffer oder _"
-                case "W": explanation = "ein Zeichen außer Buchstabe/Ziffer/_"
-                case "s": explanation = "ein Leerraum (Leerzeichen, Tab)"
-                case "S": explanation = "ein Zeichen außer Leerraum"
-                case "b": explanation = "Wortgrenze"; kind = .anchor
-                case "B": explanation = "keine Wortgrenze"; kind = .anchor
-                case "1"..."9": explanation = "dasselbe wie Gruppe $\(e) noch einmal"; kind = .group
-                default: explanation = "das Zeichen „\(e)“ (wörtlich)"; kind = .escape
+                case "d": explanation = String(localized: "eine Ziffer 0–9")
+                case "D": explanation = String(localized: "ein Zeichen, das keine Ziffer ist")
+                case "w": explanation = String(localized: "ein Buchstabe, eine Ziffer oder _")
+                case "W": explanation = String(localized: "ein Zeichen außer Buchstabe/Ziffer/_")
+                case "s": explanation = String(localized: "ein Leerraum (Leerzeichen, Tab)")
+                case "S": explanation = String(localized: "ein Zeichen außer Leerraum")
+                case "b": explanation = String(localized: "Wortgrenze"); kind = .anchor
+                case "B": explanation = String(localized: "keine Wortgrenze"); kind = .anchor
+                case "1"..."9": explanation = String(localized: "dasselbe wie Gruppe $\(String(e)) noch einmal"); kind = .group
+                default: explanation = String(localized: "das Zeichen „\(String(e))“ (wörtlich)"); kind = .escape
                 }
                 add("\\" + String(e), explanation, kind)
                 i += 2
@@ -550,10 +550,10 @@ enum RegexSyntax {
                 // Ein Quantor danach gilt nur für das letzte Zeichen
                 if text.count > 1, i < chars.count, "*+?{".contains(chars[i]) {
                     let last = text.removeLast()
-                    add(text, "der Text „\(text)“", .literal)
-                    add(String(last), "das Zeichen „\(last)“", .literal)
+                    add(text, String(localized: "der Text „\(text)“"), .literal)
+                    add(String(last), String(localized: "das Zeichen „\(String(last))“"), .literal)
                 } else {
-                    add(text, text.count == 1 ? "das Zeichen „\(text)“" : "der Text „\(text)“", .literal)
+                    add(text, text.count == 1 ? String(localized: "das Zeichen „\(text)“") : String(localized: "der Text „\(text)“"), .literal)
                 }
             }
         }
@@ -570,41 +570,41 @@ struct RegexBuildingBlock: Identifiable {
     var id: String { title }
 
     static let all: [RegexBuildingBlock] = [
-        .init(title: "Anfang ^", snippet: "^", explanation: "Name beginnt hier"),
-        .init(title: "Ende $", snippet: "$", explanation: "Name endet hier"),
-        .init(title: "Zahl", snippet: "\\d+", explanation: "eine oder mehrere Ziffern"),
-        .init(title: "Zahl merken", snippet: "(\\d+)", explanation: "Ziffern als Gruppe $n"),
-        .init(title: "Buchstaben", snippet: "[A-Za-zÄÖÜäöüß]+", explanation: "ein oder mehrere Buchstaben"),
-        .init(title: "Beliebiger Text", snippet: ".*", explanation: "beliebig viele beliebige Zeichen"),
-        .init(title: "Text merken", snippet: "(.*)", explanation: "beliebiger Text als Gruppe $n"),
-        .init(title: "Leerzeichen", snippet: "\\s", explanation: "ein Leerzeichen"),
-        .init(title: "Punkt", snippet: "\\.", explanation: "ein echter Punkt"),
-        .init(title: "Unterstrich/Bindestrich", snippet: "[_-]", explanation: "_ oder -"),
-        .init(title: "Datum JJJJ-MM-TT", snippet: "(\\d{4})-(\\d{2})-(\\d{2})", explanation: "Datum, Jahr/Monat/Tag als Gruppen"),
-        .init(title: "Datum TT.MM.JJJJ", snippet: "(\\d{2})\\.(\\d{2})\\.(\\d{4})", explanation: "deutsches Datum"),
-        .init(title: "Endung", snippet: "\\.(\\w+)$", explanation: "Dateiendung als Gruppe"),
-        .init(title: "Bilder", snippet: "\\.(jpe?g|png|heic|gif|tiff?)$", explanation: "gängige Bildformate"),
-        .init(title: "Oder |", snippet: "|", explanation: "das eine oder das andere"),
-        .init(title: "Optional ?", snippet: "?", explanation: "das Vorige darf fehlen"),
-        .init(title: "Gruppe ( )", snippet: "()", explanation: "Klammer-Gruppe, wird zu $n"),
-        .init(title: "Gruppe ohne Merken", snippet: "(?:)", explanation: "fasst zusammen, ohne $n"),
-        .init(title: "Benannte Gruppe", snippet: "(?<name>)", explanation: "Gruppe mit Namen"),
-        .init(title: "Ziffer", snippet: "\\d", explanation: "genau eine Ziffer"),
-        .init(title: "Keine Ziffer", snippet: "\\D", explanation: "ein Zeichen außer Ziffer"),
-        .init(title: "Wortzeichen", snippet: "\\w", explanation: "Buchstabe, Ziffer oder _"),
-        .init(title: "Kein Leerzeichen", snippet: "\\S", explanation: "ein Zeichen außer Leerraum"),
-        .init(title: "Wortgrenze", snippet: "\\b", explanation: "Anfang oder Ende eines Wortes"),
-        .init(title: "Zeichenauswahl", snippet: "[abc]", explanation: "a, b oder c"),
-        .init(title: "Zeichenbereich", snippet: "[a-z]", explanation: "ein Kleinbuchstabe a bis z"),
-        .init(title: "Ausschluss", snippet: "[^abc]", explanation: "alles außer a, b, c"),
-        .init(title: "Beliebig oft *", snippet: "*", explanation: "das Vorige 0-mal oder öfter"),
-        .init(title: "Mindestens einmal +", snippet: "+", explanation: "das Vorige 1-mal oder öfter"),
-        .init(title: "Genau n-mal", snippet: "{2}", explanation: "das Vorige genau 2-mal"),
-        .init(title: "n bis m-mal", snippet: "{1,3}", explanation: "das Vorige 1- bis 3-mal"),
-        .init(title: "So wenig wie möglich", snippet: "*?", explanation: "„faul“ – kürzester Treffer"),
-        .init(title: "Gefolgt von", snippet: "(?=)", explanation: "danach muss … folgen"),
-        .init(title: "Nicht gefolgt von", snippet: "(?!)", explanation: "danach darf … nicht folgen"),
-        .init(title: "Gleiche Gruppe nochmal", snippet: "\\1", explanation: "Inhalt von $1 wiederholt"),
+        .init(title: String(localized: "Anfang ^"), snippet: "^", explanation: String(localized: "Name beginnt hier")),
+        .init(title: String(localized: "Ende $"), snippet: "$", explanation: String(localized: "Name endet hier")),
+        .init(title: String(localized: "Zahl"), snippet: "\\d+", explanation: String(localized: "eine oder mehrere Ziffern")),
+        .init(title: String(localized: "Zahl merken"), snippet: "(\\d+)", explanation: String(localized: "Ziffern als Gruppe $n")),
+        .init(title: String(localized: "Buchstaben"), snippet: "[A-Za-zÄÖÜäöüß]+", explanation: String(localized: "ein oder mehrere Buchstaben")),
+        .init(title: String(localized: "Beliebiger Text"), snippet: ".*", explanation: String(localized: "beliebig viele beliebige Zeichen")),
+        .init(title: String(localized: "Text merken"), snippet: "(.*)", explanation: String(localized: "beliebiger Text als Gruppe $n")),
+        .init(title: String(localized: "Leerzeichen"), snippet: "\\s", explanation: String(localized: "ein Leerzeichen")),
+        .init(title: String(localized: "Punkt"), snippet: "\\.", explanation: String(localized: "ein echter Punkt")),
+        .init(title: String(localized: "Unterstrich/Bindestrich"), snippet: "[_-]", explanation: String(localized: "_ oder -")),
+        .init(title: String(localized: "Datum JJJJ-MM-TT"), snippet: "(\\d{4})-(\\d{2})-(\\d{2})", explanation: String(localized: "Datum, Jahr/Monat/Tag als Gruppen")),
+        .init(title: String(localized: "Datum TT.MM.JJJJ"), snippet: "(\\d{2})\\.(\\d{2})\\.(\\d{4})", explanation: String(localized: "deutsches Datum")),
+        .init(title: String(localized: "Endung"), snippet: "\\.(\\w+)$", explanation: String(localized: "Dateiendung als Gruppe")),
+        .init(title: String(localized: "Bilder"), snippet: "\\.(jpe?g|png|heic|gif|tiff?)$", explanation: String(localized: "gängige Bildformate")),
+        .init(title: String(localized: "Oder |"), snippet: "|", explanation: String(localized: "das eine oder das andere")),
+        .init(title: String(localized: "Optional ?"), snippet: "?", explanation: String(localized: "das Vorige darf fehlen")),
+        .init(title: String(localized: "Gruppe ( )"), snippet: "()", explanation: String(localized: "Klammer-Gruppe, wird zu $n")),
+        .init(title: String(localized: "Gruppe ohne Merken"), snippet: "(?:)", explanation: String(localized: "fasst zusammen, ohne $n")),
+        .init(title: String(localized: "Benannte Gruppe"), snippet: "(?<name>)", explanation: String(localized: "Gruppe mit Namen")),
+        .init(title: String(localized: "Ziffer"), snippet: "\\d", explanation: String(localized: "genau eine Ziffer")),
+        .init(title: String(localized: "Keine Ziffer"), snippet: "\\D", explanation: String(localized: "ein Zeichen außer Ziffer")),
+        .init(title: String(localized: "Wortzeichen"), snippet: "\\w", explanation: String(localized: "Buchstabe, Ziffer oder _")),
+        .init(title: String(localized: "Kein Leerzeichen"), snippet: "\\S", explanation: String(localized: "ein Zeichen außer Leerraum")),
+        .init(title: String(localized: "Wortgrenze"), snippet: "\\b", explanation: String(localized: "Anfang oder Ende eines Wortes")),
+        .init(title: String(localized: "Zeichenauswahl"), snippet: "[abc]", explanation: String(localized: "a, b oder c")),
+        .init(title: String(localized: "Zeichenbereich"), snippet: "[a-z]", explanation: String(localized: "ein Kleinbuchstabe a bis z")),
+        .init(title: String(localized: "Ausschluss"), snippet: "[^abc]", explanation: String(localized: "alles außer a, b, c")),
+        .init(title: String(localized: "Beliebig oft *"), snippet: "*", explanation: String(localized: "das Vorige 0-mal oder öfter")),
+        .init(title: String(localized: "Mindestens einmal +"), snippet: "+", explanation: String(localized: "das Vorige 1-mal oder öfter")),
+        .init(title: String(localized: "Genau n-mal"), snippet: "{2}", explanation: String(localized: "das Vorige genau 2-mal")),
+        .init(title: String(localized: "n bis m-mal"), snippet: "{1,3}", explanation: String(localized: "das Vorige 1- bis 3-mal")),
+        .init(title: String(localized: "So wenig wie möglich"), snippet: "*?", explanation: String(localized: "„faul“ – kürzester Treffer")),
+        .init(title: String(localized: "Gefolgt von"), snippet: "(?=)", explanation: String(localized: "danach muss … folgen")),
+        .init(title: String(localized: "Nicht gefolgt von"), snippet: "(?!)", explanation: String(localized: "danach darf … nicht folgen")),
+        .init(title: String(localized: "Gleiche Gruppe nochmal"), snippet: "\\1", explanation: String(localized: "Inhalt von $1 wiederholt")),
     ]
 }
 
@@ -650,7 +650,7 @@ enum RegexWarnings {
                       replacement: String, purpose: RegexHelperSheet.Purpose) -> [String] {
         var warnings: [String] = []
         if !results.isEmpty, results.allSatisfy({ $0.matches.isEmpty }) {
-            warnings.append("Kein Name passt – Groß-/Kleinschreibung (i) oder Sonderzeichen wie . ( ) prüfen (wörtlich: \\. \\( \\))")
+            warnings.append(String(localized: "Kein Name passt – Groß-/Kleinschreibung (i) oder Sonderzeichen wie . ( ) prüfen (wörtlich: \\. \\( \\))"))
         }
         if purpose == .rename {
             let renamed = results.compactMap { $0.substituted }
@@ -658,20 +658,20 @@ enum RegexWarnings {
             var seen = Set<String>(); var duplicates = Set<String>()
             for name in renamed where !seen.insert(name.lowercased()).inserted { duplicates.insert(name) }
             if let first = duplicates.first {
-                warnings.append("Mehrere Namen würden gleich heißen, z. B. „\(first)“ – Gruppe ($1) oder Nummer ergänzen")
+                warnings.append(String(localized: "Mehrere Namen würden gleich heißen, z. B. „\(first)“ – Gruppe ($1) oder Nummer ergänzen"))
             }
             if renamed.contains(where: { $0.trimmingCharacters(in: .whitespaces).isEmpty }) {
-                warnings.append("Mindestens ein Name wäre leer")
+                warnings.append(String(localized: "Mindestens ein Name wäre leer"))
             }
             if renamed.contains(where: { $0.contains("/") || $0.contains(":") }) {
-                warnings.append("„/“ und „:“ sind in Dateinamen nicht erlaubt")
+                warnings.append(String(localized: "„/“ und „:“ sind in Dateinamen nicht erlaubt"))
             }
             let maxGroup = (replacement.matches(of: #/\$(\d)/#).compactMap { Int($0.1) }.max()) ?? 0
             if maxGroup > regex.numberOfCaptureGroups {
-                warnings.append("Die Ersetzung nutzt $\(maxGroup), das Muster hat aber nur \(regex.numberOfCaptureGroups) Gruppe(n) – Klammern ( ) setzen")
+                warnings.append(String(localized: "Die Ersetzung nutzt $\(maxGroup), das Muster hat aber nur \(regex.numberOfCaptureGroups) Gruppe(n) – Klammern ( ) setzen"))
             }
             if !results.isEmpty, changed.isEmpty, results.contains(where: { !$0.matches.isEmpty }) {
-                warnings.append("Es passt zwar, aber kein Name ändert sich – Ersetzung prüfen")
+                warnings.append(String(localized: "Es passt zwar, aber kein Name ändert sich – Ersetzung prüfen"))
             }
         }
         return warnings
@@ -689,22 +689,22 @@ struct RegexPreset: Identifiable {
     }
 
     static let search: [RegexPreset] = [
-        .init(title: "Bilder (jpg, png, heic …)", pattern: "\\.(jpe?g|png|heic|gif|tiff?)$", replacement: ""),
-        .init(title: "PDF-Dateien", pattern: "\\.pdf$", replacement: ""),
-        .init(title: "Name enthält ein Datum JJJJ-MM-TT", pattern: "\\d{4}-\\d{2}-\\d{2}", replacement: ""),
-        .init(title: "Name beginnt mit einer Zahl", pattern: "^\\d", replacement: ""),
-        .init(title: "Kopien („Kopie“, „copy“, „(1)“)", pattern: "(Kopie|copy| \\(\\d+\\))", replacement: ""),
-        .init(title: "Ohne Endung", pattern: "^[^.]+$", replacement: ""),
+        .init(title: String(localized: "Bilder (jpg, png, heic …)"), pattern: "\\.(jpe?g|png|heic|gif|tiff?)$", replacement: ""),
+        .init(title: String(localized: "PDF-Dateien"), pattern: "\\.pdf$", replacement: ""),
+        .init(title: String(localized: "Name enthält ein Datum JJJJ-MM-TT"), pattern: "\\d{4}-\\d{2}-\\d{2}", replacement: ""),
+        .init(title: String(localized: "Name beginnt mit einer Zahl"), pattern: "^\\d", replacement: ""),
+        .init(title: String(localized: "Kopien („Kopie“, „copy“, „(1)“)"), pattern: "(Kopie|copy| \\(\\d+\\))", replacement: ""),
+        .init(title: String(localized: "Ohne Endung"), pattern: "^[^.]+$", replacement: ""),
     ]
 
     static let rename: [RegexPreset] = [
-        .init(title: "IMG_1234.jpg → Foto 1234.jpg", pattern: "^IMG_(\\d+)", replacement: "Foto $1"),
-        .init(title: "Leerzeichen → Unterstrich", pattern: "\\s", replacement: "_"),
-        .init(title: "Unterstrich → Leerzeichen", pattern: "_", replacement: " "),
-        .init(title: "Datum TT.MM.JJJJ → JJJJ-MM-TT", pattern: "(\\d{2})\\.(\\d{2})\\.(\\d{4})", replacement: "$3-$2-$1"),
-        .init(title: "Zahl am Anfang entfernen", pattern: "^\\d+[\\s_-]*", replacement: ""),
-        .init(title: "„ Kopie“ / „ copy“ entfernen", pattern: "\\s(Kopie|copy)(\\s\\d+)?", replacement: ""),
-        .init(title: "Teil vor und nach „-“ tauschen", pattern: "^(.*?)\\s*-\\s*(.*?)(\\.\\w+)?$", replacement: "$2 - $1$3"),
+        .init(title: String(localized: "IMG_1234.jpg → Foto 1234.jpg"), pattern: "^IMG_(\\d+)", replacement: "Foto $1"),
+        .init(title: String(localized: "Leerzeichen → Unterstrich"), pattern: "\\s", replacement: "_"),
+        .init(title: String(localized: "Unterstrich → Leerzeichen"), pattern: "_", replacement: " "),
+        .init(title: String(localized: "Datum TT.MM.JJJJ → JJJJ-MM-TT"), pattern: "(\\d{2})\\.(\\d{2})\\.(\\d{4})", replacement: "$3-$2-$1"),
+        .init(title: String(localized: "Zahl am Anfang entfernen"), pattern: "^\\d+[\\s_-]*", replacement: ""),
+        .init(title: String(localized: "„ Kopie“ / „ copy“ entfernen"), pattern: "\\s(Kopie|copy)(\\s\\d+)?", replacement: ""),
+        .init(title: String(localized: "Teil vor und nach „-“ tauschen"), pattern: "^(.*?)\\s*-\\s*(.*?)(\\.\\w+)?$", replacement: "$2 - $1$3"),
     ]
 }
 
