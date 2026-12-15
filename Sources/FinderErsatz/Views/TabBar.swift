@@ -15,7 +15,8 @@ struct TabBar: View {
                         onActivate()
                         group.select(tab.id)
                     },
-                    close: { _ = group.close(tab.id) }
+                    close: { _ = group.close(tab.id) },
+                    canClose: group.tabs.count > 1   // der letzte Tab bleibt (Leiste steht wegen des anderen Fensters)
                 )
             }
             Button("Neuer Tab", systemImage: "plus") {
@@ -37,6 +38,7 @@ private struct TabButton: View {
     let isSelected: Bool
     let select: () -> Void
     let close: () -> Void
+    var canClose = true
     @State private var isHovering = false
 
     var body: some View {
@@ -46,7 +48,8 @@ private struct TabButton: View {
                     .font(.system(size: 9, weight: .bold))
             }
             .buttonStyle(.borderless)
-            .opacity(isHovering || isSelected ? 1 : 0)
+            .opacity(canClose && (isHovering || isSelected) ? 1 : 0)
+            .disabled(!canClose)
             .help("Tab schließen (⌘W)")
 
             Text(title)

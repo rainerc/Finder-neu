@@ -14,7 +14,7 @@ Von den beiden Dateifenstern ist immer eines **aktiv** (farbiger Rand). Menübef
 
 ## Tabs
 
-Jedes Fenster kann beliebig viele Tabs haben.
+Jedes Fenster kann beliebig viele Tabs haben. Die Tab-Leiste erscheint, sobald ein Fenster mehr als einen Tab hat – dann in beiden Fenstern, damit Titel und Listen auf gleicher Höhe bleiben.
 
 | Aufgabe | Tastenkürzel |
 |---|---|

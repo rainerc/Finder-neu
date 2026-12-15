@@ -40,6 +40,9 @@ Die Kürzel sind die Standardbelegung. Wer sie umbelegt hat, nimmt die eigenen.
 - [ ] Seitenleiste ein/aus ⌃⌘S
 - [ ] Vorschau-Spalte ⇧⌘P, Vorschaubereich unten ⌃⌘P
 - [ ] Neuer Tab ⌘T, Tab schließen ⌘W
+- [ ] Zweiter Tab in einem Fenster: beide Fenster zeigen eine Tab-Leiste, Titel auf gleicher Höhe; „Neuer Tab“ im Fensterkopf verschwindet
+- [ ] Aktionsleiste rechts: „Fenster wechseln“ / „Tab wechseln“ (bei einem Tab ausgegraut)
+- [ ] Rechtsklick auf markiertes Objekt: „Neuer Ordner“ / „Neue Datei ▸“ legen im aktuellen Ordner an
 - [ ] Ansichten ⌘1 Liste, ⌘2 Kurz, ⌘3 Miniaturen, ⌘4 Spalten, ⌘5 Galerie, ⌘6 Ordnerbaum
 - [ ] Hell- und Dunkelmodus des Systems umschalten: alles lesbar
 

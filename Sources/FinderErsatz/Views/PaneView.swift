@@ -7,6 +7,10 @@ struct PaneView: View {
     var focus: FocusState<PaneSide?>.Binding
 
     private var isActive: Bool { browser.activeSide == side }
+    /// Tab-Leiste in beiden Fenstern, sobald eines mehr als einen Tab hat
+    private var showsTabBar: Bool {
+        browser.group(side).tabs.count > 1 || browser.group(side == .left ? .right : .left).tabs.count > 1
+    }
 
     var body: some View {
         @Bindable var pane = browser.pane(side)
@@ -14,7 +18,9 @@ struct PaneView: View {
         let settings = browser.settings
 
         VStack(spacing: 0) {
-            if group.tabs.count > 1 {
+            // Tab-Leiste in beiden Fenstern, sobald eines Tabs hat – sonst stehen Titel,
+            // Pfadleiste und Spaltenköpfe links und rechts auf verschiedener Höhe.
+            if showsTabBar {
                 TabBar(group: group) { browser.activeSide = side }
                 Divider()
             }
@@ -53,7 +59,8 @@ struct PaneView: View {
                     if settings.compactLayout {
                         SlimPaneHeader(pane: pane, isActive: isActive, onActivate: { browser.activeSide = side })
                     } else {
-                        PaneHeader(pane: pane, showsNewTabButton: group.tabs.count <= 1, onNewTab: {
+                        // „Neuer Tab“ im Kopf nur ohne Tab-Leiste – sonst gibt es dafür das „+“ der Leiste
+                        PaneHeader(pane: pane, showsNewTabButton: !showsTabBar, onNewTab: {
                             browser.activeSide = side
                             browser.newTab()
                         }, onActivate: { browser.activeSide = side })

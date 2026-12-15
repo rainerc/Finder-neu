@@ -14,7 +14,7 @@ One of the two panes is always **active** (colored border). Menu commands, short
 
 ## Tabs
 
-Each pane can have any number of tabs.
+Each pane can have any number of tabs. The tab bar appears as soon as one pane has more than one tab – then in both panes, so titles and lists stay level.
 
 | Task | Shortcut |
 |---|---|
