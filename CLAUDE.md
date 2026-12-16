@@ -33,7 +33,7 @@ Kommunikation mit Rainer auf **Deutsch**. Diese Datei ist der Übergabepunkt zwi
 - `browser.pane(side)` / `activePane` liefern immer den aktiven Tab der Seite
 - Neue Menübefehle: Fall in `ShortcutAction` ergänzen (Titel, Standardkürzel) und in `BrowserCommands` per `item(.fall) { … }` einhängen – dann sind sie automatisch in den Einstellungen umbelegbar
 - Neue Dateiaktionen, die etwas verändern, mit `recordUndo(...)` widerrufbar machen
-- Neue Funktionen in der Hilfe beschreiben (`Support/Help/de` und `en`, passendes Thema oder neue Datei mit gleicher id in beiden Sprachen; Kürzel als `{{key:aktion}}`), neue `ShortcutAction` in `HelpCenter.shortcutGroups` einordnen
+- Neue Funktionen in der Hilfe beschreiben (`Support/Help/de` und `en`, passendes Thema oder neue Datei mit gleicher id in beiden Sprachen; Kürzel als `{{key:aktion}}`), neue `ShortcutAction` in `HelpCenter.shortcutGroups` einordnen. Neues Hilfethema → Anzahl auf der Website mitziehen (`website/public/index.html` und `de/index.html`, je zwei Stellen „24 Themen“/„24 topics“; zählt die direkte Version, die Store-Version blendet „Befehlszeile“ aus)
 - Während einer Suche ersetzt `PaneState.items` den Ordnerinhalt durch die Treffer (`activeSearch != nil`)
 
 ## Stand
