@@ -5,6 +5,7 @@ Aufruf:
   python3 -I scripts/web-statistik.py            holt fehlende Tage, schreibt die Auswertung
   python3 -I scripts/web-statistik.py --alles    holt alle 31 Tage neu (nach Änderungen an den Abfragen)
   python3 -I scripts/web-statistik.py --pruefen  zeigt nur Zonen, Grenzen und verfügbare Felder
+  python3 -I scripts/web-statistik.py --seite    erzeugt nur die Statistikseite aus den abgelegten Tagen
 
 Token: Schlüsselbund, Dienst „cloudflare-statistik“ (nur lesen: Zone → Analytics → Read
 und Zone → Zone → Read, für twinpanes.com und twinpanes.de). Er wird nie ausgegeben.
@@ -13,7 +14,8 @@ Cloudflare hält die Einzeldaten nur rund 31 Tage. Das Skript legt deshalb jeden
 als JSON in ~/Library/Application Support/twinpanes-statistik/tage/ ab, so wächst der
 Verlauf über die 31 Tage hinaus. Tage zählen in UTC. Keine IP-Adressen, nur Summen.
 
-Ausgabe: build/statistik/daten.json, verlauf.csv und ranglisten.csv (für die Statistikseite).
+Ausgabe: build/statistik/daten.json, verlauf.csv und ranglisten.csv, dazu die Statistikseite
+statistik.html neben der Ablage und in iCloud Drive (TwinPanes-Statistik/, fürs iPhone).
 """
 import datetime as dt, json, os, subprocess, sys, urllib.request, urllib.error
 from pathlib import Path
@@ -193,8 +195,202 @@ def auswerten(tage):
             "bots": top(bots, 10), "fehler404": top(fehler, 10)}
 
 
+# ---------- Statistikseite (HTML) ----------
+
+# Eigenständige Seite ohne JavaScript und ohne externe Dateien: läuft im Browser und in der
+# Vorschau der Dateien-App auf iPhone/iPad (die führt kein JavaScript aus).
+SEITE_LOKAL = ABLAGE.parent / "statistik.html"
+SEITE_ICLOUD = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs/TwinPanes-Statistik/statistik.html"
+DIAGRAMM_TAGE = 60
+
+KENNZAHLEN = [  # Feld, Titel, Erklärung, Farbe
+    ("seitenaufrufe", "Seitenaufrufe", "Seiten, von Browsern abgerufen, ohne Bots", "var(--s1)"),
+    ("besuche", "Besuche", "Laut Cloudflare: Aufrufe von außerhalb der Seite", "var(--s1)"),
+    ("downloads", "Downloads", "Vollständige DMG-Abrufe, ohne eigene Prüfungen", "var(--s2)"),
+    ("appcast", "Update-Abfragen", "Sparkle fragt den Appcast ab (App läuft bei Testern)", "var(--s2)"),
+    ("bots", "Bots", "Bekannte Crawler (Suchmaschinen, KI, SEO)", "var(--grau)"),
+    ("skripte", "Skripte", "Seitenabrufe ohne Browserkennung", "var(--grau)"),
+]
+RANGLISTEN = [
+    ("seiten", "Seiten", "Aufrufe"), ("downloads", "Downloads", "Abrufe"),
+    ("laender", "Länder", "Besuche"), ("systeme", "Systeme", "Besuche"),
+    ("browser", "Browser", "Besuche"), ("bots", "Bots", "Anfragen"),
+    ("fehler404", "Nicht gefunden (404)", "Anfragen"),
+]
+
+
+def _esc(s):
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def _zahl(n):
+    return f"{n:,}".replace(",", ".")
+
+
+def _datum(iso, jahr=False):
+    d = dt.date.fromisoformat(iso)
+    return f"{d.day}.{d.month}.{d.year}" if jahr else f"{d.day}.{d.month}."
+
+
+def _skala(maximum):
+    """Obergrenze und Schritt für 2–4 Hilfslinien mit runden Werten."""
+    if maximum <= 0:
+        return 1, 1
+    for schritt in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000):
+        if maximum / schritt <= 4:
+            break
+    obergrenze = -(-maximum // schritt) * schritt
+    return obergrenze, schritt
+
+
+def _diagramm(tage, feld, titel, erklaerung, farbe):
+    werte = [z[feld] for z in tage]
+    obergrenze, schritt = _skala(max(werte, default=0))
+    linien = "".join(f'<div class="linie" style="bottom:{w / obergrenze * 100:.2f}%"><span>{_zahl(w)}</span></div>'
+                     for w in range(0, obergrenze + 1, schritt))
+    balken = "".join(
+        f'<div class="spalte" title="{_datum(z["datum"])}: {_zahl(z[feld])}">'
+        f'<div class="balken" style="height:{z[feld] / obergrenze * 100:.2f}%;background:{farbe}"></div></div>'
+        for z in tage)
+    n = len(tage)
+    marken = sorted({0, n - 1, *range(n - 1, -1, -7)}) if n else []
+    achse = "".join(f'<span style="left:{(i + 0.5) / n * 100:.2f}%">{_datum(tage[i]["datum"])}</span>'
+                    for i in marken if i == 0 or i == n - 1 or (i >= 3 and n - 1 - i >= 3))
+    letzte7, vorige7 = sum(werte[-7:]), sum(werte[-14:-7])
+    if vorige7:
+        diff = (letzte7 - vorige7) / vorige7 * 100
+        trend = f'{"+" if diff >= 0 else "−"}{abs(diff):.0f} % gegenüber den 7 Tagen davor'
+    else:
+        trend = "keine Vergleichswerte"
+    return f"""<section class="karte">
+<h3>{titel}</h3>
+<p class="gross">{_zahl(letzte7)} <small>in 7 Tagen</small></p>
+<p class="klein">{trend} · {_zahl(sum(werte))} in {n} Tagen</p>
+<div class="plot" role="img" aria-label="{titel} je Tag, höchstens {_zahl(max(werte, default=0))}">{linien}<div class="balkenreihe">{balken}</div></div>
+<div class="achse">{achse}</div>
+<p class="klein">{erklaerung}</p>
+</section>"""
+
+
+def _rangliste(eintraege, titel, einheit):
+    if not eintraege:
+        return f'<section class="karte"><h3>{titel}</h3><p class="klein">Noch keine Einträge.</p></section>'
+    hoechst = eintraege[0][1] or 1
+    zeilen = "".join(
+        f'<tr><td class="name" title="{_esc(name)}">{_esc(name)}</td>'
+        f'<td class="mass"><div style="width:{wert / hoechst * 100:.1f}%"></div></td>'
+        f'<td class="zahl">{_zahl(wert)}</td></tr>' for name, wert in eintraege)
+    return f"""<section class="karte">
+<h3>{titel}</h3>
+<table class="rang"><thead><tr><th>Name</th><th></th><th class="zahl">{einheit}</th></tr></thead>
+<tbody>{zeilen}</tbody></table>
+</section>"""
+
+
+def seite_html(erg):
+    verlauf = erg["verlauf"]
+    # Leere Tage am Anfang (vor dem Start der Website) weglassen
+    beginn = next((i for i, z in enumerate(verlauf) if z["anfragen"]), len(verlauf))
+    tage = verlauf[beginn:]
+    diagrammtage = tage[-DIAGRAMM_TAGE:]
+    stand = dt.datetime.fromisoformat(erg["stand"])
+    if tage:
+        zeitraum = f"{_datum(tage[0]['datum'], True)} bis {_datum(tage[-1]['datum'], True)}"
+        hinweis = (f"Diagramme: die letzten {len(diagrammtage)} Tage. " if len(tage) > len(diagrammtage) else "")
+    else:
+        zeitraum, hinweis = "noch keine Daten", ""
+    diagramme = "".join(_diagramm(diagrammtage, *k) for k in KENNZAHLEN)
+    ranglisten = "".join(_rangliste(erg[k], t, e) for k, t, e in RANGLISTEN)
+    spalten = [("datum", "Tag")] + [(k[0], k[1]) for k in KENNZAHLEN] + [("anfragen", "Anfragen")]
+    tabelle = "".join(
+        "<tr>" + "".join(f'<td{"" if k == "datum" else " class=zahl"}>'
+                         f'{_datum(z[k], True) if k == "datum" else _zahl(z[k])}</td>' for k, _ in spalten) + "</tr>"
+        for z in reversed(tage))
+    kopf = "".join(f'<th{"" if k == "datum" else " class=zahl"}>{t}</th>' for k, t in spalten)
+    return f"""<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TwinPanes Website-Statistik</title>
+<style>
+:root {{ color-scheme: light dark; --flaeche:#fff; --hinter:#f5f5f4; --text:#191919; --text2:#666;
+  --raster:#e4e4e2; --s1:#257de0; --s2:#f47230; --grau:#9a9a96; --rand:#e4e4e2; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --flaeche:#1f1f1f; --hinter:#141414; --text:#efefef; --text2:#9c9c9c;
+  --raster:#333; --s1:#338ced; --s2:#e76624; --grau:#77776f; --rand:#333; }} }}
+* {{ box-sizing:border-box }}
+body {{ margin:0; padding:16px; background:var(--hinter); color:var(--text);
+  font:15px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }}
+main {{ max-width:1100px; margin:0 auto }}
+h1 {{ font-size:22px; margin:4px 0 2px }} h2 {{ font-size:17px; margin:28px 0 10px }}
+h3 {{ font-size:14px; margin:0 0 4px; color:var(--text2); font-weight:600 }}
+.unter {{ color:var(--text2); margin:0 0 8px; font-size:13px }}
+.raster {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px }}
+.karte {{ background:var(--flaeche); border:1px solid var(--rand); border-radius:12px; padding:14px 16px; min-width:0 }}
+.gross {{ font-size:26px; font-weight:650; margin:0; font-variant-numeric:tabular-nums }}
+.gross small {{ font-size:13px; font-weight:400; color:var(--text2) }}
+.klein {{ font-size:12px; color:var(--text2); margin:2px 0 0 }}
+.plot {{ position:relative; height:130px; margin:14px 0 0 34px }}
+.linie {{ position:absolute; left:0; right:0; border-top:1px solid var(--raster) }}
+.linie span {{ position:absolute; right:100%; margin-right:6px; transform:translateY(-50%);
+  font-size:11px; color:var(--text2); font-variant-numeric:tabular-nums }}
+.balkenreihe {{ position:absolute; inset:0; display:flex; align-items:flex-end; gap:2px }}
+.spalte {{ flex:1; height:100%; display:flex; align-items:flex-end; min-width:0 }}
+.spalte:hover {{ background:var(--raster) }}
+.balken {{ width:100%; border-radius:3px 3px 0 0; min-height:0 }}
+.achse {{ position:relative; height:18px; margin:4px 0 0 34px; font-size:11px; color:var(--text2) }}
+.achse span {{ position:absolute; transform:translateX(-50%); white-space:nowrap }}
+.achse span:first-child {{ transform:none }} .achse span:last-child {{ transform:translateX(-100%) }}
+table {{ width:100%; border-collapse:collapse; font-size:13px }}
+th {{ text-align:left; font-weight:600; color:var(--text2); font-size:12px; padding:4px 6px; border-bottom:1px solid var(--rand) }}
+td {{ padding:4px 6px; border-bottom:1px solid var(--raster) }}
+.zahl {{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }}
+.rang .name {{ max-width:0; width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }}
+.rang .mass {{ width:40% }} .rang .mass div {{ height:8px; border-radius:4px; background:var(--s1) }}
+.tagtabelle {{ overflow-x:auto }}
+details summary {{ cursor:pointer; font-weight:600; margin:28px 0 10px; font-size:17px }}
+footer {{ color:var(--text2); font-size:12px; margin:28px 0 8px }}
+@media (max-width:500px) {{ body {{ padding:10px }} .raster {{ grid-template-columns:1fr }} }}
+</style></head>
+<body><main>
+<h1>TwinPanes Website-Statistik</h1>
+<p class="unter">twinpanes.com und twinpanes.de · {zeitraum} · Stand {stand:%d.%m.%Y, %H:%M} Uhr</p>
+<p class="unter">Tage zählen in UTC, der heutige Tag ist noch unvollständig. {hinweis}</p>
+<h2>Verlauf</h2>
+<div class="raster">{diagramme}</div>
+<h2>Ranglisten (ganzer Zeitraum)</h2>
+<div class="raster">{ranglisten}</div>
+<details><summary>Alle Tage als Tabelle</summary>
+<div class="karte tagtabelle"><table><thead><tr>{kopf}</tr></thead><tbody>{tabelle}</tbody></table></div>
+</details>
+<footer>Quelle: Cloudflare Analytics, täglich abgerufen von scripts/web-statistik.py (launchd, 10:30). Keine IP-Adressen, nur Summen.</footer>
+</main></body></html>
+"""
+
+
+def seite_schreiben(erg):
+    html = seite_html(erg)
+    ziele = [SEITE_LOKAL]
+    if SEITE_ICLOUD.parent.parent.is_dir():  # iCloud Drive vorhanden
+        ziele.append(SEITE_ICLOUD)
+    geschrieben = []
+    for ziel in ziele:
+        try:
+            ziel.parent.mkdir(parents=True, exist_ok=True)
+            tmp = ziel.with_name(".statistik.tmp.html")
+            tmp.write_text(html, encoding="utf-8")
+            os.replace(tmp, ziel)
+            geschrieben.append(str(ziel))
+        except OSError as e:
+            print(f"Statistikseite nicht geschrieben nach {ziel}: {e}", file=sys.stderr)
+    return geschrieben
+
+
 def main():
     global TOKEN
+    if "--seite" in sys.argv:  # nur die Seite aus den abgelegten Tagen neu erzeugen, ohne Cloudflare
+        tage = {p.stem: json.loads(p.read_text()) for p in ABLAGE.glob("*.json")}
+        print("Statistikseite →", ", ".join(seite_schreiben(auswerten(tage))))
+        return
     TOKEN = token()
     ids = zonen()
     lim = {name: grenzen(z) for name, z in ids.items()}
@@ -239,7 +435,9 @@ def main():
         for liste in ("seiten", "downloads", "laender", "systeme", "browser", "bots", "fehler404"):
             for i, (name, wert) in enumerate(erg[liste], 1):
                 w.writerow([liste, i, name, wert])
-    print(f"{dt.datetime.now():%Y-%m-%d %H:%M}: {neu} Tage geholt, {len(tage)} Tage im Verlauf → {AUSGABE}")
+    seiten = seite_schreiben(erg)
+    print(f"{dt.datetime.now():%Y-%m-%d %H:%M}: {neu} Tage geholt, {len(tage)} Tage im Verlauf → {AUSGABE}; "
+          f"Seite → {', '.join(seiten) or 'nicht geschrieben'}")
 
 
 if __name__ == "__main__":
