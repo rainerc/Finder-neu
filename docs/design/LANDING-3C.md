@@ -38,7 +38,7 @@ Stand 14.12.2026. Entstanden in Claude Design (Projekt „TwinPanes Logo-Design�
 - Dateien in `docs/design/logo/` und `website/public/brand/`: `logo-for-mac-hell.svg`, `-dunkel.svg` (waagerecht), `logo-for-mac-gestapelt-hell.svg`, `-dunkel.svg` (Icon oben, alles mittig). Schrift als Pfade, keine Abhängigkeiten.
 - Erzeugt mit `docs/design/logo/make-logo.py` (fonttools, brotli, uharfbuzz in eigener venv; Aufruf steht im Skript). Bei Änderungen an Icon oder Wortmarke neu laufen lassen.
 - Kleinste Größe waagerecht etwa 56 px Höhe; darunter (z. B. Signatur-Logo, Favicon) Icon + Wortmarke ohne Zeile.
-- Eingesetzt im Kopf beider Startseiten (16.12.2026, 52 px hoch); unter 1000 px Breite zeigt der Kopf weiter Icon + Wortmarke ohne Zeile. Signatur, OG-Bild und Fußzeile unverändert.
+- Eingesetzt im Kopf beider Startseiten (16.12.2026, 52 px hoch; hochgeladen, Version 6e7d437b); unter 1000 px Breite zeigt der Kopf weiter Icon + Wortmarke ohne Zeile. Signatur, OG-Bild und Fußzeile unverändert.
 
 ## Landing Page
 
