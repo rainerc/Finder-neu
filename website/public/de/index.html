@@ -158,6 +158,9 @@ section[id]{scroll-margin-top:96px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;margin-right:auto}
 .brand img{width:36px;height:36px;display:block}
 .brand img.wordmark{width:auto;height:38px}
+/* Kopf: Logo „TwinPanes for Mac“ (brand/logo-for-mac-hell.svg); unter 1000 px wäre die Leiste zu voll und „for Mac“ zu klein → Icon + Wortmarke */
+.brand img.formac{width:auto;height:52px}.brand .schmal{display:none;align-items:center;gap:10px}
+@media(max-width:1000px){.brand img.formac{display:none}.brand .schmal{display:flex}}
 .topnav a.l{font-size:14px;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:99px}
 .topnav a.l:hover{background:rgba(255,255,255,.6);opacity:1}
 .topnav a.lang{display:inline-flex;align-items:center;padding:6px 10px}
@@ -354,7 +357,7 @@ html{scroll-behavior:smooth}
 /* Schmale Fenster */
 @media(min-width:900px){.hl.flip .hl-pic{order:-1}}
 @media(max-width:900px){.side{display:none}}
-@media(max-width:780px){.topnav a.l{display:none}.menubtn{display:grid}.brand{gap:10px}.brand img{width:28px;height:28px}.brand img.wordmark{height:29px}.topnav{gap:6px}.topnav a.lang{padding:6px 4px}
+@media(max-width:780px){.topnav a.l{display:none}.menubtn{display:grid}.brand{gap:10px}.brand img{width:28px;height:28px}.brand img.wordmark{height:29px}.brand img.formac{display:none}.brand .schmal{display:flex}.topnav{gap:6px}.topnav a.lang{padding:6px 4px}
  .topnav.open{border-radius:26px;background:rgba(255,255,255,.88)}
  .topnav.open a.l{display:block;order:10;flex-basis:100%;font-size:17px;padding:12px 14px;border-radius:14px}
  .topnav.open a.l[href="#highlights"]{margin-top:6px;border-top:1px solid rgba(32,30,29,.08);border-radius:0 0 14px 14px}
@@ -375,7 +378,7 @@ html{scroll-behavior:smooth}
 
 <div class="navbar" id="navbar">
  <nav class="topnav wrap glass" id="hauptnav" aria-label="Hauptnavigation">
-  <a class="brand" href="#top"><img src="../icon-d.svg" alt="" width="36" height="36"><img class="wordmark" src="../brand/wordmark-3c-hell.svg" alt="TwinPanes" width="177" height="38"></a>
+  <a class="brand" href="#top"><img class="formac" src="../brand/logo-for-mac-hell.svg?v=1" alt="TwinPanes for Mac" width="281" height="52"><span class="schmal"><img src="../icon-d.svg" alt="" width="36" height="36"><img class="wordmark" src="../brand/wordmark-3c-hell.svg" alt="TwinPanes" width="177" height="38"></span></a>
   <a class="l" href="#highlights">Highlights</a>
   <a class="l" href="#werkzeuge">Werkzeuge</a>
   <a class="l" href="#nativ">Für den Mac gebaut</a>
