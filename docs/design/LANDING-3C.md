@@ -32,6 +32,14 @@ Stand 14.12.2026. Entstanden in Claude Design (Projekt „TwinPanes Logo-Design�
 - Mit Icon davor (Icon-Höhe ≈ 1,6 × Versalhöhe, Abstand ≈ 0,45 × Schriftgröße), wie in der Logo-Übersicht des Designprojekts.
 - In den SVGs ist die Schrift als Pfad gespeichert, sie braucht keine installierte Archivo. Für Fließtext und Überschriften der Website weiter die echte Schrift verwenden.
 
+## Logo „TwinPanes for Mac“
+
+- Rainers Wahl (16.12.2026, Variante A aus dem Entwurf https://claude.ai/artifact/BmfMHtsWpUMrajGc41Yq97): Icon D + Wortmarke 3c, darunter linksbündig unter dem „T“ die Zeile „for Mac“, Archivo 600, Grau #5f5b5a (hell) bzw. #bdb7b5 (dunkel). Eine Fassung für beide Sprachen; „Made for Mac“ bewusst nicht (erinnert an Apples Lizenzsiegel).
+- Dateien in `docs/design/logo/` und `website/public/brand/`: `logo-for-mac-hell.svg`, `-dunkel.svg` (waagerecht), `logo-for-mac-gestapelt-hell.svg`, `-dunkel.svg` (Icon oben, alles mittig). Schrift als Pfade, keine Abhängigkeiten.
+- Erzeugt mit `docs/design/logo/make-logo.py` (fonttools, brotli, uharfbuzz in eigener venv; Aufruf steht im Skript). Bei Änderungen an Icon oder Wortmarke neu laufen lassen.
+- Kleinste Größe waagerecht etwa 56 px Höhe; darunter (z. B. Signatur-Logo, Favicon) Icon + Wortmarke ohne Zeile.
+- Noch nirgends eingesetzt (Website-Kopf, Signatur, OG-Bild unverändert).
+
 ## Landing Page
 
 Grundlage ist `website/public/de/index.html`. **Texte, Reihenfolge, Preise und Links sind unverändert**, nur die Gestaltung ist neu.
