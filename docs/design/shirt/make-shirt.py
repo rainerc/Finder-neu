@@ -48,6 +48,15 @@ svg = re.sub(r'<rect width="256" height="256" rx="57" fill="url\(#tpsd-bg\)"/>',
 svg = re.sub(r'\s*filter="url\(#tpsd-sh\)"', "", svg)
 svg = svg.replace("url(#tpsd-ink)", "#5f5958").replace("url(#tpsd-cor)", "#f44a2c")
 assert "url(#" not in svg, "Verlauf oder Filter übrig"
+# Spreadshirt liest verschachtelte <svg> nicht (Icon rutschte auf die Wortmarke): flach als <g transform>
+svg = re.sub(r"<defs>.*?</defs>", "", svg, count=1, flags=re.S)
+innen = re.search(r'<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="[\d.]+" viewBox="0 0 (\d+) \d+">', svg)
+assert innen, "Icon-SVG nicht gefunden"
+ix, iy, ib, vb = (float(v) for v in innen.groups())
+svg = svg.replace(innen.group(0), f'<g transform="translate({ix} {iy}) scale({ib / vb:g})">', 1)
+erstes_ende = svg.index("</svg>")
+svg = svg[:erstes_ende] + "</g>" + svg[erstes_ende + 6:]
+assert svg.count("<svg") == 1
 b, h = 482.5, 283.3
 hoehe_mm = DRUCKBREITE_VORNE * h / b
 svg = re.sub(r'width="482.5" height="283.3"', f'width="{DRUCKBREITE_VORNE}mm" height="{hoehe_mm:.1f}mm"', svg, count=1)
