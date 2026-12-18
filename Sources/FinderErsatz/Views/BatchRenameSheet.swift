@@ -47,10 +47,19 @@ struct BatchRenameSheet: View {
     @State private var regexReplacement = ""
     @State private var regexCaseSensitive = false
     @State private var regexHelperTab: RegexHelperSheet.Tab?
+    @State private var savingTemplate = false
+    @State private var templateToRename: RegexRenameTemplate?
+    @State private var templateToDelete: RegexRenameTemplate?
+    @State private var templateName = ""
+
+    private static let lastModeKey = "batchRename.mode"
+    private let regexStore = RegexRenameStore.shared
 
     init(request: BatchRenameRequest) {
         self.request = request
-        _mode = State(initialValue: request.startWithRegex ? .regex : .replace)
+        // Zuletzt benutzte Art, damit z. B. Regex ohne Umweg wieder offen ist
+        let last = UserDefaults.standard.string(forKey: Self.lastModeKey).flatMap(Mode.init(rawValue:))
+        _mode = State(initialValue: last ?? .replace)
     }
 
     var body: some View {
@@ -72,6 +81,7 @@ struct BatchRenameSheet: View {
                     TextField("Ersetzen durch", text: $replacement)
                     Toggle("Groß-/Kleinschreibung beachten", isOn: $caseSensitive)
                 case .regex:
+                    LabeledContent("Vorlagen") { regexTemplatesMenu }
                     TextField("Muster", text: $regexPattern)
                         .font(.body.monospaced())
                     TextField("Ersetzen durch ($1, $2 …)", text: $regexReplacement)
@@ -144,6 +154,8 @@ struct BatchRenameSheet: View {
                 Button("Abbrechen", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button("Umbenennen") {
+                    UserDefaults.standard.set(mode.rawValue, forKey: Self.lastModeKey)
+                    if mode == .regex { regexStore.remember(currentRule) }
                     browser.applyBatchRename(zip(request.items, preview).map { (url: $0.0.url, newName: $0.1) })
                     dismiss()
                 }
@@ -162,6 +174,93 @@ struct BatchRenameSheet: View {
                 regexCaseSensitive = caseSensitive
             }
         }
+        .alert("Als Vorlage sichern", isPresented: $savingTemplate) {
+            TextField("Name der Vorlage", text: $templateName)
+            Button("Sichern") { regexStore.addTemplate(name: templateName, rule: currentRule) }
+            Button("Abbrechen", role: .cancel) {}
+        }
+        .alert("Vorlage umbenennen", isPresented: isPresent($templateToRename), presenting: templateToRename) { template in
+            TextField("Name der Vorlage", text: $templateName)
+            Button("Umbenennen") { regexStore.renameTemplate(template.id, to: templateName) }
+            Button("Abbrechen", role: .cancel) {}
+        }
+        .alert("Vorlage löschen?", isPresented: isPresent($templateToDelete), presenting: templateToDelete) { template in
+            Button("Löschen", role: .destructive) { regexStore.removeTemplate(template.id) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { template in
+            Text(verbatim: template.name)
+        }
+    }
+
+    // MARK: Regex-Vorlagen und Verlauf
+
+    private var currentRule: RegexRenameRule {
+        RegexRenameRule(pattern: regexPattern, replacement: regexReplacement,
+                        caseSensitive: regexCaseSensitive, keepExtension: keepExtension)
+    }
+
+    private func use(_ rule: RegexRenameRule) {
+        regexPattern = rule.pattern
+        regexReplacement = rule.replacement
+        regexCaseSensitive = rule.caseSensitive
+        keepExtension = rule.keepExtension
+    }
+
+    private func isPresent(_ template: Binding<RegexRenameTemplate?>) -> Binding<Bool> {
+        Binding(get: { template.wrappedValue != nil }, set: { if !$0 { template.wrappedValue = nil } })
+    }
+
+    private var regexTemplatesMenu: some View {
+        Menu("Auswählen") {
+            if !regexStore.history.isEmpty {
+                Section("Zuletzt verwendete Muster") {
+                    ForEach(regexStore.history, id: \.self) { rule in
+                        Button(rule.summary) { use(rule) }
+                    }
+                }
+            }
+            if !regexStore.templates.isEmpty {
+                Section("Eigene Vorlagen") {
+                    ForEach(regexStore.templates) { template in
+                        Button(template.name) { use(template.rule) }
+                    }
+                }
+            }
+            Section("Mitgelieferte Vorlagen") {
+                ForEach(RegexPreset.rename) { preset in
+                    Button(preset.title) {
+                        use(RegexRenameRule(pattern: preset.pattern, replacement: preset.replacement,
+                                            caseSensitive: false, keepExtension: true))
+                    }
+                }
+            }
+            Divider()
+            Button("Als Vorlage sichern …") {
+                templateName = ""
+                savingTemplate = true
+            }
+            .disabled(compiledRegex == nil)
+            if !regexStore.templates.isEmpty {
+                Menu("Vorlage umbenennen") {
+                    ForEach(regexStore.templates) { template in
+                        Button(template.name) {
+                            templateName = template.name
+                            templateToRename = template
+                        }
+                    }
+                }
+                Menu("Vorlage löschen") {
+                    ForEach(regexStore.templates) { template in
+                        Button(template.name) { templateToDelete = template }
+                    }
+                }
+            }
+            if !regexStore.history.isEmpty {
+                Button("Verlauf leeren") { regexStore.clearHistory() }
+            }
+        }
+        .fixedSize()
+        .help("Zuletzt verwendete Muster, eigene und mitgelieferte Vorlagen")
     }
 
     // MARK: Namen berechnen

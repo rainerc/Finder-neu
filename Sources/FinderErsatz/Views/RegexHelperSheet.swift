@@ -274,6 +274,17 @@ struct RegexHelperSheet: View {
                         TextField("Suchen, z. B. Zahl, Datum, Gruppe …", text: $referenceFilter)
                             .textFieldStyle(.roundedBorder)
                         Menu("Vorlagen") {
+                            if purpose == .rename, !RegexRenameStore.shared.templates.isEmpty {
+                                Section("Eigene Vorlagen") {
+                                    ForEach(RegexRenameStore.shared.templates) { template in
+                                        Button(template.name) {
+                                            pattern = template.rule.pattern
+                                            replacement = template.rule.replacement
+                                            caseSensitive = template.rule.caseSensitive
+                                        }
+                                    }
+                                }
+                            }
                             ForEach(RegexPreset.all(for: purpose)) { preset in
                                 Button(preset.title) {
                                     pattern = preset.pattern

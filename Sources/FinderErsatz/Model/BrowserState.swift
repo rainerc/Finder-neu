@@ -9,8 +9,6 @@ enum PaneSide: Hashable { case left, right }
 struct BatchRenameRequest: Identifiable {
     let id = UUID()
     let items: [FileItem]
-    /// Direkt im Regex-Modus öffnen (aus dem einfachen Umbenennen-Dialog oder Kontextmenü).
-    var startWithRegex = false
 }
 
 /// „Dateien nach Inhalt vergleichen“
@@ -974,13 +972,13 @@ final class BrowserState {
 
     // MARK: Stapel-Umbenennen
 
-    func beginBatchRename(regex: Bool = false) {
+    func beginBatchRename() {
         activePane.rememberSelection()
         let selected = activePane.selectedItems
         guard !selected.isEmpty else { NSSound.beep(); return }
         renameTarget = nil
         freshlyCreatedURL = nil
-        batchRenameRequest = BatchRenameRequest(items: selected, startWithRegex: regex)
+        batchRenameRequest = BatchRenameRequest(items: selected)
     }
 
     /// Benennt mehrere Objekte um. Zuerst auf vorläufige Namen, damit sich Ziel- und Quellnamen nicht in die Quere kommen

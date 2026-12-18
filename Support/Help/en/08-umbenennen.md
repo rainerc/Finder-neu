@@ -1,7 +1,7 @@
 # Renaming
 @symbol: character.cursor.ibeam
 @section: Files
-@keywords: F2, rename, insert date, multiple, batch, text editor, regex, numbering
+@keywords: F2, rename, insert date, multiple, batch, text editor, regex, numbering, templates, history
 
 ## One item
 
@@ -10,10 +10,10 @@
 
 ## Several at once
 
-With several items selected, the same **Rename** command ({{key:rename}}) opens **Rename Multiple** with a live preview:
+With several items selected, the same **Rename** command ({{key:rename}}) opens **Rename Multiple** with a live preview. It opens in the mode you used last:
 
 - **Replace text**: find and replace
-- **Regex**: regular expressions with `$1`, `$2` … in the replacement – with the [Regex Assistant](help:regex)
+- **Regex**: regular expressions with `$1`, `$2` … in the replacement – with the [Regex Assistant](help:regex). The **Templates** menu offers your last 15 patterns, your own templates (“Save as Template …”) and built-in examples.
 - **Add text**: before or after the name
 - **Format**: new name with a running number
 - **Date**: modification, creation or today's date before or after the name

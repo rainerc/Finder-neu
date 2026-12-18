@@ -625,7 +625,6 @@
 "Quick Look des Systems" = "System Quick Look";
 "Umbenennen …" = "Rename …";
 "%lld Objekte umbenennen …" = "Rename %lld Items …";
-"Umbenennen mit Regex …" = "Rename with Regex …";
 "„%@“ kopieren" = "Copy “%@”";
 "%lld Objekte kopieren" = "Copy %lld Items";
 "„%@“ als Pfadname kopieren" = "Copy “%@” as Pathname";
@@ -1640,3 +1639,14 @@ The password is saved in the keychain.";
 "TwinPanes-Blog" = "TwinPanes Blog";
 "TwinPanes-Forum" = "TwinPanes Forum";
 "Versionsverlauf" = "Version History";
+/* Vorlagen und Verlauf fürs Umbenennen mit Regex */
+"Als Vorlage sichern …" = "Save as Template …";
+"Vorlage umbenennen" = "Rename Template";
+"Vorlage löschen" = "Delete Template";
+"Vorlage löschen?" = "Delete template?";
+"Name der Vorlage" = "Template name";
+"Zuletzt verwendete Muster" = "Recently Used Patterns";
+"Eigene Vorlagen" = "My Templates";
+"Mitgelieferte Vorlagen" = "Built-in Templates";
+"Verlauf leeren" = "Clear History";
+"Zuletzt verwendete Muster, eigene und mitgelieferte Vorlagen" = "Recently used patterns, your own and built-in templates";

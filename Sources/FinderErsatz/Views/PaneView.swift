@@ -403,10 +403,6 @@ struct PaneView: View {
             browser.beginRename()
         })
         entries += [
-            .action(String(localized: "Umbenennen mit Regex …")) {
-                activate(pane, ids)
-                browser.beginBatchRename(regex: true)
-            },
             .action(String(localized: "Im Texteditor umbenennen …")) {
                 activate(pane, ids)
                 browser.showRenameEditor()

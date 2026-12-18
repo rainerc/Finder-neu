@@ -1,7 +1,7 @@
 # Umbenennen
 @symbol: character.cursor.ibeam
 @section: Dateien
-@keywords: F2, umbenennen, Datum einfügen, mehrere, Stapel, Batch, Texteditor, Regex, Nummerieren
+@keywords: F2, umbenennen, Datum einfügen, mehrere, Stapel, Batch, Texteditor, Regex, Nummerieren, Vorlagen, Verlauf
 
 ## Ein Objekt
 
@@ -10,10 +10,10 @@
 
 ## Mehrere auf einmal
 
-Sind mehrere Objekte ausgewählt, öffnet derselbe Befehl **Umbenennen** ({{key:rename}}) den Dialog **Mehrere umbenennen** mit Live-Vorschau:
+Sind mehrere Objekte ausgewählt, öffnet derselbe Befehl **Umbenennen** ({{key:rename}}) den Dialog **Mehrere umbenennen** mit Live-Vorschau. Er öffnet sich mit der zuletzt benutzten Art:
 
 - **Ersetzen**: Text suchen und ersetzen
-- **Regex**: reguläre Ausdrücke mit `$1`, `$2` … in der Ersetzung – mit [Regex-Assistent](help:regex)
+- **Regex**: reguläre Ausdrücke mit `$1`, `$2` … in der Ersetzung – mit [Regex-Assistent](help:regex). Das Menü **Vorlagen** bietet die letzten 15 Muster, deine eigenen Vorlagen („Als Vorlage sichern …“) und mitgelieferte Beispiele an.
 - **Hinzufügen**: Text vor oder nach dem Namen
 - **Formatieren**: neuer Name mit fortlaufender Nummer
 - **Datum**: Änderungs-, Erstellungs- oder heutiges Datum davor oder dahinter
