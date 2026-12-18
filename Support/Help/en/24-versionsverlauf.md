@@ -3,7 +3,7 @@
 @section: Settings and Help
 @keywords: version, release notes, what's new, new, changes, build, beta, update, history, changelog
 
-**TwinPanes → About TwinPanes** shows which version you have. Get new versions with {{key:checkForUpdates}}.
+**TwinPanes → About TwinPanes** shows which version you have. Get new versions with **TwinPanes → Check for Updates …**.
 
 ## 1.0 Beta 1 – build 269 (15 December 2026)
 
@@ -41,7 +41,7 @@
 ## 1.0 Beta 1 – build 176 (13 December 2026)
 
 - **First beta.** It runs until 31 March 2027 and needs no licence.
-- **Automatic updates:** {{key:checkForUpdates}}, Settings → Updates.
+- **Automatic updates:** TwinPanes → Check for Updates …; choose whether TwinPanes checks by itself in Settings → Updates.
 - **Send Feedback …** in the Help menu opens a pre-filled mail.
 - **Network shares** (e.g. FRITZ!Box): if the destination rejects metadata, TwinPanes copies the content only; on drives without a Trash it offers to delete immediately.
 

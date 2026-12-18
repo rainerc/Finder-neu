@@ -3,7 +3,7 @@
 @section: Einstellungen und Hilfe
 @keywords: Version, Versionshinweise, Neuigkeiten, neu, Änderungen, Build, Beta, Update, Verlauf, Changelog
 
-Welche Fassung du hast, zeigt **TwinPanes → Über TwinPanes**. Neue Fassungen holst du mit {{key:checkForUpdates}}.
+Welche Fassung du hast, zeigt **TwinPanes → Über TwinPanes**. Neue Fassungen holst du mit **TwinPanes → Nach Updates suchen …**.
 
 ## 1.0 Beta 1 – Build 269 (15. Dezember 2026)
 
@@ -41,7 +41,7 @@ Welche Fassung du hast, zeigt **TwinPanes → Über TwinPanes**. Neue Fassungen 
 ## 1.0 Beta 1 – Build 176 (13. Dezember 2026)
 
 - **Erste Beta.** Sie läuft bis zum 31. März 2027 und braucht keine Lizenz.
-- **Automatische Updates:** {{key:checkForUpdates}}, Einstellungen → Updates.
+- **Automatische Updates:** TwinPanes → Nach Updates suchen …; ob TwinPanes selbst nachsieht, stellst du unter Einstellungen → Updates ein.
 - **Feedback senden …** im Hilfe-Menü öffnet eine vorausgefüllte Mail.
 - **Netzwerkfreigaben** (z. B. FRITZ!Box): Lehnt das Ziel Metadaten ab, kopiert TwinPanes nur den Inhalt; auf Laufwerken ohne Papierkorb bietet es sofortiges Löschen an.
 

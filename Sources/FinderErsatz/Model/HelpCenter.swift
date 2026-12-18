@@ -319,12 +319,13 @@ final class HelpCenter {
     // MARK: Tastenkürzel
 
     /// Ersetzt `{{key:aktion}}` durch das aktuell eingestellte Kürzel (als Code formatiert).
+    /// Hat der Befehl keins, steht dort sein Name – sonst fehlte dem Satz das Wichtigste.
     static func expandShortcuts(_ text: String, settings: AppSettings) -> String {
         guard text.contains("{{key:") else { return text }
         return text.replacing(#/\{\{key:([A-Za-z]+)\}\}/#) { match in
             guard let action = ShortcutAction(rawValue: String(match.1)) else { return String(match.0) }
             if let shortcut = settings.shortcut(for: action) { return "`\(shortcut.display)`" }
-            return String(localized: "(ohne Kürzel)")
+            return "**\(action.title)**"
         }
     }
 
