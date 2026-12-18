@@ -24,7 +24,9 @@ struct GalleryView<Menu: View>: View {
                         ThumbnailView(item: item, size: side)
                             .shadow(radius: 4)
                             .onTapGesture(count: 2) { onOpen([item.id]) }
-                            .draggable(item.url)
+                            .modifier(FileDragDrop(folder: item.folderTarget, dragged: { pane.draggedURLs(from: item) }) { urls, folder, copyOnly in
+                                browser.drop(urls, intoFolder: folder, copyOnly: copyOnly)
+                            })
                             .contextMenu { menu(pane.selection) }
                         Text(item.name)
                             .font(.headline)

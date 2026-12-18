@@ -95,8 +95,17 @@ struct FileGridView<Menu: View>: View {
     private func dimmed(_ item: FileItem) -> Bool { item.isHidden && settings.showHiddenDimmed }
 }
 
+extension PaneState {
+    /// Was beim Ziehen eines Objekts mitkommt: die ganze Auswahl, wenn es dazugehört, sonst nur das Objekt.
+    func draggedURLs(from item: FileItem) -> [URL] {
+        guard selection.contains(item.id) else { return [item.url] }
+        return items.filter { selection.contains($0.id) }.map(\.url)
+    }
+}
+
 /// Klick = auswählen, ⌘-Klick = hinzufügen/entfernen, ⇧-Klick = Bereich, Doppelklick = öffnen.
 struct CellInteraction<Menu: View>: ViewModifier {
+    @Environment(BrowserState.self) private var browser
     let item: FileItem
     let pane: PaneState
     @Binding var anchor: FileItem.ID?
@@ -108,7 +117,9 @@ struct CellInteraction<Menu: View>: ViewModifier {
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { onOpen([item.id]) }
             .onTapGesture { select() }
-            .draggable(item.url)
+            .modifier(FileDragDrop(folder: item.folderTarget, dragged: { pane.draggedURLs(from: item) }) { urls, folder, copyOnly in
+                browser.drop(urls, intoFolder: folder, copyOnly: copyOnly)
+            })
             .contextMenu {
                 menu(pane.selection.contains(item.id) ? pane.selection : [item.id])
             }

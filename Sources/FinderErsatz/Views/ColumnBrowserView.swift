@@ -119,6 +119,7 @@ struct ColumnBrowserView<Menu: View>: View {
 
 /// Eine Spalte mit dem Inhalt eines (nicht aktuellen) Ordners.
 private struct FolderColumn: View {
+    @Environment(BrowserState.self) private var browser
     let folder: URL
     let highlighted: URL?
     let showHidden: Bool
@@ -129,6 +130,9 @@ private struct FolderColumn: View {
 
     @State private var items: [FileItem] = []
     @State private var failed = false
+    @State private var watcher: DirectoryWatcher?
+    /// Zählt Änderungen im Ordner, z. B. nach dem Ablegen von Dateien.
+    @State private var changes = 0
 
     private struct LoadKey: Hashable { let folder: URL; let hidden: Bool; let refresh: Int }
 
@@ -147,7 +151,7 @@ private struct FolderColumn: View {
                             .contentShape(Rectangle())
                             .onTapGesture(count: 2) { onOpen(item.url) }
                             .onTapGesture { onSelect(item.url) }
-                            .draggable(item.url)
+                            .modifier(FileDragDrop(folder: item.folderTarget, dragged: { [item.url] }, onDrop: drop))
                     }
                 }
                 .padding(.vertical, 2)
@@ -158,6 +162,21 @@ private struct FolderColumn: View {
             }
         }
         .frame(width: columnWidth)
+        .frame(maxHeight: .infinity)
+        // Freie Fläche und Dateien der Spalte: Ablegen in deren Ordner
+        .background(FileDragDropArea(folder: folder, onDrop: drop))
+        .onChange(of: folder, initial: true) {
+            watcher = DirectoryWatcher(url: folder) { Task { @MainActor in changes += 1 } }
+        }
+        .task(id: changes) {
+            guard changes > 0 else { return }
+            try? await Task.sleep(for: .milliseconds(200))
+            if !Task.isCancelled { load() }
+        }
+    }
+
+    private func drop(_ urls: [URL], into folder: URL, copyOnly: Bool) -> Bool {
+        browser.drop(urls, intoFolder: folder, copyOnly: copyOnly)
     }
 
     private func load() {

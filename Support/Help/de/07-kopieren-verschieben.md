@@ -36,9 +36,9 @@ Steht der Cursor in einem Textfeld, wirken diese Befehle ganz normal auf den Tex
 
 ## Ziehen und Ablegen
 
-Objekte lassen sich zwischen den Fenstern, in die Seitenleiste, auf Ordner, in die [Sammelablage](help:sammelablage) und in andere Apps ziehen. Auf demselben Laufwerk wird verschoben, auf ein anderes kopiert – wie im Finder. Mit gedrückter ⌥-Taste wird immer kopiert, mit ⌘ immer verschoben.
+Objekte lassen sich zwischen den Fenstern, in die Seitenleiste, auf Ordner, in die [Sammelablage](help:sammelablage) und in andere Apps ziehen. Auf demselben Laufwerk wird verschoben, auf ein anderes kopiert – wie im Finder. Mit gedrückter ⌥-Taste wird immer kopiert, mit ⌘ immer verschoben. Ein Plus am Mauszeiger heißt: Es wird kopiert.
 
-In der Listenansicht landen Objekte, die du auf eine Ordnerzeile ziehst, in diesem Ordner (die Zeile wird hervorgehoben); das gilt auch für Aliasse auf Ordner. Zwischen den Zeilen oder auf einer Datei abgelegt, landen sie im angezeigten Ordner.
+Objekte, die du auf einen Ordner ziehst, landen in diesem Ordner (er wird hervorgehoben); das gilt auch für Aliasse auf Ordner und in allen Ansichten außer dem Ordnerbaum. Auf freier Fläche oder auf einer Datei abgelegt, landen sie im angezeigten Ordner, in der Spaltenansicht im Ordner der jeweiligen Spalte. Sind mehrere Objekte ausgewählt, ziehst du sie alle zusammen.
 
 ## Widerrufen und Protokoll
 

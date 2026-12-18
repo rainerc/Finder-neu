@@ -303,9 +303,7 @@ struct NativeFileTable: NSViewRepresentable {
         // MARK: Ablegen
 
         private func draggedFileURLs(_ info: NSDraggingInfo) -> [URL] {
-            let objects = info.draggingPasteboard.readObjects(
-                forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
-            return objects ?? []
+            FileDrag.urls(info)
         }
 
         /// Zielordner für eine Zeile: Ordner selbst oder Ziel eines Alias/Symlinks
@@ -315,7 +313,7 @@ struct NativeFileTable: NSViewRepresentable {
         }
 
         private func copyOnly(_ info: NSDraggingInfo) -> Bool {
-            info.draggingSourceOperationMask.isDisjoint(with: [.move, .generic])
+            FileDrag.copyOnly(info)
         }
 
         func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
@@ -335,9 +333,7 @@ struct NativeFileTable: NSViewRepresentable {
             } else {
                 return []
             }
-            if copyOnly(info) { return .copy }
-            let sources = BrowserState.droppableSources(urls, into: folder)
-            return sources.allSatisfy({ BrowserState.dropMoves($0, to: folder) }) ? .move : .copy
+            return FileDrag.operation(info, into: folder)
         }
 
         func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int,

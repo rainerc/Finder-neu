@@ -198,10 +198,10 @@ struct PaneView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)   // Liste füllt immer die volle Höhe
-        // Bool zurückgeben: ohne Rückgabewert wählt der Compiler die Variante ab macOS 26
-        .dropDestination(for: URL.self) { urls, _ in
-            browser.drop(urls, into: pane)
-        }
+        // Freie Fläche: Ablegen im angezeigten Ordner
+        .background(FileDragDropArea(folder: pane.currentURL) { urls, folder, copyOnly in
+            browser.drop(urls, intoFolder: folder, copyOnly: copyOnly)
+        })
         .frame(minHeight: 120)
     }
 

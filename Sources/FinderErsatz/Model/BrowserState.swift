@@ -355,11 +355,6 @@ final class BrowserState {
         enqueue(title: String(localized: "\(verb) nach „\(folder.lastPathComponent)“"), items: items, afterSheet: true)
     }
 
-    /// Drag & Drop in den aktuellen Ordner des Fensters.
-    func drop(_ urls: [URL], into pane: PaneState) -> Bool {
-        drop(urls, intoFolder: pane.currentURL)
-    }
-
     /// Quellen, die sich sinnvoll in `folder` ablegen lassen: nicht schon darin, nicht der Ordner selbst
     /// und kein Ordner, der `folder` enthält.
     static func droppableSources(_ urls: [URL], into folder: URL) -> [URL] {
