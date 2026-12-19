@@ -1,30 +1,40 @@
 #!/usr/bin/env python3
-"""Zugriffsstatistik für twinpanes.com/.de aus der Cloudflare-Analytics-API.
+"""Zugriffsstatistik für twinpanes.com/.de und clodius.de aus der Cloudflare-Analytics-API.
 
 Aufruf:
   python3 -I scripts/web-statistik.py            holt fehlende Tage, schreibt die Auswertung
   python3 -I scripts/web-statistik.py --alles    holt alle 31 Tage neu (nach Änderungen an den Abfragen)
   python3 -I scripts/web-statistik.py --pruefen  zeigt nur Zonen, Grenzen und verfügbare Felder
-  python3 -I scripts/web-statistik.py --seite    erzeugt nur die Statistikseite aus den abgelegten Tagen
+  python3 -I scripts/web-statistik.py --seite    erzeugt nur die Statistikseiten aus den abgelegten Tagen
+  … --nur twinpanes|clodius                      beschränkt jeden Aufruf auf eine Website
 
 Token: Schlüsselbund, Dienst „cloudflare-statistik“ (nur lesen: Zone → Analytics → Read
-und Zone → Zone → Read, für twinpanes.com und twinpanes.de). Er wird nie ausgegeben.
+und Zone → Zone → Read, für alle Zonen in WEBSITES). Er wird nie ausgegeben.
 
 Cloudflare hält die Einzeldaten nur rund 31 Tage. Das Skript legt deshalb jeden Tag
-als JSON in ~/Library/Application Support/twinpanes-statistik/tage/ ab, so wächst der
+als JSON in ~/Library/Application Support/<website>-statistik/tage/ ab, so wächst der
 Verlauf über die 31 Tage hinaus. Tage zählen in UTC. Keine IP-Adressen, nur Summen.
 
-Ausgabe: build/statistik/daten.json, verlauf.csv und ranglisten.csv, dazu die Statistikseite
-statistik.html neben der Ablage und in iCloud Drive (TwinPanes-Statistik/, fürs iPhone).
+Ausgabe je Website (WEBSITES): daten.json, verlauf.csv und ranglisten.csv in build/statistik/
+(clodius.de in build/statistik/clodius/), dazu die Statistikseite statistik.html neben der
+Ablage und in iCloud Drive (TwinPanes-Statistik/ bzw. clodius-Statistik/, fürs iPhone).
 """
-import datetime as dt, json, os, subprocess, sys, urllib.request, urllib.error
+import csv, datetime as dt, json, os, subprocess, sys, urllib.request, urllib.error
 from pathlib import Path
 
 API = "https://api.cloudflare.com/client/v4"
-ZONEN = ["twinpanes.com", "twinpanes.de"]
-ABLAGE = Path.home() / "Library/Application Support/twinpanes-statistik/tage"
 REPO = Path(__file__).resolve().parent.parent
-AUSGABE = REPO / "build/statistik/daten.json"
+SUPPORT = Path.home() / "Library/Application Support"
+ICLOUD = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs"
+# ohne: Kennzahlen und Ranglisten, die es auf dieser Website nicht gibt
+WEBSITES = {
+    "twinpanes": {"titel": "TwinPanes Website-Statistik", "zonen": ["twinpanes.com", "twinpanes.de"],
+                  "ordner": SUPPORT / "twinpanes-statistik", "icloud": ICLOUD / "TwinPanes-Statistik",
+                  "ausgabe": REPO / "build/statistik", "ohne": set()},
+    "clodius": {"titel": "clodius.de Website-Statistik", "zonen": ["clodius.de"],
+                "ordner": SUPPORT / "clodius-statistik", "icloud": ICLOUD / "clodius-Statistik",
+                "ausgabe": REPO / "build/statistik/clodius", "ohne": {"downloads", "appcast"}},
+}
 DATASET = "httpRequestsAdaptiveGroups"
 # Gruppierungen je Tag: Name → Dimensionen (nur die, die Cloudflare anbietet, werden abgefragt)
 GRUPPEN = {
@@ -73,9 +83,9 @@ def gql(query, variables):
     return antwort["data"]
 
 
-def zonen():
+def zonen(namen):
     ids = {}
-    for name in ZONEN:
+    for name in namen:
         r = anfrage(f"/zones?name={name}")
         if not r.get("success") or not r["result"]:
             sys.exit(f"Zone {name} nicht gefunden – darf der Token „Zone → Zone → Read“?")
@@ -199,8 +209,6 @@ def auswerten(tage):
 
 # Eigenständige Seite ohne JavaScript und ohne externe Dateien: läuft im Browser und in der
 # Vorschau der Dateien-App auf iPhone/iPad (die führt kein JavaScript aus).
-SEITE_LOKAL = ABLAGE.parent / "statistik.html"
-SEITE_ICLOUD = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs/TwinPanes-Statistik/statistik.html"
 DIAGRAMM_TAGE = 60
 
 KENNZAHLEN = [  # Feld, Titel, Erklärung, Farbe
@@ -287,7 +295,9 @@ def _rangliste(eintraege, titel, einheit):
 </section>"""
 
 
-def seite_html(erg):
+def seite_html(erg, web):
+    kennzahlen = [k for k in KENNZAHLEN if k[0] not in web["ohne"]]
+    listen = [k for k in RANGLISTEN if k[0] not in web["ohne"]]
     verlauf = erg["verlauf"]
     # Leere Tage am Anfang (vor dem Start der Website) weglassen
     beginn = next((i for i, z in enumerate(verlauf) if z["anfragen"]), len(verlauf))
@@ -299,9 +309,9 @@ def seite_html(erg):
         hinweis = (f"Diagramme: die letzten {len(diagrammtage)} Tage. " if len(tage) > len(diagrammtage) else "")
     else:
         zeitraum, hinweis = "noch keine Daten", ""
-    diagramme = "".join(_diagramm(diagrammtage, *k) for k in KENNZAHLEN)
-    ranglisten = "".join(_rangliste(erg[k], t, e) for k, t, e in RANGLISTEN)
-    spalten = [("datum", "Tag")] + [(k[0], k[1]) for k in KENNZAHLEN] + [("anfragen", "Anfragen")]
+    diagramme = "".join(_diagramm(diagrammtage, *k) for k in kennzahlen)
+    ranglisten = "".join(_rangliste(erg[k], t, e) for k, t, e in listen)
+    spalten = [("datum", "Tag")] + [(k[0], k[1]) for k in kennzahlen] + [("anfragen", "Anfragen")]
     tabelle = "".join(
         "<tr>" + "".join(f'<td{"" if k == "datum" else " class=zahl"}>'
                          f'{_datum(z[k], True) if k == "datum" else _zahl(z[k])}</td>' for k, _ in spalten) + "</tr>"
@@ -311,7 +321,7 @@ def seite_html(erg):
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>TwinPanes Website-Statistik</title>
+<title>{_esc(web["titel"])}</title>
 <style>
 :root {{ color-scheme: light dark; --flaeche:#fff; --hinter:#f5f5f4; --text:#191919; --text2:#666;
   --raster:#e4e4e2; --s1:#257de0; --s2:#f47230; --grau:#9a9a96; --rand:#e4e4e2; }}
@@ -352,8 +362,8 @@ footer {{ color:var(--text2); font-size:12px; margin:28px 0 8px }}
 @media (max-width:500px) {{ body {{ padding:10px }} .raster {{ grid-template-columns:1fr }} }}
 </style></head>
 <body><main>
-<h1>TwinPanes Website-Statistik</h1>
-<p class="unter">twinpanes.com und twinpanes.de · {zeitraum} · Stand {stand:%d.%m.%Y, %H:%M} Uhr</p>
+<h1>{_esc(web["titel"])}</h1>
+<p class="unter">{" und ".join(web["zonen"])} · {zeitraum} · Stand {stand:%d.%m.%Y, %H:%M} Uhr</p>
 <p class="unter">Tage zählen in UTC, der heutige Tag ist noch unvollständig. {hinweis}</p>
 <h2>Verlauf</h2>
 <div class="raster">{diagramme}</div>
@@ -367,11 +377,11 @@ footer {{ color:var(--text2); font-size:12px; margin:28px 0 8px }}
 """
 
 
-def seite_schreiben(erg):
-    html = seite_html(erg)
-    ziele = [SEITE_LOKAL]
-    if SEITE_ICLOUD.parent.parent.is_dir():  # iCloud Drive vorhanden
-        ziele.append(SEITE_ICLOUD)
+def seite_schreiben(erg, web):
+    html = seite_html(erg, web)
+    ziele = [web["ordner"] / "statistik.html"]
+    if ICLOUD.is_dir():  # iCloud Drive vorhanden
+        ziele.append(web["icloud"] / "statistik.html")
     geschrieben = []
     for ziel in ziele:
         try:
@@ -385,14 +395,12 @@ def seite_schreiben(erg):
     return geschrieben
 
 
-def main():
-    global TOKEN
-    if "--seite" in sys.argv:  # nur die Seite aus den abgelegten Tagen neu erzeugen, ohne Cloudflare
-        tage = {p.stem: json.loads(p.read_text()) for p in ABLAGE.glob("*.json")}
-        print("Statistikseite →", ", ".join(seite_schreiben(auswerten(tage))))
-        return
-    TOKEN = token()
-    ids = zonen()
+def tage_lesen(web):
+    return {p.stem: json.loads(p.read_text()) for p in (web["ordner"] / "tage").glob("*.json")}
+
+
+def website_holen(kurz, web):
+    ids = zonen(web["zonen"])
     lim = {name: grenzen(z) for name, z in ids.items()}
     if "--pruefen" in sys.argv:
         for name, g in lim.items():
@@ -403,13 +411,14 @@ def main():
                        if "dimensions_" + d not in g["availableFields"]}
             print("  nicht verfügbar:", ", ".join(sorted(fehlend)) or "–")
         return
-    ABLAGE.mkdir(parents=True, exist_ok=True)
+    ablage, ausgabe = web["ordner"] / "tage", web["ausgabe"]
+    ablage.mkdir(parents=True, exist_ok=True)
     heute = dt.datetime.now(dt.timezone.utc).date()
     rueck = min(g["notOlderThan"] for g in lim.values()) // 86400 - 1
     neu = 0
     for i in range(rueck, -1, -1):
         tag = heute - dt.timedelta(days=i)
-        datei = ABLAGE / f"{tag}.json"
+        datei = ablage / f"{tag}.json"
         # Abgeschlossene Tage nur einmal holen; gestern und heute immer neu (Nachzügler)
         if datei.exists() and i > 1 and "--alles" not in sys.argv:
             continue
@@ -417,27 +426,53 @@ def main():
                            min(lim[name]["maxPageSize"], 10000)) for name in ids]
         datei.write_text(json.dumps(zusammenfuehren(teile), ensure_ascii=False))
         neu += 1
-    tage = {p.stem: json.loads(p.read_text()) for p in ABLAGE.glob("*.json")}
-    AUSGABE.parent.mkdir(parents=True, exist_ok=True)
+    tage = tage_lesen(web)
+    ausgabe.mkdir(parents=True, exist_ok=True)
     erg = auswerten(tage)
-    AUSGABE.write_text(json.dumps(erg, ensure_ascii=False, indent=1))
-    # CSV für die Statistikseite: Verlauf je Tag und Ranglisten
-    import csv
-    spalten = ["datum", "seitenaufrufe", "besuche", "downloads", "appcast", "bots", "skripte", "anfragen"]
-    with open(AUSGABE.parent / "verlauf.csv", "w", newline="") as f:
+    (ausgabe / "daten.json").write_text(json.dumps(erg, ensure_ascii=False, indent=1))
+    # CSV: Verlauf je Tag und Ranglisten
+    spalten = [k for k in ("datum", "seitenaufrufe", "besuche", "downloads", "appcast", "bots", "skripte", "anfragen")
+               if k not in web["ohne"]]
+    with open(ausgabe / "verlauf.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(spalten)
         for z in erg["verlauf"]:
             w.writerow([z[k] for k in spalten])
-    with open(AUSGABE.parent / "ranglisten.csv", "w", newline="") as f:
+    with open(ausgabe / "ranglisten.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["liste", "rang", "name", "wert"])
-        for liste in ("seiten", "downloads", "laender", "systeme", "browser", "bots", "fehler404"):
+        for liste, _, _ in RANGLISTEN:
+            if liste in web["ohne"]:
+                continue
             for i, (name, wert) in enumerate(erg[liste], 1):
                 w.writerow([liste, i, name, wert])
-    seiten = seite_schreiben(erg)
-    print(f"{dt.datetime.now():%Y-%m-%d %H:%M}: {neu} Tage geholt, {len(tage)} Tage im Verlauf → {AUSGABE}; "
-          f"Seite → {', '.join(seiten) or 'nicht geschrieben'}")
+    seiten = seite_schreiben(erg, web)
+    print(f"{dt.datetime.now():%Y-%m-%d %H:%M} {kurz}: {neu} Tage geholt, {len(tage)} Tage im Verlauf → "
+          f"{ausgabe}; Seite → {', '.join(seiten) or 'nicht geschrieben'}")
+
+
+def main():
+    global TOKEN
+    websites = WEBSITES
+    if "--nur" in sys.argv:
+        kurz = (sys.argv[sys.argv.index("--nur") + 1:] or [""])[0]
+        if kurz not in WEBSITES:
+            sys.exit(f"--nur braucht eine Website: {', '.join(WEBSITES)}")
+        websites = {kurz: WEBSITES[kurz]}
+    if "--seite" in sys.argv:  # nur die Seiten aus den abgelegten Tagen neu erzeugen, ohne Cloudflare
+        for web in websites.values():
+            print("Statistikseite →", ", ".join(seite_schreiben(auswerten(tage_lesen(web)), web)))
+        return
+    TOKEN = token()
+    gescheitert = False
+    for kurz, web in websites.items():
+        try:
+            website_holen(kurz, web)
+        except (SystemExit, Exception) as e:  # eine gestörte Website hält die andere nicht auf
+            gescheitert = True
+            print(f"{dt.datetime.now():%Y-%m-%d %H:%M} {kurz}: FEHLER – {e!s}", file=sys.stderr)
+    if gescheitert:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
