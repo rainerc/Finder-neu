@@ -37,7 +37,7 @@ WEBSITES = {
                   "ausgabe": REPO / "build/statistik", "ohne": set()},
     "clodius": {"titel": "clodius.de Website-Statistik", "zonen": ["clodius.de"],
                 "ordner": SUPPORT / "clodius-statistik", "icloud": ICLOUD / "clodius-Statistik",
-                "ausgabe": REPO / "build/statistik/clodius", "ohne": {"downloads", "appcast"}},
+                "ausgabe": REPO / "build/statistik/clodius", "ohne": {"downloads", "appcast", "herkunft"}},
 }
 DATASET = "httpRequestsAdaptiveGroups"
 # Gruppierungen je Tag: Name → Dimensionen (nur die, die Cloudflare anbietet, werden abgefragt)
@@ -245,7 +245,7 @@ def art(pfad):
 
 def auswerten(tage):
     """tage: {datum: daten} → Zusammenfassung für die Seite. Bekannte Bots zählen getrennt."""
-    verlauf, seiten, downloads, laender, systeme, browser, bots, fehler = ({} for _ in range(8))
+    verlauf, seiten, downloads, laender, systeme, browser, bots, fehler, herkunft = ({} for _ in range(9))
     verlauf = []
     def add(d, k, v):
         d[k] = d.get(k, 0) + v
@@ -267,6 +267,11 @@ def auswerten(tage):
                 continue
             if z.get("scanner"):
                 zeile["scanner"] += n
+                continue
+            # Kurzadressen /von/<kanal> und /from/<kanal> (website/public/_redirects)
+            kanal = re.match(r"/(von|from)/([^/]+)/?$", pfad)
+            if kanal and status == 302:
+                add(herkunft, kanal.group(0).rstrip("/").lower(), n)
                 continue
             a = art(pfad)
             if status == 404:
@@ -294,7 +299,8 @@ def auswerten(tage):
     return {"stand": dt.datetime.now().astimezone().isoformat(timespec="minutes"),
             "verlauf": verlauf, "seiten": top(seiten, 20), "downloads": top(downloads),
             "laender": top(laender), "systeme": top(systeme, 8), "browser": top(browser, 8),
-            "bots": top(bots, 10), "fehler404": top(fehler, 10)}
+            "bots": top(bots, 10), "fehler404": top(fehler, 10),
+            "herkunft": top(herkunft, 20)}
 
 
 # ---------- Statistikseite (HTML) ----------
@@ -313,7 +319,7 @@ KENNZAHLEN = [  # Feld, Titel, Erklärung, Farbe
      "var(--grau)"),
 ]
 RANGLISTEN = [
-    ("seiten", "Seiten", "Aufrufe"), ("downloads", "Downloads", "Abrufe"),
+    ("seiten", "Seiten", "Aufrufe"), ("herkunft", "Herkunft (Kurzadressen)", "Klicks"), ("downloads", "Downloads", "Abrufe"),
     ("laender", "Länder", "Besuche"), ("systeme", "Systeme", "Besuche"),
     ("browser", "Browser", "Besuche"), ("bots", "Bots", "Anfragen"),
     ("fehler404", "Nicht gefunden (404)", "Anfragen"),

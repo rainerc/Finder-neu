@@ -1,0 +1,5 @@
+# Kurzadressen, an denen die Website-Statistik erkennt, wo ein Link stand (Liste „Herkunft“).
+# Der Name hinter /von/ bzw. /from/ ist frei wählbar, z. B. /von/signatur oder /from/reddit.
+# 302 statt 301, damit Browser die Weiterleitung nicht speichern und jeder Klick zählt.
+/von/* /de/ 302
+/from/* / 302
