@@ -2,6 +2,7 @@
 title: Full list of features online
 date: 2026-12-19
 lang: en
+summary: The list of all features of TwinPanes
 translation: vollstaendige-liste-der-features-online
 tags: Funktionen
 ---
