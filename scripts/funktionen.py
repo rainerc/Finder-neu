@@ -24,7 +24,7 @@ OHNE_EINTRAG = {"website", "blog", "forum"}
 # Eintrag: (Befehle der App, (Name de, Text de), (Name en, Text en))
 GRUPPEN = [
 ("fenster", ("Zwei Fenster und Tabs", "Two panes and tabs"), [
- ("switchPane", ("Zwei Dateifenster nebeneinander", "Links die Quelle, rechts das Ziel. Das aktive Fenster ist farbig umrandet."),
+ ("switchPane", ("Zwei Dateifenster nebeneinander", "Das aktive Fenster ist die Quelle, das andere das Ziel – in beide Richtungen. Das aktive ist farbig umrandet."),
   ("Two panes side by side", "Source on one side, destination on the other. The active pane has a colored border.")),
  ("newTab nextTab previousTab", ("Tabs in jedem Fenster", "Beliebig viele Tabs je Fenster, jeder mit eigener Ansicht und Sortierung."),
   ("Tabs in every pane", "As many tabs as you like, each with its own view and sort order.")),
