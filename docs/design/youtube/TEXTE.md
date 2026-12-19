@@ -12,7 +12,7 @@ Kennst du das vom Finder? TwinPanes: Dateimanager mit zwei Fenstern für den Mac
 **Beschreibung**
 
 ```text
-Beta kostenlos testen: https://twinpanes.com/de/
+Beta kostenlos testen: https://twinpanes.com/von/youtube
 
 Ein Fenster verdeckt das andere, und schon landet die Datei im falschen Ordner? Das geht auch anders. TwinPanes ist der Dateimanager für macOS mit zwei Fenstern Seite an Seite.
 
@@ -53,7 +53,7 @@ Does your Finder look like this? TwinPanes, the dual-pane file manager for Mac
 **Beschreibung**
 
 ```text
-Try the free beta: https://twinpanes.com
+Try the free beta: https://twinpanes.com/from/youtube
 
 One window covers the next, and the file ends up in the wrong folder? There's another way. TwinPanes is the file manager for macOS with two panes side by side.
 
