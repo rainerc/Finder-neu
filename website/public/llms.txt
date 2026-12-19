@@ -26,6 +26,7 @@ Key facts:
 ## Pages
 
 - [TwinPanes (English)](https://twinpanes.com/): features, screenshots and pricing
+- [All features](https://twinpanes.com/features): the complete feature list with default shortcuts ([Deutsch](https://twinpanes.de/de/funktionen))
 - [TwinPanes (Deutsch)](https://twinpanes.de/de/): the same page in German
 - [Blog](https://twinpanes.com/blog/): news, new versions and background ([Deutsch](https://twinpanes.com/de/blog/), [RSS](https://twinpanes.com/blog/feed.xml))
 - [Forum](https://forum.twinpanes.com/): questions, ideas and bug reports
