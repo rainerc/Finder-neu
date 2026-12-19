@@ -323,7 +323,7 @@ def head_extra(lang, title, description, url, alternates=(), ld=None):
     return '\n'.join(out) + '\n'
 
 
-AUTHOR = {'@type': 'Person', '@id': f'{SITE}/#rainer', 'name': 'Rainer Clodius', 'sameAs': ['https://mastodon.social/@rainerc']}
+AUTHOR = {'@type': 'Person', '@id': 'https://clodius.de/#rainer', 'name': 'Rainer Clodius', 'url': 'https://clodius.de/', 'sameAs': ['https://mastodon.social/@rainerc']}
 
 
 def page(lang, title, body, depth, other_href, canonical, description='', extra=''):

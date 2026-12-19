@@ -14,7 +14,7 @@ SITE = "https://twinpanes.com"
 BILD = f"{SITE}/brand/og-image.png"
 SCREENSHOTS = [f"{SITE}/screenshots/{n}" for n in
                ("01-zwei-fenster.webp", "02-vergleichen.webp", "03-regex.webp", "04-suche.webp")]
-AUTOR = {"@type": "Person", "@id": f"{SITE}/#rainer", "name": "Rainer Clodius",
+AUTOR = {"@type": "Person", "@id": "https://clodius.de/#rainer", "name": "Rainer Clodius", "url": "https://clodius.de/",
          "sameAs": ["https://mastodon.social/@rainerc"]}
 
 TEXTE = {
@@ -64,14 +64,14 @@ def block(lang, t):
         "@context": "https://schema.org",
         "@graph": [
             {"@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/", "name": "TwinPanes",
-             "inLanguage": ["en", "de"], "publisher": {"@id": f"{SITE}/#rainer"}},
+             "inLanguage": ["en", "de"], "publisher": {"@id": "https://clodius.de/#rainer"}},
             AUTOR,
             {"@type": "SoftwareApplication", "@id": f"{SITE}/#app", "name": "TwinPanes",
              "url": t["url"], "description": t["beschreibung"], "inLanguage": lang,
              "applicationCategory": "UtilitiesApplication", "applicationSubCategory": t["kategorie"],
              "operatingSystem": t["os"], "processorRequirements": "Apple silicon, Intel (Universal)",
              "image": BILD, "screenshot": SCREENSHOTS, "featureList": t["funktionen"],
-             "author": {"@id": f"{SITE}/#rainer"}, "publisher": {"@id": f"{SITE}/#rainer"},
+             "author": {"@id": "https://clodius.de/#rainer"}, "publisher": {"@id": "https://clodius.de/#rainer"},
              "releaseNotes": f"{SITE}/blog/",
              "offers": [
                  {"@type": "Offer", "name": "Launch price" if lang == "en" else "Einführungspreis",
