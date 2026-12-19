@@ -5,4 +5,4 @@ lang: en
 translation: vollstaendige-liste-der-features-online
 tags: Funktionen
 ---
-A complete list of all features of TwinPanes is now available online: [Features](https://twinpanes.com/de/funktionen.html)
+A complete list of all features of TwinPanes is now available online: [Features](https://twinpanes.com/en/funktionen.html)
