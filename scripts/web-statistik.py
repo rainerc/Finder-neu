@@ -13,13 +13,15 @@ und Zone → Zone → Read, für alle Zonen in WEBSITES). Er wird nie ausgegeben
 
 Cloudflare hält die Einzeldaten nur rund 31 Tage. Das Skript legt deshalb jeden Tag
 als JSON in ~/Library/Application Support/<website>-statistik/tage/ ab, so wächst der
-Verlauf über die 31 Tage hinaus. Tage zählen in UTC. Keine IP-Adressen, nur Summen.
+Verlauf über die 31 Tage hinaus. Tage zählen in UTC. Abgelegt werden nur Summen,
+keine IP-Adressen. Bei Websites mit Scannerfilter (clodius.de) gruppiert das Skript die Anfragen
+beim Abruf nach IP und Browserkennung, um Scanner zu erkennen (siehe scanner_markieren).
 
 Ausgabe je Website (WEBSITES): daten.json, verlauf.csv und ranglisten.csv in build/statistik/
 (clodius.de in build/statistik/clodius/), dazu die Statistikseite statistik.html neben der
 Ablage und in iCloud Drive (TwinPanes-Statistik/ bzw. clodius-Statistik/, fürs iPhone).
 """
-import csv, datetime as dt, json, os, subprocess, sys, urllib.request, urllib.error
+import csv, datetime as dt, json, os, re, subprocess, sys, urllib.request, urllib.error
 from pathlib import Path
 
 API = "https://api.cloudflare.com/client/v4"
@@ -30,10 +32,11 @@ ICLOUD = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs"
 WEBSITES = {
     "twinpanes": {"titel": "TwinPanes Website-Statistik", "zonen": ["twinpanes.com", "twinpanes.de"],
                   "ordner": SUPPORT / "twinpanes-statistik", "icloud": ICLOUD / "TwinPanes-Statistik",
-                  "ausgabe": REPO / "build/statistik", "ohne": set()},
+                  "ausgabe": REPO / "build/statistik", "ohne": {"scanner"}, "scannerfilter": False},
     "clodius": {"titel": "clodius.de Website-Statistik", "zonen": ["clodius.de"],
                 "ordner": SUPPORT / "clodius-statistik", "icloud": ICLOUD / "clodius-Statistik",
-                "ausgabe": REPO / "build/statistik/clodius", "ohne": {"downloads", "appcast"}},
+                "ausgabe": REPO / "build/statistik/clodius", "ohne": {"downloads", "appcast", "skripte"},
+                "scannerfilter": True},
 }
 DATASET = "httpRequestsAdaptiveGroups"
 # Gruppierungen je Tag: Name → Dimensionen (nur die, die Cloudflare anbietet, werden abgefragt)
@@ -100,24 +103,80 @@ def grenzen(zone_id):
 
 
 def tag_holen(zone_id, tag, felder, seite):
-    """Alle Gruppierungen eines UTC-Tags in einer Abfrage (Aliase)."""
+    """Alle Gruppierungen eines UTC-Tags."""
+    gruppen = {name: [d for d in dims if "dimensions_" + d in felder] for name, dims in GRUPPEN.items()}
+    return abfragen(zone_id, tag, {name: dims for name, dims in gruppen.items() if dims}, seite)
+
+
+def abfragen(zone_id, tag, gruppen, seite):
+    """Mehrere Gruppierungen eines UTC-Tags in einer Abfrage (Aliase)."""
     beginn = dt.datetime.combine(tag, dt.time(), dt.timezone.utc)
     flt = {"datetime_geq": beginn.strftime("%Y-%m-%dT%H:%M:%SZ"),
            "datetime_lt": (beginn + dt.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "requestSource": "eyeball"}
-    teile, genutzt = [], {}
-    for name, dims in GRUPPEN.items():
-        dims = [d for d in dims if "dimensions_" + d in felder]
-        if not dims:
-            continue
-        genutzt[name] = dims
+    teile = []
+    for name, dims in gruppen.items():
         teile.append(f"{name}: {DATASET}(filter: $f, limit: {seite}, orderBy: [count_DESC]) "
                      f"{{ count sum {{ visits edgeResponseBytes }} dimensions {{ {' '.join(dims)} }} }}")
     q = "query($z: string, $f: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject) " \
         "{ viewer { zones(filter: {zoneTag: $z}) { %s } } }" % " ".join(teile)
     daten = gql(q, {"z": zone_id, "f": flt})["viewer"]["zones"][0]
     return {name: [{"n": g["count"], "besuche": g["sum"]["visits"], "bytes": g["sum"]["edgeResponseBytes"],
-                    **g["dimensions"]} for g in daten[name]] for name in genutzt}
+                    **g["dimensions"]} for g in daten[name]] for name in gruppen}
+
+
+# Pfade, die nur Scanner abfragen: versteckte Dateien, PHP/WordPress, Zugangsdaten, Verwaltungsseiten
+SCANNER_PFAD = re.compile(r"/\.(?!well-known/)|\.(php|asp|aspx|jsp|env|sql|bak|ya?ml|ini|log)$|/wp-|/cgi-bin|"
+                          r"/(wordpress|phpmyadmin|actuator|_proxy|___proxy|ecp|owa|@vite|META-INF)|"
+                          r"/(config|credentials|secrets)\.json$", re.I)
+# Browserkennungen, die sich selbst als Programm ausweisen („(?<!cu)“: Cubot ist eine Handymarke)
+PROGRAMM = re.compile(r"(?<!cu)bot\b|crawl|spider|scan|headless|compatible;|https?://|kestrel|lightspeed", re.I)
+# 404, die Browser von sich aus erzeugen
+HARMLOS_404 = re.compile(r"^/(favicon\.ico|apple-touch-icon.*|robots\.txt|\.well-known/.*)$")
+
+
+def scanner_markieren(zeilen):
+    """Setzt „scanner“ an jeder Zeile und entfernt IP und Browserkennung.
+
+    Als Mensch gilt ein Besucher (IP + Browserkennung, ein Tag) nur, wenn er sich als Browser meldet,
+    zur Seite auch das Stylesheet lädt (die Website verlangt immer eine Nachfrage, auch bei
+    Zwischengespeichertem), höchstens drei verschiedene fehlende Seiten abruft und niemand unter
+    seiner IP typische Scannerpfade oder Adressen mit Portangabe abgefragt hat."""
+    stylesheet, sondiert, fehlend = set(), set(), {}
+    for z in zeilen:
+        if z.get("verifiedBotCategory"):
+            continue
+        ip, pfad, status = z["clientIP"], z["clientRequestPath"], z["edgeResponseStatus"]
+        if pfad.endswith(".css") and status in (200, 304):
+            stylesheet.add((ip, z["userAgent"]))
+        if SCANNER_PFAD.search(pfad) or ":" in z["clientRequestHTTPHost"]:
+            sondiert.add(ip)
+        if status == 404 and not HARMLOS_404.match(pfad):
+            fehlend.setdefault((ip, z["userAgent"]), set()).add(pfad)
+    sucher = {wer for wer, pfade in fehlend.items() if len(pfade) > 3}
+    ergebnis = []
+    for z in zeilen:
+        ip, ua = z["clientIP"], z["userAgent"]
+        mensch = (ua.startswith("Mozilla/") and not PROGRAMM.search(ua)
+                  and z["userAgentBrowser"] not in KEIN_BROWSER
+                  and (ip, ua) in stylesheet and (ip, ua) not in sucher and ip not in sondiert)
+        ergebnis.append({**{k: v for k, v in z.items() if k not in ("clientIP", "userAgent")},
+                         "scanner": not mensch and not z.get("verifiedBotCategory")})
+    return ergebnis
+
+
+def tag_holen_gefiltert(zone_id, tag, felder, seite):
+    """Wie tag_holen, aber mit „scanner“ in jeder Gruppierung."""
+    dims = ["clientIP", "userAgent"] + sorted({d for g in GRUPPEN.values() for d in g})
+    fehlt = [d for d in dims if "dimensions_" + d not in felder]
+    if fehlt:
+        sys.exit(f"Scannerfilter: Cloudflare bietet {', '.join(fehlt)} nicht mehr an")
+    zeilen = abfragen(zone_id, tag, {"klienten": dims}, seite)["klienten"]
+    if len(zeilen) >= seite:
+        print(f"Achtung: {tag} hat mehr als {seite} Gruppen, der Tag ist unvollständig", file=sys.stderr)
+    zeilen = scanner_markieren(zeilen)
+    return zusammenfuehren([{name: [{k: z[k] for k in ("n", "besuche", "bytes", "scanner", *g)} for z in zeilen]
+                             for name, g in GRUPPEN.items()}])
 
 
 def zusammenfuehren(teile):
@@ -162,7 +221,7 @@ def auswerten(tage):
     for datum in sorted(tage):
         t = tage[datum]
         zeile = {"datum": datum, "anfragen": 0, "seitenaufrufe": 0, "besuche": 0, "downloads": 0,
-                 "appcast": 0, "bots": 0, "skripte": 0, "bytes": 0}
+                 "appcast": 0, "bots": 0, "skripte": 0, "scanner": 0, "bytes": 0}
         for z in t.get("pfade", []):
             status, pfad, n = z.get("edgeResponseStatus"), z.get("clientRequestPath", ""), z["n"]
             bot = z.get("verifiedBotCategory") or ""
@@ -171,6 +230,9 @@ def auswerten(tage):
             if bot:
                 zeile["bots"] += n
                 add(bots, bot, n)
+                continue
+            if z.get("scanner"):
+                zeile["scanner"] += n
                 continue
             a = art(pfad)
             if status == 404:
@@ -194,7 +256,7 @@ def auswerten(tage):
                                  ("systeme", systeme, "userAgentOS"),
                                  ("browser", browser, "userAgentBrowser")):
             for z in t.get(name, []):
-                if not z.get("verifiedBotCategory") and (name == "browser" or
+                if not z.get("verifiedBotCategory") and not z.get("scanner") and (name == "browser" or
                         z.get("userAgentBrowser", "-") not in KEIN_BROWSER):
                     add(ziel, z.get(feld) or "unbekannt", z["besuche"])
         verlauf.append(zeile)
@@ -218,6 +280,8 @@ KENNZAHLEN = [  # Feld, Titel, Erklärung, Farbe
     ("appcast", "Update-Abfragen", "Sparkle fragt den Appcast ab (App läuft bei Testern)", "var(--s2)"),
     ("bots", "Bots", "Bekannte Crawler (Suchmaschinen, KI, SEO)", "var(--grau)"),
     ("skripte", "Skripte", "Seitenabrufe ohne Browserkennung", "var(--grau)"),
+    ("scanner", "Scanner und Skripte", "Anfragen, die nicht von einem Browser mit Besucher stammen; oben nicht mitgezählt",
+     "var(--grau)"),
 ]
 RANGLISTEN = [
     ("seiten", "Seiten", "Aufrufe"), ("downloads", "Downloads", "Abrufe"),
@@ -422,8 +486,9 @@ def website_holen(kurz, web):
         # Abgeschlossene Tage nur einmal holen; gestern und heute immer neu (Nachzügler)
         if datei.exists() and i > 1 and "--alles" not in sys.argv:
             continue
-        teile = [tag_holen(ids[name], tag, set(lim[name]["availableFields"]),
-                           min(lim[name]["maxPageSize"], 10000)) for name in ids]
+        holen = tag_holen_gefiltert if web["scannerfilter"] else tag_holen
+        teile = [holen(ids[name], tag, set(lim[name]["availableFields"]),
+                       min(lim[name]["maxPageSize"], 10000)) for name in ids]
         datei.write_text(json.dumps(zusammenfuehren(teile), ensure_ascii=False))
         neu += 1
     tage = tage_lesen(web)
@@ -431,7 +496,8 @@ def website_holen(kurz, web):
     erg = auswerten(tage)
     (ausgabe / "daten.json").write_text(json.dumps(erg, ensure_ascii=False, indent=1))
     # CSV: Verlauf je Tag und Ranglisten
-    spalten = [k for k in ("datum", "seitenaufrufe", "besuche", "downloads", "appcast", "bots", "skripte", "anfragen")
+    spalten = [k for k in ("datum", "seitenaufrufe", "besuche", "downloads", "appcast", "bots", "skripte", "scanner",
+                            "anfragen")
                if k not in web["ohne"]]
     with open(ausgabe / "verlauf.csv", "w", newline="") as f:
         w = csv.writer(f)
