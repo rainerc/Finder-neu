@@ -16,12 +16,14 @@ als JSON in ~/Library/Application Support/<website>-statistik/tage/ ab, so wäch
 Verlauf über die 31 Tage hinaus. Tage zählen in UTC. Abgelegt werden nur Summen,
 keine IP-Adressen. Beim Abruf gruppiert das Skript die Anfragen nach IP und Browserkennung,
 um Scanner zu erkennen (siehe scanner_markieren); beides wird danach verworfen.
+Aufrufe aus dem eigenen Netz zählen nicht mit: Jeder Lauf merkt sich das Netz, in dem der Mac gerade
+hängt, in ~/Library/Application Support/web-statistik/eigene-netze.json (nur lokal, nie ins Repo).
 
 Ausgabe je Website (WEBSITES): daten.json, verlauf.csv und ranglisten.csv in build/statistik/
 (clodius.de in build/statistik/clodius/), dazu die Statistikseite statistik.html neben der
 Ablage und in iCloud Drive (TwinPanes-Statistik/ bzw. clodius-Statistik/, fürs iPhone).
 """
-import csv, datetime as dt, json, os, re, subprocess, sys, urllib.request, urllib.error
+import csv, datetime as dt, ipaddress, json, os, re, subprocess, sys, urllib.request, urllib.error
 from pathlib import Path
 
 API = "https://api.cloudflare.com/client/v4"
@@ -116,6 +118,31 @@ def abfragen(zone_id, beginn, ende, dims, seite):
              **g["dimensions"]} for g in gruppen]
 
 
+EIGENE_NETZE = SUPPORT / "web-statistik/eigene-netze.json"  # {netz: {"zuerst": datum, "zuletzt": datum}}
+
+
+def eigene_netze():
+    """Trägt das aktuelle Netz (IPv6: /56 des Anschlusses, IPv4: die Adresse) ein und liefert alle."""
+    netze = json.loads(EIGENE_NETZE.read_text()) if EIGENE_NETZE.exists() else {}
+    heute = str(dt.datetime.now(dt.timezone.utc).date())
+    for familie in ("--ipv4", "--ipv6"):
+        antwort = subprocess.run(["/usr/bin/curl", "-s", "-m", "10", familie, "https://clodius.de/cdn-cgi/trace"],
+                                 capture_output=True, text=True).stdout
+        ip = next((z[3:] for z in antwort.splitlines() if z.startswith("ip=")), None)
+        if ip:
+            netz = str(ipaddress.ip_network(f"{ip}/{32 if familie == '--ipv4' else 56}", strict=False))
+            netze.setdefault(netz, {"zuerst": heute})["zuletzt"] = heute
+    EIGENE_NETZE.parent.mkdir(parents=True, exist_ok=True)
+    EIGENE_NETZE.write_text(json.dumps(netze, indent=1))
+    return netze
+
+
+def eigene_am(netze, tag):
+    """Netze, die an diesem Tag die eigenen waren (zwischen erster und letzter Sichtung, plus ein Tag)."""
+    return [ipaddress.ip_network(n) for n, z in netze.items()
+            if dt.date.fromisoformat(z["zuerst"]) <= tag <= dt.date.fromisoformat(z["zuletzt"]) + dt.timedelta(days=1)]
+
+
 # Pfade, die nur Scanner abfragen: versteckte Dateien, PHP/WordPress, Zugangsdaten, Verwaltungsseiten
 SCANNER_PFAD = re.compile(r"/\.(?!well-known/)|\.(php|asp|aspx|jsp|env|sql|bak|ya?ml|ini|log)$|/wp-|/cgi-bin|"
                           r"/(wordpress|phpmyadmin|actuator|_proxy|___proxy|ecp|owa|@vite|META-INF)|"
@@ -161,7 +188,7 @@ def scanner_markieren(zeilen):
     return ergebnis
 
 
-def tag_holen(ids, lim, tag):
+def tag_holen(ids, lim, tag, netze):
     """Alle Gruppierungen eines UTC-Tags, über alle Zonen einer Website gemeinsam beurteilt
     (twinpanes.de leitet auf twinpanes.com um, das Stylesheet wird nur dort geladen)."""
     dims = ["clientIP", "userAgent"] + sorted({d for g in GRUPPEN.values() for d in g})
@@ -173,8 +200,13 @@ def tag_holen(ids, lim, tag):
             sys.exit(f"Cloudflare bietet für {name} nicht mehr an: {', '.join(fehlt)}")
         zeilen += abfragen(zone_id, beginn, beginn + dt.timedelta(days=1), dims,
                            min(lim[name]["maxPageSize"], 10000))
-    zeilen = scanner_markieren(zeilen)
+    eigene = eigene_am(netze, tag)
+    ips = {z["clientIP"] for z in zeilen}
+    eigene_ips = {ip for ip in ips if any(ipaddress.ip_address(ip) in n for n in eigene)}
+    eigen = [z["clientIP"] in eigene_ips for z in zeilen]
+    zeilen = [{**z, "eigen": e} for z, e in zip(scanner_markieren(zeilen), eigen)]
     return gruppieren({name: [{**{k: z[k] for k in ("n", "besuche", "bytes", *g)},
+                               "eigen": z["eigen"],
                                "scanner": z["scanner"] and not (name == "pfade" and z["abruf"])} for z in zeilen]
                        for name, g in GRUPPEN.items()})
 
@@ -220,12 +252,15 @@ def auswerten(tage):
     for datum in sorted(tage):
         t = tage[datum]
         zeile = {"datum": datum, "anfragen": 0, "seitenaufrufe": 0, "besuche": 0, "downloads": 0,
-                 "appcast": 0, "bots": 0, "scanner": 0, "bytes": 0}
+                 "appcast": 0, "bots": 0, "scanner": 0, "eigene": 0, "bytes": 0}
         for z in t.get("pfade", []):
             status, pfad, n = z.get("edgeResponseStatus"), z.get("clientRequestPath", ""), z["n"]
             bot = z.get("verifiedBotCategory") or ""
             zeile["anfragen"] += n
             zeile["bytes"] += z["bytes"]
+            if z.get("eigen"):
+                zeile["eigene"] += n
+                continue
             if bot:
                 zeile["bots"] += n
                 add(bots, bot, n)
@@ -252,7 +287,7 @@ def auswerten(tage):
                                  ("systeme", systeme, "userAgentOS"),
                                  ("browser", browser, "userAgentBrowser")):
             for z in t.get(name, []):
-                if not z.get("verifiedBotCategory") and not z.get("scanner"):
+                if not (z.get("verifiedBotCategory") or z.get("scanner") or z.get("eigen")):
                     add(ziel, z.get(feld) or "unbekannt", z["besuche"])
         verlauf.append(zeile)
     top = lambda d, n=15: [[k, v] for k, v in sorted(d.items(), key=lambda kv: -kv[1])[:n] if v]
@@ -369,7 +404,7 @@ def seite_html(erg, web):
         zeitraum, hinweis = "noch keine Daten", ""
     diagramme = "".join(_diagramm(diagrammtage, *k) for k in kennzahlen)
     ranglisten = "".join(_rangliste(erg[k], t, e) for k, t, e in listen)
-    spalten = [("datum", "Tag")] + [(k[0], k[1]) for k in kennzahlen] + [("anfragen", "Anfragen")]
+    spalten = [("datum", "Tag")] + [(k[0], k[1]) for k in kennzahlen] + [("eigene", "Eigene"), ("anfragen", "Anfragen")]
     tabelle = "".join(
         "<tr>" + "".join(f'<td{"" if k == "datum" else " class=zahl"}>'
                          f'{_datum(z[k], True) if k == "datum" else _zahl(z[k])}</td>' for k, _ in spalten) + "</tr>"
@@ -422,7 +457,7 @@ footer {{ color:var(--text2); font-size:12px; margin:28px 0 8px }}
 <body><main>
 <h1>{_esc(web["titel"])}</h1>
 <p class="unter">{" und ".join(web["zonen"])} · {zeitraum} · Stand {stand:%d.%m.%Y, %H:%M} Uhr</p>
-<p class="unter">Tage zählen in UTC, der heutige Tag ist noch unvollständig. {hinweis}</p>
+<p class="unter">Tage zählen in UTC, der heutige Tag ist noch unvollständig. Aufrufe aus dem eigenen Netz zählen nicht mit. {hinweis}</p>
 <h2>Verlauf</h2>
 <div class="raster">{diagramme}</div>
 <h2>Ranglisten (ganzer Zeitraum)</h2>
@@ -457,7 +492,7 @@ def tage_lesen(web):
     return {p.stem: json.loads(p.read_text()) for p in (web["ordner"] / "tage").glob("*.json")}
 
 
-def website_holen(kurz, web):
+def website_holen(kurz, web, netze):
     ids = zonen(web["zonen"])
     lim = {name: grenzen(z) for name, z in ids.items()}
     if "--pruefen" in sys.argv:
@@ -480,14 +515,14 @@ def website_holen(kurz, web):
         # Abgeschlossene Tage nur einmal holen; gestern und heute immer neu (Nachzügler)
         if datei.exists() and i > 1 and "--alles" not in sys.argv:
             continue
-        datei.write_text(json.dumps(tag_holen(ids, lim, tag), ensure_ascii=False))
+        datei.write_text(json.dumps(tag_holen(ids, lim, tag, netze), ensure_ascii=False))
         neu += 1
     tage = tage_lesen(web)
     ausgabe.mkdir(parents=True, exist_ok=True)
     erg = auswerten(tage)
     (ausgabe / "daten.json").write_text(json.dumps(erg, ensure_ascii=False, indent=1))
     # CSV: Verlauf je Tag und Ranglisten
-    spalten = [k for k in ("datum", "seitenaufrufe", "besuche", "downloads", "appcast", "bots", "scanner", "anfragen")
+    spalten = [k for k in ("datum", "seitenaufrufe", "besuche", "downloads", "appcast", "bots", "scanner", "eigene", "anfragen")
                if k not in web["ohne"]]
     with open(ausgabe / "verlauf.csv", "w", newline="") as f:
         w = csv.writer(f)
@@ -520,10 +555,11 @@ def main():
             print("Statistikseite →", ", ".join(seite_schreiben(auswerten(tage_lesen(web)), web)))
         return
     TOKEN = token()
+    netze = {} if "--pruefen" in sys.argv else eigene_netze()
     gescheitert = False
     for kurz, web in websites.items():
         try:
-            website_holen(kurz, web)
+            website_holen(kurz, web, netze)
         except (SystemExit, Exception) as e:  # eine gestörte Website hält die andere nicht auf
             gescheitert = True
             print(f"{dt.datetime.now():%Y-%m-%d %H:%M} {kurz}: FEHLER – {e!s}", file=sys.stderr)
