@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blog-Editor für twinpanes.com: lokale Web-Oberfläche, nur Standardbibliothek.
+"""Blog-Editor für twinpanes.com und clodius.de: lokale Web-Oberfläche, nur Standardbibliothek.
 
 Aufruf:
     python3 -I scripts/blog-editor.py [--port 8790] [--ohne-browser]
@@ -9,9 +9,11 @@ Startet einen Server auf 127.0.0.1 und öffnet den Editor im Standardbrowser.
 Strg-C im Terminal beendet ihn samt einer von ihm gestarteten Vorschau.
 Bedienung: blog/README.md
 
-Der Editor schreibt nur in blog/posts/ und blog/img/; „Seiten erzeugen“ ruft
-scripts/blog.py auf (schreibt website/public/blog/ und website/public/de/blog/).
+twinpanes.com: Der Editor schreibt nur in blog/posts/ und blog/img/; „Seiten erzeugen“
+ruft scripts/blog.py auf (schreibt website/public/blog/ und website/public/de/blog/).
 Committen nimmt nur diese Ordner mit; Hochladen läuft über scripts/website.sh.
+clodius.de (nur wenn ~/clodius-website/blog.py da ist): Beiträge in ~/clodius-website/blog,
+Erzeugen, Vorschau und Hochladen über ~/clodius-website/blog.py, kein Git.
 """
 import contextlib
 import datetime as dt
@@ -39,14 +41,37 @@ from urllib.parse import unquote, urlsplit
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / 'scripts'
-_spec = importlib.util.spec_from_file_location('blog', SCRIPTS / 'blog.py')
-blog = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(blog)
+CLODIUS = Path.home() / 'clodius-website' / 'blog.py'
 
-POSTS, IMAGES = blog.POSTS, blog.IMAGES
-PUBLIC = REPO / 'website' / 'public'
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+blog = load_module('blog', SCRIPTS / 'blog.py')
+clodius = load_module('clodius_blog', CLODIUS) if CLODIUS.is_file() else None
+
+
+class Site:
+    def __init__(self, key, name, posts, images, public, port, langs):
+        self.key, self.name, self.posts, self.images = key, name, posts, images
+        self.public, self.port, self.langs = public, port, langs
+
+
+SITES = {'twinpanes': Site('twinpanes', 'twinpanes.com', blog.POSTS, blog.IMAGES, REPO / 'website' / 'public', 8788, ('de', 'en'))}
+if clodius:
+    SITES['clodius'] = Site('clodius', 'clodius.de', clodius.POSTS, clodius.IMAGES, clodius.PUBLIC, clodius.PORT, ('de',))
+CURRENT = threading.local()  # Website der laufenden Anfrage (jede Anfrage hat ihren eigenen Thread)
+
+
+def site():
+    return CURRENT.site
+
+
 GIT_PATHS = ['blog', 'website/public/blog', 'website/public/de/blog']
-PREVIEW_PORT = 8788
 TOKEN = secrets.token_urlsafe(24)
 LOCK = threading.Lock()
 PORT = 8790
@@ -57,7 +82,7 @@ KEEP = ('.webp', '.gif', '.svg', '.avif')
 MAX_WIDTH = 1440  # Textspalte 720 px, doppelt für Retina
 preview_proc = None
 # Stand des Codes beim Start; blog-editor-starten.sh vergleicht ihn und startet einen veralteten Editor neu
-CODE_STAMP = '-'.join(str(int(f.stat().st_mtime)) for f in (Path(__file__).resolve(), SCRIPTS / 'blog.py'))
+CODE_STAMP = '-'.join(str(int(f.stat().st_mtime)) for f in (Path(__file__).resolve(), SCRIPTS / 'blog.py') + ((CLODIUS,) if clodius else ()))
 
 mimetypes.add_type('image/webp', '.webp')
 mimetypes.add_type('image/avif', '.avif')
@@ -124,7 +149,7 @@ def serialize(p):
 
 
 def write(p):
-    target = POSTS / p['file']
+    target = site().posts / p['file']
     tmp = target.with_name('.' + target.name + '.tmp')
     tmp.write_text(serialize(p), encoding='utf8')
     os.replace(tmp, target)
@@ -133,7 +158,7 @@ def write(p):
 def all_posts():
     """Alle Beiträge; unlesbare kommen mit 'error' zurück."""
     out = []
-    for path in sorted(POSTS.glob('*.md')):
+    for path in sorted(site().posts.glob('*.md')):
         try:
             out.append(parse(path))
         except (Fehler, UnicodeDecodeError) as e:
@@ -149,13 +174,13 @@ def summary_of(p):
 # ---------- Aktionen ----------
 
 def api_posts(_):
-    images = sorted(f.name for f in IMAGES.glob('*') if f.is_file() and not f.name.startswith('.')) if IMAGES.exists() else []
+    images = sorted(f.name for f in site().images.glob('*') if f.is_file() and not f.name.startswith('.')) if site().images.exists() else []
     return dict(posts=[summary_of(p) for p in all_posts()], images=images, git=git_status(),
-                cwebp=bool(find_cwebp()))
+                cwebp=bool(find_cwebp()), offen=clodius.offene_twinpanes() if clodius else [])
 
 
 def api_post(d):
-    path = POSTS / Path(d.get('file', '')).name
+    path = site().posts / Path(d.get('file', '')).name
     if not path.is_file():
         raise Fehler('Beitrag nicht gefunden')
     p = parse(path)
@@ -174,12 +199,14 @@ def api_save(d):
     except ValueError:
         raise Fehler('Das Datum muss JJJJ-MM-TT sein.')
     lang = d.get('lang')
-    if lang not in ('de', 'en'):
-        raise Fehler('Sprache muss de oder en sein.')
+    if lang not in site().langs:
+        raise Fehler(f'Sprache muss {" oder ".join(site().langs)} sein.')
     slug = (d.get('slug') or '').strip() or slugify(title)
     if not SLUG_RE.fullmatch(slug):
         raise Fehler(f'Adresse "{slug}": nur a–z, 0–9 und einzelne Bindestriche.')
 
+    if slug == 'index':
+        raise Fehler('Die Adresse "index" ist für die Übersicht reserviert.')
     posts = [p for p in all_posts() if not p.get('error')]
     oldp = next((p for p in posts if p['file'] == old), None)
     if old and not oldp:
@@ -190,7 +217,7 @@ def api_save(d):
         hint = ' Titel übersetzen oder die Adresse ändern.' if not (d.get('slug') or '').strip() or clash['lang'] != lang else ''
         raise Fehler(f'Die Adresse "{slug}" hat schon {clash["file"]}.{hint}')
     newfile = f'{date}-{slug}.md'
-    if newfile != old and (POSTS / newfile).exists():
+    if newfile != old and (site().posts / newfile).exists():
         raise Fehler(f'{newfile} gibt es schon.')
     tr = (d.get('translation') or '').strip()
     if tr:
@@ -203,10 +230,10 @@ def api_save(d):
     p = dict(file=newfile, title=title, date=date, lang=lang, summary=d.get('summary', ''), slug=slug,
              translation=tr, tags=d.get('tags', ''), draft=bool(d.get('draft')), body=d.get('body', ''),
              extra=oldp['extra'] if oldp else [])
-    POSTS.mkdir(parents=True, exist_ok=True)
+    site().posts.mkdir(parents=True, exist_ok=True)
     write(p)
     if old and old != newfile:
-        (POSTS / old).unlink()
+        (site().posts / old).unlink()
 
     # Verknüpfungen in beide Richtungen stimmig halten
     old_slug = oldp['slug'] if oldp else None
@@ -227,7 +254,7 @@ def api_save(d):
 
 
 def api_delete(d):
-    path = POSTS / Path(d.get('file', '')).name
+    path = site().posts / Path(d.get('file', '')).name
     if not path.is_file():
         raise Fehler('Beitrag nicht gefunden')
     p = parse(path)
@@ -257,7 +284,7 @@ def api_bulk(d):
     draft = d.get('draft')
     changed = []
     for f in files:
-        path = POSTS / f
+        path = site().posts / f
         if not path.is_file():
             raise Fehler(f'{f} gibt es nicht mehr.')
         p = parse(path)
@@ -286,17 +313,25 @@ def api_render(d):
     lang = d.get('lang') if d.get('lang') in blog.UI else 'de'
     title = one_line(d.get('title')) or '(ohne Titel)'
     slug = (d.get('slug') or '').strip() or slugify(title)
-    body = blog.article_html(dict(lang=lang, title=title, date=d.get('date', ''), body=d.get('body', ''),
-                                  tags=blog.split_tags(d.get('tags'))))
-    page = blog.page(lang, title, body, 1, '#', f'blog/{slug}', one_line(d.get('summary')))
-    page = page.replace('<head>', '<head>\n<base href="/site/blog/" target="_blank">', 1)
+    if site().key == 'clodius':
+        page = clodius.beitrag_seite(dict(title=title, date=d.get('date', ''), body=d.get('body', ''), slug=slug,
+                                          summary=one_line(d.get('summary')), tags=blog.split_tags(d.get('tags'))))
+    else:
+        page = twinpanes_page(d, lang, title, slug)
+    page = page.replace('<head>', f'<head>\n<base href="/site/{site().key}/blog/" target="_blank">', 1)
     warnings = style_warnings(d)
     if not one_line(d.get('summary')):
         warnings.append('Kurzfassung fehlt (erscheint in der Übersicht und im Feed)')
     for m in re.finditer(r'!\[[^\]]*\]\((img/[^)\s]+)\)', d.get('body', '')):
-        if not (IMAGES / m.group(1)[4:]).is_file():
+        if not (site().images / m.group(1)[4:]).is_file():
             warnings.append(f'Bild fehlt: {m.group(1)}')
     return dict(html=page, warnings=warnings)
+
+
+def twinpanes_page(d, lang, title, slug):
+    body = blog.article_html(dict(lang=lang, title=title, date=d.get('date', ''), body=d.get('body', ''),
+                                  tags=blog.split_tags(d.get('tags'))))
+    return blog.page(lang, title, body, 1, '#', f'blog/{slug}', one_line(d.get('summary')))
 
 
 def run(args, timeout=120, stdin=None):
@@ -306,7 +341,12 @@ def run(args, timeout=120, stdin=None):
 
 
 def build(drafts):
-    code, out = run([sys.executable, '-I', str(SCRIPTS / 'blog.py'), str(PUBLIC)] + (['--entwuerfe'] if drafts else []))
+    if site().key == 'clodius':  # public/ bleibt immer ohne Entwürfe, die gibt es nur in der Vorschau
+        code, out = run([sys.executable, '-I', str(CLODIUS)])
+        if code:
+            raise Fehler('Seiten erzeugen fehlgeschlagen:\n' + out)
+        return out
+    code, out = run([sys.executable, '-I', str(SCRIPTS / 'blog.py'), str(site().public)] + (['--entwuerfe'] if drafts else []))
     if code:
         raise Fehler('Seiten erzeugen fehlgeschlagen:\n' + out)
     return out
@@ -334,7 +374,10 @@ def api_preview(d):
         out = build(bool(d.get('drafts')))
         stop_preview()
         log = tempfile.NamedTemporaryFile('w+', prefix='blog-editor-vorschau.', suffix='.log', delete=False)
-        preview_proc = subprocess.Popen(['/bin/zsh', str(SCRIPTS / 'website.sh'), '--vorschau', path], cwd=REPO,
+        cmd = ['/bin/zsh', str(SCRIPTS / 'website.sh'), '--vorschau', path]
+        if site().key == 'clodius':
+            cmd = [sys.executable, '-u', '-I', str(CLODIUS), '--vorschau', path] + (['--entwuerfe'] if d.get('drafts') else [])
+        preview_proc = subprocess.Popen(cmd, cwd=REPO,
                                         stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                         start_new_session=True)
         for _ in range(100):
@@ -342,17 +385,19 @@ def api_preview(d):
                 log.seek(0)
                 raise Fehler('Vorschau ließ sich nicht starten:\n' + log.read())
             with contextlib.suppress(OSError):
-                urllib.request.urlopen(f'http://127.0.0.1:{PREVIEW_PORT}/', timeout=1).close()
+                urllib.request.urlopen(f'http://127.0.0.1:{site().port}/', timeout=1).close()
                 break
             time.sleep(0.1)
         else:
             raise Fehler('Vorschau antwortet nicht.')
-        url = f'http://localhost:{PREVIEW_PORT}/{path}'
+        url = f'http://localhost:{site().port}/{path}'
     return dict(output=out + f'\nVorschau: {url} (öffnet im Standardbrowser, enthält Entwürfe: {"ja" if d.get("drafts") else "nein"})',
                 url=url, git=git_status())
 
 
 def git_status():
+    if site().key != 'twinpanes':
+        return []
     r = subprocess.run(['git', 'status', '--porcelain=v1', '--untracked-files=all', '--'] + GIT_PATHS,
                        cwd=REPO, capture_output=True, text=True)
     return [line for line in r.stdout.splitlines() if line.strip()] if r.returncode == 0 else []
@@ -363,6 +408,8 @@ def api_git(_):
 
 
 def api_commit(d):
+    if site().key != 'twinpanes':
+        raise Fehler(f'{site().name} liegt nicht in Git.')
     msg = (d.get('message') or '').strip()
     if not msg:
         raise Fehler('Commit-Nachricht fehlt.')
@@ -395,6 +442,14 @@ def api_commit(d):
 def api_upload(d):
     if d.get('confirm') != 'hochladen':
         raise Fehler('Hochladen nicht bestätigt.')
+    if d.get('site') != site().key:
+        raise Fehler('Hochladen abgebrochen: Die bestätigte Website passt nicht zur gewählten.')
+    if site().key == 'clodius':
+        with LOCK:
+            code, out = run([sys.executable, '-u', '-I', str(CLODIUS), '--hochladen'], timeout=900, stdin='ja\n')
+            if code:
+                raise Fehler(out + '\nHochladen fehlgeschlagen.')
+            return dict(output=out)
     with LOCK:
         log = ['Seiten ohne Entwürfe erzeugt: ' + build(False)]
         code, out = run(['/bin/zsh', str(SCRIPTS / 'website.sh'), '--hochladen'], timeout=900, stdin='ja\n')
@@ -415,10 +470,10 @@ def sips_value(path, key):
 
 
 def unique_image(base, ext):
-    IMAGES.mkdir(parents=True, exist_ok=True)
-    target, n = IMAGES / f'{base}{ext}', 2
+    site().images.mkdir(parents=True, exist_ok=True)
+    target, n = site().images / f'{base}{ext}', 2
     while target.exists():
-        target = IMAGES / f'{base}-{n}{ext}'
+        target = site().images / f'{base}-{n}{ext}'
         n += 1
     return target
 
@@ -459,6 +514,7 @@ def add_image(name, data):
 
 
 def api_quit(_):
+    print('Über den Knopf „Beenden“ beendet.', flush=True)
     stop_preview()
     threading.Timer(0.3, SERVER.shutdown).start()
     return dict(output='Blog-Editor beendet.')
@@ -499,12 +555,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/version':
             return self.send(200, CODE_STAMP, 'text/plain; charset=utf-8')
         if path == '/':
-            return self.send(200, PAGE.replace('__TOKEN__', TOKEN), 'text/html; charset=utf-8')
-        if path.startswith('/site/'):
-            rel = path[len('/site/'):]
-            base = PUBLIC
+            names = json.dumps({k: v.name for k, v in SITES.items()})
+            return self.send(200, PAGE.replace('__TOKEN__', TOKEN).replace('__SITES__', names), 'text/html; charset=utf-8')
+        m = re.match(r'/site/(\w+)/(.*)', path, re.S)
+        if m and m.group(1) in SITES:
+            CURRENT.site, rel = SITES[m.group(1)], m.group(2)
+            base = site().public
             if rel.startswith('blog/img/'):
-                base, rel = IMAGES, rel[len('blog/img/'):]
+                base, rel = site().images, rel[len('blog/img/'):]
             f = (base / rel).resolve()
             if f.is_dir():
                 f = f / 'index.html'
@@ -520,6 +578,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(413, {'error': 'Datei zu groß (max. 60 MB)'})
         raw = self.rfile.read(n)
         route = urlsplit(self.path).path
+        CURRENT.site = SITES.get(self.headers.get('X-Site') or '')
+        if not CURRENT.site:
+            return self.send(400, {'error': 'Unbekannte Website (Editor neu laden)'})
         try:
             if route == '/api/image':
                 result = add_image(unquote(self.headers.get('X-Filename') or 'bild.png'), raw)
@@ -570,13 +631,13 @@ PAGE = r'''<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Blog-Editor · TwinPanes</title>
-<link rel="icon" type="image/png" href="/site/icon.png?v=d">
+<title>Blog-Editor</title>
+<link rel="icon" type="image/png" href="/site/twinpanes/icon.png?v=d">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#0b1f24);--panel:light-dark(#fffdf8,#0f282e);--ink:light-dark(#10282e,#efe9dc);--mute:light-dark(#4b6066,#a7bab7);--amb:#f2a922;--line:light-dark(#ddd6c6,#23393e);--sel:light-dark(#f3e4c2,#1d3d45);--red:light-dark(#b3261e,#ff6b5e);--warn:light-dark(#8a5a00,#f2a922)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{font-weight:700;display:flex;align-items:center;gap:8px;margin-right:8px}.brand img{width:24px;height:24px}
 .sp{flex:1}
@@ -586,9 +647,11 @@ button.primary{background:var(--amb);border-color:var(--amb);color:#10282e;font-
 button.danger{color:var(--red);border-color:var(--red)}
 button.upload{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 .check{display:inline-flex;align-items:center;gap:4px;color:var(--mute)}
-.main{display:grid;grid-template-columns:270px minmax(420px,1fr) minmax(380px,1fr);min-height:0}
+.main{flex:1;display:grid;grid-template-columns:270px minmax(420px,1fr) minmax(380px,1fr);min-height:0}
 aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 aside .tools{padding:8px;display:flex;gap:6px}aside .tools input{flex:1;min-width:0}
+#offen{padding:7px 12px;border-bottom:1px solid var(--line);background:var(--sel);font-size:13px}
+#site{font-weight:600}
 #list{overflow:auto;flex:1;margin:0;padding:0;list-style:none}
 #list li{padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
 #list li:hover{background:color-mix(in srgb,var(--sel) 50%,transparent)}#list li.active{background:var(--sel)}
@@ -631,16 +694,18 @@ footer.zu #log{display:none}
 </head>
 <body>
 <header>
-  <span class="brand"><img src="/site/icon.png?v=d" alt="">Blog-Editor</span>
+  <span class="brand"><img src="/site/twinpanes/icon.png?v=d" alt="">Blog-Editor</span>
+  <select id="site" title="Für welche Website du schreibst" aria-label="Website"></select>
   <button id="new" class="primary" title="Neuen Beitrag anlegen">Neuer Beitrag</button>
   <span class="sp"></span>
   <label class="check" title="Entwürfe in Seiten und Vorschau mit erzeugen (Committen und Hochladen erzeugen immer ohne Entwürfe)"><input type="checkbox" id="drafts" checked> Entwürfe mitnehmen</label>
-  <button id="build" title="scripts/blog.py: schreibt website/public/blog und website/public/de/blog">Seiten erzeugen</button>
-  <button id="preview" title="Seiten erzeugen und die Website-Vorschau (localhost:8788) im Browser öffnen">Vorschau öffnen</button>
+  <button id="build" title="Blogseiten im Website-Ordner auf diesem Mac neu schreiben">Seiten erzeugen</button>
+  <button id="preview" title="Seiten erzeugen und die Website-Vorschau im Browser öffnen">Vorschau öffnen</button>
   <button id="commit" title="Beiträge, Bilder und erzeugte Seiten committen und auf main pushen">Committen und pushen</button>
   <button id="quit" title="Editor und Vorschau beenden">Beenden</button>
-  <button id="upload" class="upload" title="Ganze Website auf twinpanes.com ersetzen (mit Rückfrage)">Auf twinpanes.com hochladen …</button>
+  <button id="upload" class="upload">Hochladen …</button>
 </header>
+<div id="offen" hidden></div>
 <div class="main">
   <aside>
     <div class="tools"><input id="q" type="search" placeholder="Suchen"></div>
@@ -657,11 +722,11 @@ footer.zu #log{display:none}
     <div class="fields">
       <label for="title">Titel</label><input id="title" class="wide" autocomplete="off">
       <label for="date">Datum</label><input id="date" type="date">
-      <label for="lang">Sprache</label><select id="lang"><option value="de">Deutsch</option><option value="en">Englisch</option></select>
+      <label for="lang" data-tp>Sprache</label><select id="lang" data-tp><option value="de">Deutsch</option><option value="en">Englisch</option></select>
       <label for="slug">Adresse</label><input id="slug" placeholder="aus dem Titel" autocomplete="off" spellcheck="false">
       <label for="draft">Entwurf</label><span><input id="draft" type="checkbox"> <span class="check">nur mit „Entwürfe mitnehmen“</span></span>
       <span></span><span class="hint" id="urlhint"></span>
-      <label for="translation">Übersetzung</label><select id="translation" class="wide"></select>
+      <label for="translation" data-tp>Übersetzung</label><select id="translation" class="wide" data-tp></select>
       <label for="tags">Themen</label><input id="tags" class="wide" placeholder="mit Komma getrennt, z. B. Beta, Funktionen" autocomplete="off">
       <span></span><span class="hint" id="taghint"></span>
       <label for="summary">Kurzfassung</label><input id="summary" class="wide" placeholder="ein bis zwei Sätze für Übersicht und Feed">
@@ -705,13 +770,16 @@ footer.zu #log{display:none}
 </div>
 <footer id="foot" class="zu"><div class="head" id="foothead"><span>Protokoll</span><span id="footstate">einblenden</span></div><pre id="log"></pre></footer>
 <script>
-const TOKEN = '__TOKEN__';
+const TOKEN = '__TOKEN__', SITES = __SITES__;
+let site = localStorage.getItem('site'); if (!SITES[site]) site = 'twinpanes';
 const $ = id => document.getElementById(id);
 let selected = new Set(), anchor = null;
 let posts = [], images = [], git = [], cur = null, dirty = false, slugAuto = false, timer = null;
 
 async function api(path, data) {
-  const r = await fetch(path, {method: 'POST', headers: {'X-Token': TOKEN, 'Content-Type': 'application/json'}, body: JSON.stringify(data || {})});
+  const r = await fetch(path, {method: 'POST', headers: {'X-Token': TOKEN, 'X-Site': site, 'Content-Type': 'application/json'}, body: JSON.stringify(data || {})});
+  if (r.status === 403 && !dirty) { location.reload(); return new Promise(() => {}); }  // Editor wurde neu gestartet, Seite ist veraltet
+  if (r.status === 403) throw new Error('Der Editor wurde neu gestartet. Kopiere deinen ungesicherten Text und lade die Seite dann neu (⌘R).');
   const j = await r.json().catch(() => ({error: 'Antwort unlesbar (' + r.status + ')'}));
   if (!r.ok || j.error) throw new Error(j.error || r.status);
   if (j.git) setGit(j.git);
@@ -745,9 +813,37 @@ function slugify(s) {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 function fmtDate(d) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : (d || '–'); }
 
+function showSite() {
+  $('site').innerHTML = Object.entries(SITES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  $('site').value = site;
+  const tp = site === 'twinpanes';
+  document.querySelectorAll('[data-tp]').forEach(el => el.hidden = !tp);
+  $('commit').hidden = $('mktr').hidden = !tp;
+  $('upload').textContent = `Auf ${SITES[site]} hochladen …`;
+  $('upload').title = `Ganze Website auf ${SITES[site]} ersetzen (mit Rückfrage)`;
+}
+function showOffen(list) {
+  const el = $('offen');
+  el.hidden = !list.length;
+  el.textContent = list.length ? `Noch nicht auf clodius.de angerissen: ${list.map(t => `„${t}“`).join(', ')}. ` +
+    (site === 'clodius' ? 'Kommt beim nächsten Hochladen mit, sobald der Beitrag auf twinpanes.com online ist.'
+      : 'Erst hier hochladen, dann oben zu clodius.de wechseln und dort hochladen.') : '';
+}
+function clearEditor() {
+  cur = null; dirty = false; selected.clear(); anchor = null; clearTimeout(timer); hideBulk();
+  $('frame').srcdoc = ''; $('warn').className = ''; $('warn').textContent = '';
+  for (const id of ['title', 'date', 'slug', 'summary', 'tags', 'body']) $(id).value = '';
+  showEditor(false); $('state').textContent = ''; $('urlhint').textContent = ''; $('taghint').textContent = '';
+}
+$('site').onchange = () => {
+  if (!leaveOk()) { $('site').value = site; return; }
+  site = $('site').value; localStorage.setItem('site', site);
+  clearEditor(); $('q').value = ''; showSite(); refresh().catch(fail);
+};
+
 async function refresh() {
   const j = await api('/api/posts');
-  posts = j.posts; images = j.images;
+  posts = j.posts; images = j.images; showOffen(j.offen);
   renderList(); fillImages(); if (cur) { fillTranslations(); fillTagHint(); }
   if (!j.cwebp) log('Hinweis: cwebp nicht gefunden, Bilder werden unverändert übernommen (brew install webp).');
 }
@@ -770,7 +866,7 @@ function renderList() {
     li.onclick = e => p.error ? alert(p.error) : listClick(p.file, e);
     $('list').append(li);
   }
-  if (!$('list').children.length) $('list').innerHTML = '<li class="empty">Keine Beiträge</li>';
+  if (!$('list').children.length) $('list').innerHTML = posts.length ? '<li class="empty">Nichts gefunden</li>' : `<li class="empty">Noch keine Beiträge für ${SITES[site]}. Klick oben auf „Neuer Beitrag“.</li>`;
 }
 function visibleFiles() { return [...$('list').querySelectorAll('li[data-file]')].map(li => li.dataset.file); }
 function listClick(file, e) {
@@ -856,6 +952,8 @@ function load(p) {
 }
 function showEditor(on) {
   for (const id of ['save', 'dup', 'mktr', 'del']) $(id).disabled = !on;
+  $('body').placeholder = on ? 'Text in Markdown. Bilder hierher ziehen oder einsetzen.'
+    : 'Noch kein Beitrag geöffnet.\n\nKlick oben auf „Neuer Beitrag“ oder links auf einen vorhandenen, dann kannst du hier schreiben.';
   document.querySelectorAll('.fields input, .fields select, .toolbar button, .toolbar select, #body').forEach(el => el.disabled = !on);
 }
 function collect() {
@@ -875,9 +973,9 @@ function updateHint() {
   const slug = $('slug').value.trim() || slugify($('title').value);
   const h = $('urlhint');
   if (cur && cur.file && !cur.draft && slug !== cur.slug) {
-    h.className = 'hint warn'; h.textContent = `Neue Adresse twinpanes.com/blog/${slug} – bisherige Links auf /blog/${cur.slug} gehen dann ins Leere.`;
+    h.className = 'hint warn'; h.textContent = `Neue Adresse ${SITES[site]}/blog/${slug} – bisherige Links auf /blog/${cur.slug} gehen dann ins Leere.`;
   } else {
-    h.className = 'hint'; h.textContent = `twinpanes.com/blog/${slug || '…'}  ·  Datei blog/posts/${$('date').value || 'JJJJ-MM-TT'}-${slug || '…'}.md`;
+    h.className = 'hint'; h.textContent = `${SITES[site]}/blog/${slug || '…'}  ·  Datei blog/posts/${$('date').value || 'JJJJ-MM-TT'}-${slug || '…'}.md`;
   }
 }
 function tagList(s) { return (s || '').split(',').map(x => x.trim()).filter(Boolean); }
@@ -943,9 +1041,7 @@ async function del() {
   try {
     const j = await api('/api/delete', {file: cur.file});
     log('In den Papierkorb: ' + j.trash + (j.changed.length ? ' · Verknüpfung entfernt in ' + j.changed.join(', ') : ''));
-    cur = null; dirty = false; $('frame').srcdoc = ''; $('warn').textContent = '';
-    for (const id of ['title', 'date', 'slug', 'summary', 'tags', 'body']) $(id).value = '';
-    showEditor(false); $('state').textContent = ''; $('urlhint').textContent = '';
+    clearEditor();
     await refresh();
   } catch (e) { fail(e); }
 }
@@ -994,7 +1090,7 @@ async function uploadFiles(files) {
     if (!(f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name))) { log('Kein Bild, übersprungen: ' + f.name, true); continue; }
     log('Bild wird übernommen: ' + (f.name || 'eingesetztes Bild'));
     try {
-      const r = await fetch('/api/image', {method: 'POST', headers: {'X-Token': TOKEN, 'X-Filename': encodeURIComponent(f.name || 'bild.png')}, body: f});
+      const r = await fetch('/api/image', {method: 'POST', headers: {'X-Token': TOKEN, 'X-Site': site, 'X-Filename': encodeURIComponent(f.name || 'bild.png')}, body: f});
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.error || r.status);
       log(`blog/${j.path}: ${j.note}`);
@@ -1049,7 +1145,7 @@ $('build').onclick = () => busy($('build'), 'Erzeuge …', async () => {
 $('preview').onclick = () => busy($('preview'), 'Starte …', async () => {
   if (dirty && !(await save())) return;
   const drafts = $('drafts').checked;
-  const path = cur && cur.file && (!cur.draft || drafts) ? `blog/${cur.slug}.html` : (cur && cur.lang === 'de' ? 'de/blog/' : 'blog/');
+  const path = cur && cur.file && (!cur.draft || drafts) ? `blog/${cur.slug}${site === 'clodius' ? '' : '.html'}` : (site === 'twinpanes' && cur && cur.lang === 'de' ? 'de/blog/' : 'blog/');
   const j = await api('/api/preview', {drafts, path});
   log(j.output);
 });
@@ -1068,12 +1164,14 @@ $('upload').onclick = () => busy($('upload'), 'Lädt hoch …', async () => {
   if (dirty && !(await save())) return;
   await api('/api/git');
   const warnGit = git.length ? `\n\nAchtung: ${git.length} Änderung(en) sind noch nicht committet.` : '';
-  if (!confirm('Website auf twinpanes.com hochladen?\n\nDie Seiten werden ohne Entwürfe neu erzeugt. Danach ersetzt scripts/website.sh --hochladen ALLE Dateien der Live-Seite durch den Stand von website/public.' + warnGit + draftNote())) return;
-  if (!confirm('Wirklich jetzt hochladen? Das ist sofort öffentlich.')) return;
+  const ziel = site;
+  if (!confirm(`Website auf ${SITES[ziel]} hochladen?\n\nDie Seiten werden ohne Entwürfe neu erzeugt. Danach werden ALLE Dateien der Live-Seite durch den Stand auf diesem Mac ersetzt.` + warnGit + draftNote())) return;
+  if (!confirm(`Wirklich jetzt auf ${SITES[ziel]} hochladen? Das ist sofort öffentlich.`)) return;
   log('Hochladen gestartet …');
-  const j = await api('/api/upload', {confirm: 'hochladen'});
+  const j = await api('/api/upload', {confirm: 'hochladen', site: ziel});
   log(j.output);
   if (posts.some(p => p.draft)) log('Nicht hochgeladen (Entwurf): ' + posts.filter(p => p.draft).map(p => p.title).join(', '));
+  await refresh();
 });
 
 $('quit').onclick = async () => {
@@ -1082,7 +1180,7 @@ $('quit').onclick = async () => {
   dirty = false;
   document.body.innerHTML = '<p class="empty">Blog-Editor beendet. Neu starten über den Kurzbefehl „Blog-Editor“ oder python3 -I scripts/blog-editor.py.</p>';
 };
-showEditor(false);
+showEditor(false); showSite();
 refresh().catch(fail);
 </script>
 </body>
