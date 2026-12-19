@@ -190,7 +190,7 @@ def scanner_markieren(zeilen):
 
 def tag_holen(ids, lim, tag, netze):
     """Alle Gruppierungen eines UTC-Tags, über alle Zonen einer Website gemeinsam beurteilt
-    (twinpanes.de leitet auf twinpanes.com um, das Stylesheet wird nur dort geladen)."""
+    (wer auf twinpanes.com als Scanner auffällt, zählt auch auf twinpanes.de nicht)."""
     dims = ["clientIP", "userAgent"] + sorted({d for g in GRUPPEN.values() for d in g})
     beginn = dt.datetime.combine(tag, dt.time(), dt.timezone.utc)
     zeilen = []
