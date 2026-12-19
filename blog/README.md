@@ -10,6 +10,15 @@ Startet eine lokale Oberfläche (http://localhost:8790/, nur auf diesem Mac erre
 
 Ohne Terminal: Kurzbefehl **„Blog-Editor“** (Kurzbefehle-App, auch in der Menüleiste). Er führt `~/finder-neu/scripts/blog-editor-starten.sh` aus: startet den Editor im Hintergrund (Ausgabe in `~/Library/Logs/blog-editor.log`) oder öffnet ihn nur, wenn er schon läuft. Hat sich der Code des Editors seit dem Start geändert, startet der Kurzbefehl ihn selbst neu (ungesicherte Änderungen im alten Fenster lassen sich danach nicht mehr sichern). Beenden über den Knopf **Beenden** im Editor oder `scripts/blog-editor-starten.sh --beenden`. Der Kurzbefehl braucht in Kurzbefehle → Einstellungen → Erweitert „Skripte ausführen erlauben“.
 
+**Zwei Websites:** Oben links wählst du, ob du für twinpanes.com oder clodius.de schreibst. clodius.de erscheint nur, wenn es `~/clodius-website/blog.py` gibt. Unterschiede dort:
+
+- Beiträge und Bilder liegen in `~/clodius-website/blog/`, nicht in diesem (öffentlichen) Repo; nur Deutsch, keine Übersetzungen, kein Committen
+- Veröffentlichte deutsche TwinPanes-Beiträge erscheinen dort automatisch als Anriss mit Link auf twinpanes.com. Ein Streifen oben im Editor nennt die, die auf clodius.de noch fehlen oder geändert wurden. Reihenfolge: erst twinpanes.com hochladen, dann clodius.de (was auf twinpanes.com noch nicht online ist, bleibt weg)
+- „Seiten erzeugen“ schreibt immer ohne Entwürfe; Entwürfe zeigt nur die Vorschau (http://localhost:8789/)
+- „Auf clodius.de hochladen …“ ersetzt die ganze Website clodius.de. Ohne Editor: `python3 -I ~/clodius-website/blog.py --hochladen`
+
+Alles Folgende beschreibt twinpanes.com, gilt sonst aber für beide.
+
 - **Links** alle Beiträge mit Datum, Sprache, ⇄ für verknüpfte Übersetzung und „Entwurf“; Suchfeld oben
 - **Neuer Beitrag** legt einen Entwurf mit heutigem Datum an. Adresse (slug) entsteht aus dem Titel, bis man sie selbst ändert; Datei ist immer `posts/<Datum>-<Adresse>.md`. Datum oder Adresse ändern benennt die Datei um (bei veröffentlichten Beiträgen warnt der Editor, weil sich die Adresse ändert)
 - **Sichern** (⌘S) schreibt die Datei. Ungesicherte Änderungen zeigt „ungesichert“; beim Wechseln fragt der Editor nach
