@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinPanes für den Mac App Store · TwinPanes</title>
+<meta name="description" content="Neben der direkten Version bereite ich eine Ausgabe für den Mac App Store vor. Was sie anders macht und wie es weitergeht.">
+<link rel="canonical" href="https://twinpanes.com/blog/twinpanes-fuer-den-mac-app-store">
+<link rel="alternate" hreflang="de" href="https://twinpanes.com/blog/twinpanes-fuer-den-mac-app-store">
+<link rel="alternate" hreflang="en" href="https://twinpanes.com/blog/twinpanes-for-the-mac-app-store">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TwinPanes">
+<meta property="og:title" content="TwinPanes für den Mac App Store">
+<meta property="og:description" content="Neben der direkten Version bereite ich eine Ausgabe für den Mac App Store vor. Was sie anders macht und wie es weitergeht.">
+<meta property="og:url" content="https://twinpanes.com/blog/twinpanes-fuer-den-mac-app-store">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://twinpanes.com/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "TwinPanes für den Mac App Store", "description": "Neben der direkten Version bereite ich eine Ausgabe für den Mac App Store vor. Was sie anders macht und wie es weitergeht.", "datePublished": "2026-12-20", "inLanguage": "de", "url": "https://twinpanes.com/blog/twinpanes-fuer-den-mac-app-store", "mainEntityOfPage": "https://twinpanes.com/blog/twinpanes-fuer-den-mac-app-store", "image": "https://twinpanes.com/brand/og-image.png", "keywords": ["Neuigkeiten", "App Store"], "author": {"@type": "Person", "@id": "https://clodius.de/#rainer", "name": "Rainer Clodius", "url": "https://clodius.de/", "sameAs": ["https://mastodon.social/@rainerc"]}, "publisher": {"@type": "Person", "@id": "https://clodius.de/#rainer", "name": "Rainer Clodius", "url": "https://clodius.de/", "sameAs": ["https://mastodon.social/@rainerc"]}, "isPartOf": {"@type": "Blog", "name": "TwinPanes Blog", "url": "https://twinpanes.com/de/blog/"}, "about": {"@type": "SoftwareApplication", "name": "TwinPanes", "url": "https://twinpanes.com/", "operatingSystem": "macOS"}, "workTranslation": {"@type": "BlogPosting", "url": "https://twinpanes.com/blog/twinpanes-for-the-mac-app-store", "inLanguage": "en"}}</script>
+
+<link rel="alternate" type="application/rss+xml" title="TwinPanes Blog" href="../blog/feed.xml">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon.png?v=d">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#0b1f24);--ink:light-dark(#10282e,#efe9dc);--mute:light-dark(#4b6066,#a7bab7);--amb:#f2a922;--line:light-dark(#ddd6c6,#23393e)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-decoration-color:var(--amb);text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.other{font-weight:600;font-size:15px;display:inline-flex;align-items:center}
+.home{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.home img{width:36px;height:36px}.home span{color:var(--mute);font-weight:500}
+h1{font-weight:700;letter-spacing:-.03em;font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 16px}
+h2{font-size:22px;margin:36px 0 8px;letter-spacing:-.01em}h3{font-size:18px;margin:28px 0 6px}
+ul,ol{padding-left:22px}li{margin:6px 0}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+blockquote{margin:20px 0;padding-left:16px;border-left:3px solid var(--amb);color:var(--mute)}
+code{font:.9em 'JetBrains Mono',ui-monospace,Menlo,monospace;background:light-dark(#ece5d6,#14313a);padding:1px 5px;border-radius:5px}
+pre{padding:14px 16px;background:light-dark(#fffdf8,#0f282e);border:1px solid var(--line);border-radius:10px;overflow-x:auto}pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.meta{color:var(--mute);font-size:15px;margin:0 0 28px}
+.lead{font-size:19px;color:var(--mute);margin:0 0 32px}
+.posts{list-style:none;padding:0;margin:0}.posts li{margin:0;padding:22px 0;border-top:1px solid var(--line)}
+.posts h3{margin:4px 0 6px;font-size:21px}.posts h3 a{text-decoration:none}.posts h3 a:hover{text-decoration:underline}
+.posts p{margin:0;color:var(--mute)}.posts .chips{margin-top:8px}
+.month{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:36px 0 0}
+.crumb{margin:0 0 20px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;font-size:13px;line-height:1.6;border:1px solid var(--line);border-radius:999px;padding:0 10px;text-decoration:none;color:var(--mute)}
+a.chip:hover{border-color:var(--amb);color:var(--ink)}.chip.on{border-color:var(--amb);color:var(--ink);font-weight:600}.chip small{opacity:.7;margin-left:4px}
+.filters{margin:0 0 8px;font-size:15px}.filters .chips{margin:0 0 10px}.filters b{color:var(--mute);font-weight:600;margin-right:4px;font-size:14px}
+article .chips{margin:-18px 0 28px}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.note{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:16px;margin-top:48px}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="../de/"><img src="../icon.png?v=d" alt="">TwinPanes <span>Blog</span></a><a title="English" aria-label="English" class="other" href="twinpanes-for-the-mac-app-store.html" hreflang="en" lang="en"><svg viewBox="0 0 60 30" style="display:block;height:18px;width:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)" aria-hidden="true"><clipPath id="uks2"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ukt2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#uks2)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukt2)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg></a></nav>
+<p class="crumb"><a href="../de/blog/">← Alle Beiträge</a></p>
+<article>
+<h1>TwinPanes für den Mac App Store</h1>
+<p class="meta"><time datetime="2026-12-20">20. Dezember 2026</time></p>
+<p class="chips"><a class="chip" href="../de/blog/tag/neuigkeiten.html">Neuigkeiten</a><a class="chip" href="../de/blog/tag/app-store.html">App Store</a></p>
+<p>TwinPanes soll es künftig auf zwei Wegen geben: wie bisher direkt von dieser Website und zusätzlich im Mac App Store. Die Store-Version läuft inzwischen auf meinem Mac, und den ersten großen Test hat sie hinter sich.</p>
+<h3>Warum eine eigene Version?</h3>
+<p>Apps aus dem App Store laufen in einer „Sandbox“. Sie dürfen nur die Ordner öffnen, die du ihnen ausdrücklich freigibst. Für die meisten Programme ist das kein Problem, für einen Dateimanager schon: Er soll ja gerade überall hinkommen.</p>
+<p>Die Store-Version fragt deshalb beim ersten Start nach deiner Festplatte. Du wählst einmal „Macintosh HD“ aus, und TwinPanes merkt sich die Freigabe. Externe Laufwerke und Netzwerkfreigaben gibst du auf dieselbe Weise frei.</p>
+<h3>Was geht, was fehlt?</h3>
+<p>Getestet habe ich alles, was in der Sandbox heikel ist. Netzlaufwerke, SFTP und FTP, die Suche, Archive und die Sammelablage funktionieren auch in der Store-Version.</p>
+<p>Einiges ist in der Sandbox nicht erlaubt oder passt nicht zu den Regeln des App Store. Diese Funktionen bleiben der direkten Version vorbehalten:</p>
+<ul><li>die Befehlszeile unter den Fenstern und Knöpfe mit Shell-Befehlen</li><li>Befehle im Terminal ausführen („Terminal hier öffnen“ soll bleiben)</li><li>das Informationsfenster des Finders (TwinPanes hat ein eigenes)</li><li>Eigentümer und Tags mit Administrator-Passwort ändern</li><li>den Papierkorb in der App anzeigen, Objekte zurücklegen und ihn leeren. In den Papierkorb legen geht, öffnen kannst du ihn wie gewohnt über das Dock.</li></ul>
+<p>Beide Versionen haben getrennte Einstellungen und Favoriten. Wer von der einen zur anderen wechselt, richtet sie neu ein.</p>
+<h3>Was heißt das für die direkte Version?</h3>
+<p>Sie bleibt und behält alle Funktionen. Beide Ausgaben entstehen aus demselben Quellcode, neue Funktionen kommen also beiden zugute, soweit die Sandbox sie zulässt.</p>
+<p>Der Test hat sich auch für die direkte Version gelohnt. Dabei sind Fehler aufgefallen, die in beiden Ausgaben steckten: ZIP-Dateien mit Passwort ließen sich nicht entpacken, und die Anmeldung per SFTP mit Passwort klappte nicht. Beides ist behoben. Außerdem entpackt ein Doppelklick auf ein Archiv jetzt wie im Finder direkt daneben.</p>
+<h3>Wie geht es weiter?</h3>
+<p>Die Store-Version soll sich in der Beta über TestFlight ausprobieren lassen, Apples Weg für Testversionen. Danach muss Apple die App noch prüfen. Einen Termin nenne ich deshalb erst, wenn er feststeht.</p>
+<p>Welche Version würdest du nehmen, und warum? Schreib es mir gern im <a href="https://forum.twinpanes.com/" rel="noopener">Forum</a>.</p>
+</article>
+<p class="note"><a href="twinpanes-for-the-mac-app-store.html" hreflang="en">Diesen Beitrag gibt es auch auf Englisch</a> · <a href="../de/blog/">Alle Beiträge</a> · <a href="feed.xml">RSS-Feed</a></p>
+</main>
+</body>
+</html>
