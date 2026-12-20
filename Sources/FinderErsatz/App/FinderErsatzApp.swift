@@ -372,13 +372,18 @@ struct BrowserCommands: Commands {
             Button("Tastenkürzel-Übersicht") { openHelp(topic: "tastenkuerzel") }
             Button("Erste Schritte") { openHelp(topic: "erste-schritte") }
             Button("Probleme lösen") { openHelp(topic: "probleme") }
-            Button("Versionsverlauf") { openHelp(topic: "versionsverlauf") }
+            // Store-Version: Der Verlauf beschreibt die Betas der direkten Version (Thema dort ausgeblendet)
+            if !Distribution.isAppStore {
+                Button("Versionsverlauf") { openHelp(topic: "versionsverlauf") }
+            }
             Divider()
             item(.feedback) { Feedback.compose() }
             item(.problemReport) { ProblemReportWindowController.shared.show() }
             Divider()
-            item(.website) { WebLinks.open(WebLinks.website) }
-            item(.blog) { WebLinks.open(WebLinks.blog) }
+            if ShortcutAction.website.isAvailable {
+                item(.website) { WebLinks.open(WebLinks.website) }
+                item(.blog) { WebLinks.open(WebLinks.blog) }
+            }
             item(.forum) { WebLinks.open(WebLinks.forum) }
             Divider()
             Menu("Diagnose") {

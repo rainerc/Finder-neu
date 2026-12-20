@@ -22,6 +22,7 @@ Open Settings with `⌘,`.
 
 Click a field and press the new key combination. ⌫ removes the shortcut, Esc cancels. If the combination is already taken, it is removed there. Overview: [Keyboard Shortcuts](help:tastenkuerzel).
 
+@nur direkt
 ## Updates
 
 Only in the version from twinpanes.com. **TwinPanes → Check for Updates …** looks for a new version right away. On the second launch TwinPanes asks once whether it should check by itself; you can change this in **Settings → Updates**:
@@ -32,6 +33,12 @@ Only in the version from twinpanes.com. **TwinPanes → Check for Updates …** 
 The update check is the only connection TwinPanes makes on its own. The app loads the list of versions from twinpanes.com. The server learns your IP address and the version of TwinPanes, but nothing about your files. Updates are digitally signed; TwinPanes only installs versions with a matching signature.
 
 During the beta you receive new beta versions and finally version 1.0. The App Store version is updated through the App Store.
+@ende
+@nur store
+## Updates
+
+TwinPanes is updated through the App Store.
+@ende
 
 ## Language
 

@@ -3,7 +3,12 @@
 @section: Settings and Help
 @keywords: App Store, sandbox, allow access, grant, Macintosh HD, drive, network, command line, administrator, Full Disk Access
 
+@nur direkt
 TwinPanes comes in two editions: directly from the website and from the Mac App Store. This topic only applies to the **App Store version**.
+@ende
+@nur store
+This topic explains what is different in the App Store version of TwinPanes.
+@ende
 
 ## Why do I have to grant access to folders?
 
@@ -33,4 +38,6 @@ Apple does not allow some things inside the sandbox. The App Store version there
 | Finder info window | as above; TwinPanes’ own info window works |
 | Changing owner/tags with the administrator password | administrator privileges are not allowed |
 
+@nur direkt
 If you need these features, use the version downloaded directly from the website.
+@ende

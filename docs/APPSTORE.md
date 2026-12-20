@@ -83,9 +83,12 @@ nur bei Bau gegen SDK 26+ auf macOS 26+; direkte Version unverändert).
 **Zusätzlich ausgeblendet:** Hilfe-Thema „Lizenz“; Befehlszeile, Lizenz und „Nach Updates suchen“ in den Einstellungen
 für Tastenkürzel und in der Kürzel-Übersicht (`ShortcutAction.available`).
 
-**Offen für die Prüfung durch Apple (nicht geklärt):** Hilfe → Website führt auf eine Seite, die ab 01.03.2027 die direkte
-Version verkauft; Hilfe und `Distribution.unavailableMessage` verweisen auf die direkt geladene Version. Ob Apple das
-beanstandet, ist unklar. Das Hilfe-Thema „Versionsverlauf“ beschreibt die Beta der direkten Version.
+**Für die Prüfung durch Apple (erledigt 20.12.2026, rainerc/twinpanes-issues#35):** Die Website wirbt mit Kauf und
+Download der direkten Version. Deshalb gibt es in der Store-Version kein Hilfe → Website/Blog (`ShortcutAction.isAvailable`,
+das Forum bleibt) und kein Thema „Versionsverlauf“ (beschreibt die Betas der direkten Version; wieder aufnehmen, sobald es
+eine zweite Store-Fassung gibt). `Distribution.unavailableMessage` sagt nur noch „in der App-Store-Version nicht verfügbar“.
+Hilfetexte nennen die direkte Version nur in Abschnitten `@nur direkt` … `@ende` (`HelpCenter.editionFiltered`,
+Gegenstück `@nur store`).
 
 Was nicht geht, wird entweder umgebaut (z. B. Suche über `NSMetadataQuery`) oder in der Store-Version ausgeblendet.
 
@@ -117,6 +120,8 @@ App Store Connect weist darauf hin.
 
 ## Regeln für neuen Code
 
+- Hilfetexte, die nur für eine Ausgabe stimmen (Website, Kauf, Lizenz, Sparkle-Updates, direkte Version), in
+  `@nur direkt` … `@ende` bzw. `@nur store` … `@ende` setzen – die Store-Version darf nicht auf andere Kaufwege verweisen.
 - Funktionen, die Apple Events an andere Apps schicken, Shell-Befehle des Nutzers ausführen oder Administrator-
   Rechte brauchen, in der Store-Version per `Distribution.isAppStore` ausblenden.
 - Pfade im Benutzerordner nie über `homeDirectoryForCurrentUser`, `NSHomeDirectory()`, `urls(for:…)` oder

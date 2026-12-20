@@ -47,12 +47,19 @@ Dein Benutzername wird immer ersetzt. Datei- und Ordnernamen werden durch Platzh
 
 ## Einzelne Diagnosen
 
-Im Menü **Hilfe → Diagnose** kopieren „Such-Diagnose“, „Kopier-Diagnose“ und „Layout-Diagnose“ technische Angaben in die Zwischenablage, die du einem Fehlerbericht beifügen kannst. Das [Protokoll](help:befehlszeile) zeigt alle Dateiaktionen und Fehler.
+Im Menü **Hilfe → Diagnose** kopieren „Such-Diagnose“, „Kopier-Diagnose“ und „Layout-Diagnose“ technische Angaben in die Zwischenablage, die du einem Fehlerbericht beifügen kannst. Das Protokoll (**Werkzeuge → Protokoll der Dateiaktionen …**) zeigt alle Dateiaktionen und Fehler.
 
 ## Feedback senden
 
 **Hilfe → Feedback senden …** öffnet in deinem Mailprogramm eine neue Mail an support@twinpanes.com. Unten stehen schon App-Version, macOS-Version, Mac-Modell und Architektur (Apple Silicon oder Intel). Du kannst alles vor dem Absenden ändern oder löschen; TwinPanes selbst sendet nichts. Ohne eingerichtetes Mailprogramm kopiert TwinPanes Adresse und Angaben auf Wunsch in die Zwischenablage.
 
+@nur direkt
 ## Website, Blog und Forum
 
 Im Menü **Hilfe** öffnen „TwinPanes-Website“, „TwinPanes-Blog“ und „TwinPanes-Forum“ die jeweilige Seite im Browser – Website und Blog in der Sprache, in der TwinPanes läuft. Im Forum kannst du Fragen stellen, Ideen vorschlagen und sehen, was andere melden.
+@ende
+@nur store
+## Forum
+
+Im Menü **Hilfe** öffnet „TwinPanes-Forum“ das Forum im Browser. Dort kannst du Fragen stellen, Ideen vorschlagen und sehen, was andere melden.
+@ende

@@ -296,8 +296,10 @@ struct Shortcut: Codable, Hashable {
 extension ShortcutAction {
     /// Gibt es den Befehl in dieser Ausgabe? Die Store-Version hat keine Befehlszeile; Lizenz und Updates regelt dort Apple;
     /// einen Papierkorb zeigt sie nicht an (in den Papierkorb legen geht).
+    /// Store-Version: Website und Blog werben mit dem Kauf der direkten Version – Apple lehnt Links auf andere
+    /// Kaufwege ab (docs/APPSTORE.md, „Offen für die Prüfung durch Apple“). Das Forum bleibt.
     var isAvailable: Bool {
-        !Distribution.isAppStore || ![.commandLine, .license, .checkForUpdates, .showTrash, .putBack, .emptyTrash].contains(self)
+        !Distribution.isAppStore || ![.commandLine, .license, .checkForUpdates, .showTrash, .putBack, .emptyTrash, .website, .blog].contains(self)
     }
 
     /// Befehle dieser Ausgabe (Einstellungen → Tastenkürzel, Hilfe)

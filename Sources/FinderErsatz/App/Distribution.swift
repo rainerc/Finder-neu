@@ -18,7 +18,7 @@ enum Distribution {
 
     /// Hinweis, wenn eine Funktion in der Store-Version fehlt
     static var unavailableMessage: String {
-        String(localized: "Diese Funktion gibt es nur in der direkt geladenen Version von TwinPanes (nicht im App Store).")
+        String(localized: "Diese Funktion ist in der App-Store-Version nicht verfügbar.")
     }
 }
 

@@ -3,7 +3,12 @@
 @section: Einstellungen und Hilfe
 @keywords: App Store, Sandbox, Zugriff erlauben, Freigabe, Macintosh HD, Laufwerk, Netzwerk, Befehlszeile, Administrator, Festplattenvollzugriff
 
+@nur direkt
 TwinPanes gibt es in zwei Ausgaben: direkt von der Website und im Mac App Store. Dieses Thema betrifft nur die **App-Store-Version**.
+@ende
+@nur store
+Dieses Thema erklärt, was in der App-Store-Version von TwinPanes anders ist.
+@ende
 
 ## Warum muss ich Ordner freigeben?
 
@@ -33,4 +38,6 @@ Apple erlaubt einige Dinge in der Sandbox nicht. In der App-Store-Version gibt e
 | Finder-Informationsfenster | wie oben; das eigene Informationsfenster geht |
 | Eigentümer/Tags mit Administrator-Passwort ändern | Administrator-Rechte nicht erlaubt |
 
+@nur direkt
 Wer diese Funktionen braucht, nimmt die direkt geladene Version.
+@ende

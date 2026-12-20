@@ -47,12 +47,19 @@ Your user name is always replaced. File and folder names are replaced by placeho
 
 ## Individual diagnostics
 
-In the **Help → Diagnostics** menu, “Such-Diagnose”, “Kopier-Diagnose” and “Layout-Diagnose” copy technical details to the clipboard that you can attach to a bug report. The [log](help:befehlszeile) shows all file actions and errors.
+In the **Help → Diagnostics** menu, “Such-Diagnose”, “Kopier-Diagnose” and “Layout-Diagnose” copy technical details to the clipboard that you can attach to a bug report. The log (**Tools → File Action Log …**) shows all file actions and errors.
 
 ## Send feedback
 
 **Help → Send Feedback …** opens a new message to support@twinpanes.com in your mail app. The app version, macOS version, Mac model and architecture (Apple Silicon or Intel) are already filled in at the bottom. You can change or delete anything before sending; TwinPanes itself sends nothing. If no mail app is set up, TwinPanes can copy the address and details to the clipboard.
 
+@nur direkt
 ## Website, blog and forum
 
 In the **Help** menu, “TwinPanes Website”, “TwinPanes Blog” and “TwinPanes Forum” open the page in your browser – website and blog in the language TwinPanes is running in. In the forum you can ask questions, suggest ideas and see what others report.
+@ende
+@nur store
+## Forum
+
+In the **Help** menu, “TwinPanes Forum” opens the forum in your browser. There you can ask questions, suggest ideas and see what others report.
+@ende

@@ -326,7 +326,7 @@
 "Sonstige" = "Other";
 
 /* App-Store-Version (Sandbox): Freigaben, ausgeblendete Funktionen */
-"Diese Funktion gibt es nur in der direkt geladenen Version von TwinPanes (nicht im App Store)." = "This feature is only available in the version of TwinPanes downloaded from the website (not in the App Store version).";
+"Diese Funktion ist in der App-Store-Version nicht verfügbar." = "This feature is not available in the App Store version.";
 "Zugriff erlauben" = "Allow Access";
 "Zugriff erlauben …" = "Allow Access …";
 "Wähle „Macintosh HD“ (oder einen anderen Ordner bzw. ein Laufwerk), damit TwinPanes darin Dateien zeigen und bearbeiten darf. Ohne Auswahl wird der angezeigte Ordner freigegeben." = "Choose “Macintosh HD” (or another folder or drive) so TwinPanes may show and edit files in it. Without a selection, the folder shown is granted.";

@@ -232,10 +232,27 @@ final class HelpCenter {
             // „03-navigation.md“ → id „navigation“ (gleiche ids in allen Sprachen, damit Links passen)
             var id = url.deletingPathExtension().lastPathComponent
             if let dash = id.firstIndex(of: "-"), id[..<dash].allSatisfy(\.isNumber) { id = String(id[id.index(after: dash)...]) }
-            // Store-Version: Befehlszeile und eigene Lizenz gibt es dort nicht
-            if Distribution.isAppStore, ["befehlszeile", "lizenz"].contains(id) { return nil }
-            return parse(text, id: id)
+            // Store-Version: Befehlszeile, eigene Lizenz und der Verlauf der direkten Betas gibt es dort nicht
+            if Distribution.isAppStore, ["befehlszeile", "lizenz", "versionsverlauf"].contains(id) { return nil }
+            return parse(editionFiltered(text), id: id)
         }
+    }
+
+    /// Abschnitte nur für eine Ausgabe: Zeilen zwischen `@nur direkt` bzw. `@nur store` und `@ende` bleiben nur
+    /// in dieser Ausgabe stehen (Marker in beiden Sprachen gleich). So verweist die Store-Hilfe nicht auf die
+    /// direkte Version oder deren Website (Prüfung durch Apple, docs/APPSTORE.md).
+    nonisolated static func editionFiltered(_ text: String) -> String {
+        var keep = true
+        var lines: [Substring] = []
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            switch line.trimmingCharacters(in: .whitespaces) {
+            case "@nur direkt": keep = !Distribution.isAppStore
+            case "@nur store": keep = Distribution.isAppStore
+            case "@ende": keep = true
+            default: if keep { lines.append(line) }
+            }
+        }
+        return lines.joined(separator: "\n")
     }
 
     nonisolated static func parse(_ text: String, id: String) -> HelpTopic {
