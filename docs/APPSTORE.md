@@ -52,15 +52,16 @@ denselben Berechtigungen, Zugriff nur auf einen Testordner, also noch nicht in T
 | 1 Festplatte freigeben, Neustart | geht (Macintosh HD, Ordner lesbar, Freigabe übersteht Neustart; Git-Status geht) |
 | 2 USB-Stick, Netzlaufwerk | geht („Zugriff erlauben …“ erscheint, Freigabe klappt) |
 | 3 NetFS/Bonjour | geht (Server unter „Netzwerk“ und ⌘K einhängen) |
-| 4 SFTP/FTP | FTP/FTPS geht in TwinPanes grundsätzlich (Rainer, Teil A: FileZilla-Übernahme, Verbindung, Übertragung); Bedienung noch mangelhaft, rainerc/twinpanes-issues#34, Issue angelegt. Probe: SFTP mit Schlüssel geht, SFTP mit Passwort umgebaut (siehe unten). SFTP mit Passwort (localhost): Anmeldung geht, Liste blieb leer – Linkanzahl „?“ vom Mac-Server, Leser korrigiert (betraf auch die direkte Version), danach Liste da. SFTP mit Schlüssel in TwinPanes nicht getestet |
+| 4 SFTP/FTP | FTP/FTPS geht in TwinPanes grundsätzlich (Rainer, Teil A: FileZilla-Übernahme, Verbindung, Übertragung); Bedienung noch mangelhaft, rainerc/twinpanes-issues#34, Issue angelegt. Probe: SFTP mit Schlüssel geht, SFTP mit Passwort umgebaut (siehe unten). SFTP mit Passwort (localhost): Anmeldung geht, Liste blieb leer – Linkanzahl „?“ vom Mac-Server, Leser korrigiert (betraf auch die direkte Version), danach Liste da. SFTP mit Schlüssel in TwinPanes geht (localhost, ohne Passwort: Liste, Herunter- und Hochladen; 20.12.2026) |
 | 5 Suche | geht in TwinPanes (im Ordner, Dieser Mac, Zuletzt benutzt, Tags, Inhalt). Probe: `mdfind -onlyin` liefert ohne Freigabe des Ordners nichts |
 | 6 Git-Status | geht (Markierungen M/U/I in `~/finder-neu`, mit Entwicklerwerkzeugen) |
 | 7 Archive | geht in TwinPanes (Packen mit ⌃F5 auch mit Passwort, Entpacken mit Passwort, Doppelklick). Dabei behoben (betraf beide Versionen): Komprimieren/Entpacken landeten bei aufgeklappten Unterordnern im Fensterordner; ZIPs mit Passwort ließen sich nicht entpacken (jetzt Abfrage + `unzip`); Doppelklick entpackt jetzt wie im Finder neben das Archiv, Durchsehen über das Kontextmenü |
 | 8 Papierkorb | In den Papierkorb legen geht. `~/.Trash` bleibt trotz Freigabe „/“ gesperrt (Festplattenvollzugriff nötig; macOS 27 rät bei Store-Apps davon ab), und den Finder kann die Sandbox nicht auf den Papierkorb lenken (`NSWorkspace.open`: „keine Berechtigung“, `selectFile`: nichts). Store-Version hat deshalb keinen Papierkorb-Eintrag (Seitenleiste, Gehe zu) und kein Zurücklegen/Entleeren (Rainers Wahl: Papierkorb im Dock reicht) |
 | 9 Schwebende Ablage | geht (Schütteln einer Datei aus dem Finder öffnet die Ablage, Datei landet in der Sammelablage). Läuft die direkte Version gleichzeitig mit eingeschalteter Ablage, reagieren beide; die Listen sind getrennt |
 | 10 Hookmark | geht: `selected paths` per AppleScript von außen liefert den Pfad (Terminal mit Automation-Erlaubnis). Hookmark-Skript braucht den Pfad der installierten Store-App |
-| Neustart nach Sprachwechsel | Probe: `/bin/sh` + `open` geht in der Sandbox, kein Umbau |
-| Problembericht | Probe: `ditto` im Temp-Ordner geht. Mail mit Anhang offen |
+| Neustart nach Sprachwechsel | geht in TwinPanes: „Jetzt neu starten“ startet die App selbst neu, danach alles englisch, Fenster und Ordner wie vorher; zurück auf „Wie das System“ ebenso (Probe vorher: `/bin/sh` + `open` geht in der Sandbox) |
+| Problembericht | geht in TwinPanes: „Per Mail senden“ öffnet einen Mail-Entwurf mit ZIP-Anhang (nicht abgeschickt) |
+| Terminal hier öffnen | geht (Terminal öffnet im gewählten Ordner) |
 
 **Umgebaut:**
 
