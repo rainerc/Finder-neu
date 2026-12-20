@@ -1662,3 +1662,8 @@ The password is saved in the keychain.";
 "Auswahl in den Ordner „%@“ des aktiven Fensters laden" = "Download the selection to the folder “%@” of the active pane";
 "Auswahl im aktiven Fenster in diesen Ordner laden – auch über das Kontextmenü im Dateifenster: „Hochladen auf Server“" = "Upload the selection of the active pane to this folder – also available from the context menu in a file pane: “Upload to Server”";
 "Passwort nicht im Schlüsselbund gesichert (%@) – gilt bis zum Beenden" = "Password not saved in the keychain (%@) – valid until you quit";
+
+"Entfernen …" = "Remove …";
+"„%@“ entfernen?" = "Remove “%@”?";
+"Die gespeicherte Verbindung und ihr Passwort im Schlüsselbund werden gelöscht. Dateien auf dem Server bleiben unberührt." = "The saved connection and its password in the keychain will be deleted. Files on the server are not affected.";
+"Server „%@“ entfernt" = "Server “%@” removed";

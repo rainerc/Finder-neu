@@ -31,6 +31,23 @@ struct SidebarView: View {
 
     private var favorites: FavoritesStore { browser.favorites }
 
+    /// Gespeicherten Server nach Rückfrage entfernen (samt Passwort im Schlüsselbund, wie im FTP/SFTP-Dialog).
+    /// Ein Fenster, das den Server gerade zeigt, bleibt verbunden.
+    private func removeRemote(_ connection: RemoteConnection) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "„\(connection.label)“ entfernen?")
+        alert.informativeText = String(localized: "Die gespeicherte Verbindung und ihr Passwort im Schlüsselbund werden gelöscht. Dateien auf dem Server bleiben unberührt.")
+        alert.addButton(withTitle: String(localized: "Entfernen"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
+        alert.buttons.first?.hasDestructiveAction = true
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        KeychainStore.setPassword("", for: connection.keychainAccount)
+        var list = remoteConnections
+        list.removeAll { $0.id == connection.id }
+        remoteData = (try? JSONEncoder().encode(list)) ?? Data()
+        browser.flash(String(localized: "Server „\(connection.label)“ entfernt"))
+    }
+
     /// Markiert den Eintrag, der dem Ordner des aktiven Fensters entspricht.
     private var selection: Binding<URL?> {
         Binding(
@@ -211,6 +228,8 @@ struct SidebarView: View {
                         }
                         Divider()
                         Button("Server verwalten …") { browser.showRemoteConnections = true }
+                        Divider()
+                        Button("Entfernen …", role: .destructive) { removeRemote(connection) }
                     }
                 }
                 Button(remoteConnections.isEmpty ? String(localized: "Server hinzufügen …") : String(localized: "Server verwalten …"), systemImage: "plus.circle") {

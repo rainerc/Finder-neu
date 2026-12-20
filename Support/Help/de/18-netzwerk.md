@@ -22,7 +22,7 @@ TwinPanes kann einen FTP-, FTPS- oder SFTP-Server direkt in einem der beiden Fen
 
 Im Server-Fenster funktioniert das Gewohnte: Doppelklick öffnet Ordner, {{key:copy}} / {{key:move}} laden herunter bzw. hoch (das andere Fenster ist das Gegenstück), {{key:rename}} benennt um, {{key:newFolder}} legt Ordner an, {{key:trash}} löscht auf dem Server. Dateien ins Server-Fenster ziehen lädt sie hoch. Im Kontextmenü markierter Dateien steht **Hochladen nach …** (wenn das andere Fenster einen Server zeigt) bzw. **Hochladen auf Server** – dann öffnet sich der gewählte Server im anderen Fenster, und die Dateien landen in seinem Startordner. **Trennen** im Fensterkopf kehrt zum lokalen Ordner zurück.
 
-Gespeicherte Verbindungen stehen auch in der Seitenleiste unter **FTP/SFTP** (der Abschnitt lässt sich zuklappen – wer ihn nicht sieht, klickt auf die Überschrift).
+Gespeicherte Verbindungen stehen auch in der Seitenleiste unter **FTP/SFTP** (der Abschnitt lässt sich zuklappen – wer ihn nicht sieht, klickt auf die Überschrift). Ein Rechtsklick auf einen Server bietet **Entfernen …**: Die gespeicherte Verbindung und ihr Passwort im Schlüsselbund werden gelöscht, die Dateien auf dem Server bleiben.
 
 ### Aus FileZilla übernehmen
 

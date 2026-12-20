@@ -22,7 +22,7 @@ TwinPanes can show an FTP, FTPS or SFTP server directly in one of the two panes.
 
 In the server pane, the usual works: double-click opens folders, {{key:copy}} / {{key:move}} download or upload (the other pane is the counterpart), {{key:rename}} renames, {{key:newFolder}} creates folders, {{key:trash}} deletes on the server. Dragging files into the server pane uploads them. The context menu of selected files offers **Upload to …** (when the other pane shows a server) or **Upload to Server** – the chosen server then opens in the other pane and the files go to its start folder. **Disconnect** in the pane header returns to the local folder.
 
-Saved connections are also listed in the sidebar under **FTP/SFTP** (the section can be collapsed – if you don't see it, click its heading).
+Saved connections are also listed in the sidebar under **FTP/SFTP** (the section can be collapsed – if you don't see it, click its heading). Right-click a server and choose **Remove …** to delete the saved connection and its password in the keychain; the files on the server are not touched.
 
 ### Import from FileZilla
 
