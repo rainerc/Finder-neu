@@ -29,9 +29,22 @@ struct RemoteSheet: View {
     @State private var askNewFolder = false
 
     var body: some View {
-        HSplitView {
-            sidebar.frame(minWidth: 220, idealWidth: 240, maxWidth: 320)
-            detail.frame(minWidth: 520)
+        VStack(spacing: 0) {
+            HSplitView {
+                // Beide Seiten auf volle Höhe: sonst schrumpfte die linke Spalte auf ihre Wunschhöhe und stand
+                // je nach rechtem Inhalt mal mittig, mal unten (rainerc/twinpanes-issues#34)
+                sidebar.frame(minWidth: 220, idealWidth: 240, maxWidth: 320, maxHeight: .infinity)
+                detail.frame(minWidth: 520, maxWidth: .infinity, maxHeight: .infinity)
+            }
+            // „Schließen“ rechts unten über die ganze Breite, wie in macOS-Dialogen (stand versteckt unten links)
+            Divider()
+            HStack {
+                Spacer()
+                Button("Schließen") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                    .controlSize(.large)
+            }
+            .padding(10)
         }
         .frame(minWidth: 860, idealWidth: 980, minHeight: 520, idealHeight: 640)
         .onAppear(perform: load)
@@ -42,7 +55,9 @@ struct RemoteSheet: View {
             SecureField("Passwort", text: $passwordInput)
             Button("Verbinden") {
                 if let connection = connected {
-                    KeychainStore.setPassword(passwordInput, for: connection.keychainAccount)
+                    if let failure = KeychainStore.setPassword(passwordInput, for: connection.keychainAccount) {
+                        browser.flash(String(localized: "Passwort nicht im Schlüsselbund gesichert (\(failure)) – gilt bis zum Beenden"))
+                    }
                     password = passwordInput
                     Task { await open(connection, at: nil) }
                 }
@@ -92,8 +107,6 @@ struct RemoteSheet: View {
                 Button("Aus FileZilla …", systemImage: "square.and.arrow.down") { importFileZilla() }
                     .help("Server aus dem FileZilla-Server-Manager übernehmen")
                 Spacer()
-                Button("Schließen") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
             }
             .padding(8)
         }

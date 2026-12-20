@@ -1661,3 +1661,4 @@ The password is saved in the keychain.";
 "Hochladen auf Server" = "Upload to Server";
 "Auswahl in den Ordner „%@“ des aktiven Fensters laden" = "Download the selection to the folder “%@” of the active pane";
 "Auswahl im aktiven Fenster in diesen Ordner laden – auch über das Kontextmenü im Dateifenster: „Hochladen auf Server“" = "Upload the selection of the active pane to this folder – also available from the context menu in a file pane: “Upload to Server”";
+"Passwort nicht im Schlüsselbund gesichert (%@) – gilt bis zum Beenden" = "Password not saved in the keychain (%@) – valid until you quit";

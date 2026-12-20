@@ -43,34 +43,78 @@ struct RemoteEntry: Identifiable, Hashable, Sendable {
 }
 
 /// Passwörter im Schlüsselbund (generisches Passwort, Dienst „Finder-Ersatz Verbindungen“)
+/// Passwörter der FTP/SFTP-Verbindungen im Schlüsselbund.
+///
+/// Einträge aus früheren App-Versionen (z. B. der FileZilla-Übernahme unter `com.example.FinderErsatz`) erlauben
+/// den Zugriff nur der App von damals: Lesen liefert dann nichts, Löschen + Neuanlegen scheiterte bisher still,
+/// und das Passwort musste bei jedem Wechsel neu eingegeben werden (rainerc/twinpanes-issues#34). Deshalb:
+/// eingegebene Passwörter gelten für die laufende Sitzung auch ohne Schlüsselbund, geschrieben wird per
+/// Aktualisieren (macOS kann dabei um Erlaubnis fragen), Fehler landen im Protokoll und als Rückgabewert.
+@MainActor
 enum KeychainStore {
     // Name aus der Zeit vor der Umbenennung in Twinfold – bleibt, damit gespeicherte Passwörter gefunden werden
     private static let service = "Finder-Ersatz Verbindungen"
+    /// In dieser Sitzung eingegebene Passwörter (nur im Speicher)
+    private static var session: [String: String] = [:]
+    /// Konten, deren Lesefehler schon protokolliert ist (nicht bei jedem Zugriff erneut)
+    private static var reportedReadFailures: Set<String> = []
 
-    static func password(for account: String) -> String? {
-        let query: [String: Any] = [
+    private static func base(_ account: String) -> [String: Any] {
+        [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
         ]
-        var result: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
     }
 
-    static func setPassword(_ password: String, for account: String) {
-        let base: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-        ]
-        SecItemDelete(base as CFDictionary)
-        guard !password.isEmpty else { return }
-        var item = base
-        item[kSecValueData as String] = Data(password.utf8)
-        SecItemAdd(item as CFDictionary, nil)
+    static func password(for account: String) -> String? {
+        if let known = session[account] { return known }
+        var query = base(account)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecSuccess, let data = result as? Data, let text = String(data: data, encoding: .utf8) {
+            session[account] = text
+            return text
+        }
+        if status != errSecItemNotFound, reportedReadFailures.insert(account).inserted {
+            ActionLog.shared.add("Schlüsselbund: Passwort nicht lesbar", details: [account, message(status)], isError: true)
+        }
+        return nil
+    }
+
+    /// Sichert das Passwort (leer = entfernen). Rückgabe: Fehlermeldung oder nil. Für die laufende Sitzung gilt
+    /// das Passwort auch dann, wenn der Schlüsselbund es nicht annimmt.
+    @discardableResult
+    static func setPassword(_ password: String, for account: String) -> String? {
+        if password.isEmpty {
+            session[account] = nil
+            let status = SecItemDelete(base(account) as CFDictionary)
+            return status == errSecSuccess || status == errSecItemNotFound ? nil : report("nicht entfernt", account, status)
+        }
+        session[account] = password
+        let data = Data(password.utf8)
+        var status = SecItemUpdate(base(account) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if status == errSecItemNotFound {
+            var item = base(account)
+            item[kSecValueData as String] = data
+            status = SecItemAdd(item as CFDictionary, nil)
+        }
+        guard status == errSecSuccess else { return report("nicht gesichert", account, status) }
+        reportedReadFailures.remove(account)
+        return nil
+    }
+
+    private static func report(_ what: String, _ account: String, _ status: OSStatus) -> String {
+        let text = message(status)
+        ActionLog.shared.add("Schlüsselbund: Passwort \(what)", details: [account, text], isError: true)
+        return text
+    }
+
+    private static func message(_ status: OSStatus) -> String {
+        let text = SecCopyErrorMessageString(status, nil) as String? ?? ""
+        return "\(text) (\(status))"
     }
 }
 
