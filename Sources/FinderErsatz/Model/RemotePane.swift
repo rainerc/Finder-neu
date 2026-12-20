@@ -125,6 +125,30 @@ extension BrowserState {
         Task { await remote.start() }
     }
 
+    /// Kontextmenü „Hochladen …“ im Dateifenster (rainerc/twinpanes-issues#34): Auswahl des aktiven Fensters
+    /// hochladen. Ohne `connection` ins Server-Fenster nebenan; sonst den Server im anderen Fenster öffnen
+    /// (Startordner der Verbindung) und dorthin laden. Das aktive Fenster bleibt aktiv.
+    func uploadSelectionToServer(_ connection: RemoteConnection? = nil) {
+        let source = activePane
+        let files = source.selectedItems.map(\.url)
+        guard !files.isEmpty else { NSSound.beep(); return }
+        let target = otherPane
+        if let remote = target.remote, connection == nil || remote.connection.id == connection?.id {
+            upload(files, from: source, to: remote, move: false)
+            return
+        }
+        guard let connection else { return }
+        target.selection = []
+        let remote = RemoteBrowser(connection: connection)
+        target.remote = remote
+        Task {
+            await remote.start()
+            // Anmeldefehler zeigt das Server-Fenster selbst
+            guard remote.errorText == nil, target.remote === remote else { return }
+            upload(files, from: source, to: remote, move: false)
+        }
+    }
+
     func closeRemote(in pane: PaneState) {
         pane.remote = nil
         pane.reload()

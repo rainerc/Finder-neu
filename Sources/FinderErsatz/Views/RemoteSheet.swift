@@ -150,14 +150,18 @@ struct RemoteSheet: View {
                     }
                 }
                 Divider()
+                // Kurze Titel, Ziel und Quelle im Tooltip: lange Titel wurden gekürzt und unlesbar
+                // (rainerc/twinpanes-issues#34). `fixedSize` verhindert das Kürzen.
                 HStack {
-                    Button("Herunterladen → \(browser.activePane.currentURL.lastPathComponent)", systemImage: "arrow.down.circle") {
+                    Button("Herunterladen", systemImage: "arrow.down.circle") {
                         Task { await download(selection) }
                     }
+                    .help(String(localized: "Auswahl in den Ordner „\(browser.activePane.currentURL.lastPathComponent)“ des aktiven Fensters laden"))
                     .disabled(selection.isEmpty || isBusy)
-                    Button("Hochladen (Auswahl im aktiven Fenster)", systemImage: "arrow.up.circle") {
+                    Button("Hochladen", systemImage: "arrow.up.circle") {
                         Task { await upload() }
                     }
+                    .help(String(localized: "Auswahl im aktiven Fenster in diesen Ordner laden – auch über das Kontextmenü im Dateifenster: „Hochladen auf Server“"))
                     .disabled(browser.activePane.selectedItems.isEmpty || isBusy)
                     Button("Neuer Ordner", systemImage: "folder.badge.plus") {
                         newFolderName = ""
@@ -166,6 +170,8 @@ struct RemoteSheet: View {
                     .disabled(isBusy)
                     Spacer()
                 }
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(8)
                 if let errorText {
                     Label(errorText, systemImage: "exclamationmark.triangle.fill")

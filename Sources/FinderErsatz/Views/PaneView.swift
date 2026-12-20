@@ -455,6 +455,9 @@ struct PaneView: View {
                 activate(pane, ids)
                 browser.moveToOtherPane()
             },
+        ]
+        entries += uploadEntries(ids, pane: pane)
+        entries += [
             .divider,
             .action(String(localized: "Als ZIP komprimieren")) {
                 activate(pane, ids)
@@ -571,6 +574,25 @@ struct PaneView: View {
             browser.deleteSelectionImmediately()
         })
         return entries
+    }
+
+    /// „Hochladen nach Server:Pfad“, wenn das andere Fenster einen Server zeigt, sonst Untermenü mit den
+    /// gespeicherten Servern (rainerc/twinpanes-issues#34). Ohne gespeicherte Server kein Eintrag.
+    private func uploadEntries(_ ids: Set<FileItem.ID>, pane: PaneState) -> [MenuEntry] {
+        if let remote = browser.pane(side == .left ? .right : .left).remote {
+            return [.action(String(localized: "Hochladen nach \(remote.connection.label):\(remote.path)")) {
+                activate(pane, ids)
+                browser.uploadSelectionToServer()
+            }]
+        }
+        let servers = RemoteConnection.saved
+        guard !servers.isEmpty else { return [] }
+        return [.submenu(String(localized: "Hochladen auf Server"), servers.map { connection in
+            .action(connection.label) {
+                activate(pane, ids)
+                browser.uploadSelectionToServer(connection)
+            }
+        })]
     }
 
     /// Vorschau unten / rechts ein- und ausschalten (mit Häkchen).

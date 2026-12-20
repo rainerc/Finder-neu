@@ -1231,7 +1231,6 @@ The password is saved in the keychain.";
 "Kein Textvergleich möglich" = "No Text Comparison Possible";
 "Aus FileZilla …" = "From FileZilla …";
 "Im Dateifenster öffnen" = "Open in File Pane";
-"Hochladen (Auswahl im aktiven Fenster)" = "Upload (selection in active pane)";
 "Keine Verbindung" = "Not Connected";
 "%lld ohne Passwort (wird beim Verbinden abgefragt)" = "%lld without password (asked when connecting)";
 "Zeilenanzahl stimmt nicht: %lld statt %lld. Zeilen nicht löschen oder hinzufügen." = "Line count doesn't match: %1$lld instead of %2$lld. Don't delete or add lines.";
@@ -1656,3 +1655,9 @@ The password is saved in the keychain.";
 "Das Archiv ist mit einem Passwort geschützt." = "The archive is password-protected.";
 "Entpacken" = "Extract";
 "Archiv wie Ordner durchsehen" = "Browse Archive as Folder";
+
+/* FTP/SFTP: Hochladen im Kontextmenü, Tooltips im Verbindungsdialog (rainerc/twinpanes-issues#34) */
+"Hochladen nach %@:%@" = "Upload to %1$@:%2$@";
+"Hochladen auf Server" = "Upload to Server";
+"Auswahl in den Ordner „%@“ des aktiven Fensters laden" = "Download the selection to the folder “%@” of the active pane";
+"Auswahl im aktiven Fenster in diesen Ordner laden – auch über das Kontextmenü im Dateifenster: „Hochladen auf Server“" = "Upload the selection of the active pane to this folder – also available from the context menu in a file pane: “Upload to Server”";
