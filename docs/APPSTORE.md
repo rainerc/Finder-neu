@@ -100,7 +100,10 @@ Vollzugriff; der Name war frei) angelegt, App-Store-Connect-ID 6849980954. Erste
 Xcode hat dabei die Distributions-Zertifikate angelegt. TestFlight: interne Gruppe „Intern“ (Rainer, automatische Verteilung neuer Builds) angelegt. Build 315 über TestFlight
 installiert und angesehen: Freigaben aus dem Testbau gelten weiter (Ordner sofort lesbar), Layout, Über-Fenster 1.0 (315),
 kein „(Beta)“, Ordner/Kopieren/Suche/FTP gehen. **Offen:** TestFlight installiert als „TwinPanes 2.app“, weil die
-direkte Version schon „TwinPanes.app“ heißt – wer beide hat, bekommt zwei ähnliche Namen (Hookmark-Skript, Dock). Offen: Datenschutz/Support-URL,
+direkte Version schon „TwinPanes.app“ heißt – wer beide hat, bekommt zwei ähnliche Namen (Hookmark-Skript, Dock). TestFlight-Testinformationen (de) eingetragen: Beta-Beschreibung, Feedback support@twinpanes.com, Datenschutz-URL
+https://twinpanes.com/datenschutz.html (Abschnitt 6 beschreibt die App), keine Marketing-URL (Website wirbt mit dem
+Kauf der direkten Version), Prüfkontakt Rainer, keine Anmeldung, Prüfanmerkungen (englisch) zur Sandbox-Freigabe.
+Build 318 enthält die Prüfpunkte. Offen: Support-URL für den Store-Eintrag,
 Beschreibung, Screenshots; für den Verkauf in der EU zusätzlich der **Händlerstatus** (Gesetz über digitale Dienste),
 App Store Connect weist darauf hin.
 
