@@ -91,6 +91,13 @@ Was nicht geht, wird entweder umgebaut (z. B. Suche über `NSMetadataQuery`) ode
 
 ## Einreichen (einmalig einrichten)
 
+**Stand 20.12.2026 (rainerc/twinpanes-issues#35):** Schritte 1, 2 und 5 erledigt. App-ID `de.clodius.twinfold.store`
+(Beschreibung „TwinPanes App Store“, keine Capabilities) und App-Eintrag „TwinPanes“ (macOS, Deutsch, SKU `twinpanes`,
+Vollzugriff; der Name war frei) angelegt, App-Store-Connect-ID 6849980954. Erster Upload: Version 1.0, Build 315 –
+Xcode hat dabei die Distributions-Zertifikate angelegt. TestFlight: interne Gruppe „Intern“ (Rainer, automatische Verteilung neuer Builds) angelegt. Offen: Datenschutz/Support-URL,
+Beschreibung, Screenshots; für den Verkauf in der EU zusätzlich der **Händlerstatus** (Gesetz über digitale Dienste),
+App Store Connect weist darauf hin.
+
 1. developer.apple.com → Certificates, IDs & Profiles → Identifiers: App-ID `de.clodius.twinfold.store` anlegen.
    (Zertifikate „Apple Distribution“ und „Mac Installer Distribution“ legt Xcode bei `-allowProvisioningUpdates`
    selbst an, wenn der Account in Xcode angemeldet ist.)
