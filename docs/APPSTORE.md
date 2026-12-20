@@ -94,7 +94,10 @@ Was nicht geht, wird entweder umgebaut (z. B. Suche über `NSMetadataQuery`) ode
 **Stand 20.12.2026 (rainerc/twinpanes-issues#35):** Schritte 1, 2 und 5 erledigt. App-ID `de.clodius.twinfold.store`
 (Beschreibung „TwinPanes App Store“, keine Capabilities) und App-Eintrag „TwinPanes“ (macOS, Deutsch, SKU `twinpanes`,
 Vollzugriff; der Name war frei) angelegt, App-Store-Connect-ID 6849980954. Erster Upload: Version 1.0, Build 315 –
-Xcode hat dabei die Distributions-Zertifikate angelegt. TestFlight: interne Gruppe „Intern“ (Rainer, automatische Verteilung neuer Builds) angelegt. Offen: Datenschutz/Support-URL,
+Xcode hat dabei die Distributions-Zertifikate angelegt. TestFlight: interne Gruppe „Intern“ (Rainer, automatische Verteilung neuer Builds) angelegt. Build 315 über TestFlight
+installiert und angesehen: Freigaben aus dem Testbau gelten weiter (Ordner sofort lesbar), Layout, Über-Fenster 1.0 (315),
+kein „(Beta)“, Ordner/Kopieren/Suche/FTP gehen. **Offen:** TestFlight installiert als „TwinPanes 2.app“, weil die
+direkte Version schon „TwinPanes.app“ heißt – wer beide hat, bekommt zwei ähnliche Namen (Hookmark-Skript, Dock). Offen: Datenschutz/Support-URL,
 Beschreibung, Screenshots; für den Verkauf in der EU zusätzlich der **Händlerstatus** (Gesetz über digitale Dienste),
 App Store Connect weist darauf hin.
 
