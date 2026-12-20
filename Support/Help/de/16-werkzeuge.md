@@ -9,11 +9,11 @@
 |---|---|
 | Schnell als ZIP komprimieren | {{key:compress}} bzw. Kontextmenü |
 | Packen mit Optionen | {{key:packArchive}}: ZIP (auch mit Passwort), 7z, tar.gz, tar.bz2, tar.xz, tar |
-| Entpacken hierher / ins andere Fenster | {{key:extractHere}} / {{key:extractToOther}} |
-| Archiv wie einen Ordner durchsehen | Doppelklick auf das Archiv |
+| Entpacken hierher / ins andere Fenster | Doppelklick auf das Archiv oder {{key:extractHere}} / {{key:extractToOther}} |
+| Archiv wie einen Ordner durchsehen | Kontextmenü „Archiv wie Ordner durchsehen“ |
 | Inhalt auflisten, ohne zu entpacken | {{key:listArchive}} |
 
-Entpacken kann TwinPanes ZIP, tar-Varianten, 7z, RAR und weitere Formate.
+Entpacken kann TwinPanes ZIP (auch mit Passwort, TwinPanes fragt danach), tar-Varianten, 7z, RAR und weitere Formate.
 
 ## Prüfsummen
 

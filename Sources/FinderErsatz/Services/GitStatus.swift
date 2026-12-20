@@ -55,7 +55,27 @@ struct GitRepoInfo: Sendable {
 
 enum GitStatusService {
     /// git suchen, ohne den „Entwicklerwerkzeuge installieren“-Dialog von /usr/bin/git auszulösen
-    static let gitPath: String? = {
+    static var gitPath: String? { Distribution.isSandboxed ? sandboxGitPath : directGitPath }
+
+    /// In der Sandbox verweigert /usr/bin/git (xcrun) den Dienst – das echte git der Entwicklerwerkzeuge läuft.
+    /// Jedes Mal neu suchen, weil Homebrew erst nach der Freigabe der Festplatte sichtbar wird.
+    private static var sandboxGitPath: String? {
+        ["/Library/Developer/CommandLineTools/usr/bin/git",
+         "/Applications/Xcode.app/Contents/Developer/usr/bin/git",
+         "/opt/homebrew/bin/git", "/usr/local/bin/git"]
+            .first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    /// In der Sandbox zeigt HOME in den Container; mit Zugriff auf den Benutzerordner den echten nehmen,
+    /// damit ~/.gitconfig und die globale Ignorierliste gelten. Ohne Zugriff bräche git daran ab.
+    private static var environment: [String: String]? {
+        guard Distribution.isSandboxed, FileManager.default.isReadableFile(atPath: UserHome.path) else { return nil }
+        var result = ProcessInfo.processInfo.environment
+        result["HOME"] = UserHome.path
+        return result
+    }
+
+    private static let directGitPath: String? = {
         let fm = FileManager.default
         for path in ["/opt/homebrew/bin/git", "/usr/local/bin/git"] where fm.isExecutableFile(atPath: path) {
             return path
@@ -80,7 +100,8 @@ enum GitStatusService {
     static func load(root: URL) -> GitRepoInfo? {
         guard let git = gitPath,
               let output = try? ProcessRunner.run(git, ["-C", root.path, "status", "--porcelain=v1", "-z",
-                                                        "--branch", "--ignored", "--untracked-files=normal"]) else { return nil }
+                                                        "--branch", "--ignored", "--untracked-files=normal"],
+                                                  environment: environment) else { return nil }
         var info = GitRepoInfo(root: root, branch: "")
         var records = output.components(separatedBy: "\0")[...]
         while let record = records.popFirst() {

@@ -42,6 +42,50 @@ Dann der Reihe nach prüfen und Ergebnis melden:
 9. Schwebende Ablage: Schütteln beim Ziehen aus dem Finder
 10. Hookmark (AppleScript) – Skript muss dafür auf die Store-App zeigen
 
+### Ergebnisse (20.12.2026, macOS 27.3, Xcode 27.3)
+
+Der Testbau läuft, die Sandbox-Berechtigungen stimmen. „Probe“ heißt: gemessen mit einer kleinen Sandbox-App mit
+denselben Berechtigungen, Zugriff nur auf einen Testordner, also noch nicht in TwinPanes selbst.
+
+| Punkt | Stand |
+| --- | --- |
+| 1 Festplatte freigeben, Neustart | geht (Macintosh HD, Ordner lesbar, Freigabe übersteht Neustart; Git-Status geht) |
+| 2 USB-Stick, Netzlaufwerk | geht („Zugriff erlauben …“ erscheint, Freigabe klappt) |
+| 3 NetFS/Bonjour | geht (Server unter „Netzwerk“ und ⌘K einhängen) |
+| 4 SFTP/FTP | FTP/FTPS geht in TwinPanes grundsätzlich (Rainer, Teil A: FileZilla-Übernahme, Verbindung, Übertragung); Bedienung noch mangelhaft, rainerc/twinpanes-issues#34, Issue angelegt. Probe: SFTP mit Schlüssel geht, SFTP mit Passwort umgebaut (siehe unten). SFTP mit Passwort (localhost): Anmeldung geht, Liste blieb leer – Linkanzahl „?“ vom Mac-Server, Leser korrigiert (betraf auch die direkte Version), danach Liste da. SFTP mit Schlüssel in TwinPanes nicht getestet |
+| 5 Suche | geht in TwinPanes (im Ordner, Dieser Mac, Zuletzt benutzt, Tags, Inhalt). Probe: `mdfind -onlyin` liefert ohne Freigabe des Ordners nichts |
+| 6 Git-Status | geht (Markierungen M/U/I in `~/finder-neu`, mit Entwicklerwerkzeugen) |
+| 7 Archive | geht in TwinPanes (Packen mit ⌃F5 auch mit Passwort, Entpacken mit Passwort, Doppelklick). Dabei behoben (betraf beide Versionen): Komprimieren/Entpacken landeten bei aufgeklappten Unterordnern im Fensterordner; ZIPs mit Passwort ließen sich nicht entpacken (jetzt Abfrage + `unzip`); Doppelklick entpackt jetzt wie im Finder neben das Archiv, Durchsehen über das Kontextmenü |
+| 8 Papierkorb | In den Papierkorb legen geht. `~/.Trash` bleibt trotz Freigabe „/“ gesperrt (Festplattenvollzugriff nötig; macOS 27 rät bei Store-Apps davon ab), und den Finder kann die Sandbox nicht auf den Papierkorb lenken (`NSWorkspace.open`: „keine Berechtigung“, `selectFile`: nichts). Store-Version hat deshalb keinen Papierkorb-Eintrag (Seitenleiste, Gehe zu) und kein Zurücklegen/Entleeren (Rainers Wahl: Papierkorb im Dock reicht) |
+| 9 Schwebende Ablage | geht (Schütteln einer Datei aus dem Finder öffnet die Ablage, Datei landet in der Sammelablage). Läuft die direkte Version gleichzeitig mit eingeschalteter Ablage, reagieren beide; die Listen sind getrennt |
+| 10 Hookmark | geht: `selected paths` per AppleScript von außen liefert den Pfad (Terminal mit Automation-Erlaubnis). Hookmark-Skript braucht den Pfad der installierten Store-App |
+| Neustart nach Sprachwechsel | Probe: `/bin/sh` + `open` geht in der Sandbox, kein Umbau |
+| Problembericht | Probe: `ditto` im Temp-Ordner geht. Mail mit Anhang offen |
+
+**Umgebaut:**
+
+- **SFTP mit Passwort** (`RemoteFiles.sftp`): `sftp -b` schaltet Passwortabfragen ab, jetzt steht `BatchMode=no` davor.
+  Der Fehler betraf auch die direkte Version. Zusätzlich darf die Sandbox kein selbst geschriebenes Skript starten,
+  deshalb liegt `Support/AppStore/sftp-askpass.sh` im Bundle der Store-Version.
+- **Bekannte SFTP-Server:** `ssh` nimmt auch in der Sandbox den echten Benutzerordner (nicht `HOME`). Ohne Zugriff
+  auf `~/.ssh` merkt sich die Store-Version die Serverschlüssel im Container (`Application Support/TwinPanes/known_hosts`).
+- **Git:** `/usr/bin/git` bricht in der Sandbox ab („xcrun: cannot be used within an App Sandbox“). Die Store-Version nimmt
+  das `git` aus den Command Line Tools bzw. Xcode, danach Homebrew.
+- **Quarantäne:** Ohne `com.apple.security.files.user-selected.executable` bekam jede kopierte, entpackte oder geladene
+  Datei ein Quarantäne-Kennzeichen. Mit der Berechtigung nicht mehr (Probe).
+- **Testbau ohne `-allowProvisioningUpdates`**, damit Xcode im Entwicklerkonto nichts anlegt.
+
+**Layout (erledigt):** Gegen das aktuelle SDK legte `NSSplitViewController` unter Liquid Glass eigene Titelleisten-Hintergründe
+über Knopfleiste und Ordnernamen. Die Split-View reicht jetzt bis an den oberen Fensterrand (`LiquidGlass.isActive`,
+nur bei Bau gegen SDK 26+ auf macOS 26+; direkte Version unverändert).
+
+**Zusätzlich ausgeblendet:** Hilfe-Thema „Lizenz“; Befehlszeile, Lizenz und „Nach Updates suchen“ in den Einstellungen
+für Tastenkürzel und in der Kürzel-Übersicht (`ShortcutAction.available`).
+
+**Offen für die Prüfung durch Apple (nicht geklärt):** Hilfe → Website führt auf eine Seite, die ab 01.03.2027 die direkte
+Version verkauft; Hilfe und `Distribution.unavailableMessage` verweisen auf die direkt geladene Version. Ob Apple das
+beanstandet, ist unklar. Das Hilfe-Thema „Versionsverlauf“ beschreibt die Beta der direkten Version.
+
 Was nicht geht, wird entweder umgebaut (z. B. Suche über `NSMetadataQuery`) oder in der Store-Version ausgeblendet.
 
 ## Einreichen (einmalig einrichten)
@@ -66,5 +110,8 @@ Was nicht geht, wird entweder umgebaut (z. B. Suche über `NSMetadataQuery`) ode
   Rechte brauchen, in der Store-Version per `Distribution.isAppStore` ausblenden.
 - Pfade im Benutzerordner nie über `homeDirectoryForCurrentUser`, `NSHomeDirectory()`, `urls(for:…)` oder
   `expandingTildeInPath` bilden, sondern über `UserHome` (sonst landet die Store-Version im Container).
+- Werkzeuge, die die App startet, müssen mitgeliefert sein oder zum System gehören; zur Laufzeit geschriebene Skripte
+  starten in der Sandbox nicht. `/usr/bin/git` und andere xcrun-Platzhalter gehen dort ebenfalls nicht.
+- Neue Befehle, die es im Store nicht gibt, in `ShortcutAction.isAvailable` eintragen.
 - Neue „Required Reason“-APIs (z. B. freier Speicher, Startzeit) in `Support/PrivacyInfo.xcprivacy` eintragen.
 - Updates nur über den Store: eine künftige eigene Update-Prüfung (Sparkle o. ä.) in der Store-Version abschalten.

@@ -19,7 +19,7 @@ The access is remembered, also after restarts and updates.
 
 Every additional drive needs its own grant. If you open a location without access, the pane shows **Allow Access …** – use it to choose the drive or folder. All grants are listed under **Settings → Access**, where you can add or remove them.
 
-> Protected folders such as Mail, Messages or the Trash stay locked even with access granted, until you turn on TwinPanes under System Settings → Privacy & Security → **Full Disk Access**.
+> Protected folders such as Mail or Messages stay locked even with access granted. That’s why this edition doesn’t show the **Trash**: open it from the Trash icon in the Dock, and put items back or empty it there. Moving items to the Trash ({{key:trash}}) works as usual.
 
 ## What is missing in the App Store version?
 

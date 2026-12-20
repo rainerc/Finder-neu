@@ -475,6 +475,10 @@ struct PaneView: View {
                     activate(pane, ids)
                     browser.extractSelection(toOtherPane: true)
                 },
+                .action(String(localized: "Archiv wie Ordner durchsehen")) {
+                    activate(pane, ids)
+                    if let archive = archives.first { browser.browseArchive(archive, in: pane) }
+                },
                 .action(String(localized: "Archivinhalt auflisten")) {
                     activate(pane, ids)
                     browser.listSelectedArchive()

@@ -131,7 +131,7 @@ private struct ShortcutSettings: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            List(ShortcutAction.allCases) { action in
+            List(ShortcutAction.available) { action in
                 HStack {
                     Text(action.title)
                     Spacer()

@@ -206,7 +206,8 @@ final class BrowserState {
         } else if item.isAlias {
             openAlias(item, in: pane)
         } else if ArchiveService.isArchive(item.url) {
-            browseArchive(item.url, in: pane)
+            // Wie im Finder: Doppelklick entpackt neben das Archiv (Durchsehen über das Kontextmenü)
+            extractArchives([item.url], toOtherPane: false)
         } else {
             NSWorkspace.shared.open(item.url)
         }
@@ -256,7 +257,10 @@ final class BrowserState {
         let sources = pane.selectedItems.map(\.url)
         guard !sources.isEmpty else { return }
         let name = sources.count == 1 ? "\(sources[0].lastPathComponent).zip" : String(localized: "Archiv") + ".zip"
-        let archive = FileService.uniqueURL(for: name, in: pane.currentURL)
+        // Neben die Objekte, auch wenn sie in einem aufgeklappten Unterordner liegen (wie ⌃F5 „Packen“)
+        let parents = Set(sources.map { $0.deletingLastPathComponent().normalizedFileURL })
+        let folder = parents.count == 1 ? parents.first! : pane.currentURL
+        let archive = FileService.uniqueURL(for: name, in: folder)
         operations.enqueue(title: String(localized: "Komprimieren: \(archive.lastPathComponent)"), onSuccess: {
             pane.reload()
             pane.selection = [archive.normalizedFileURL]
@@ -272,22 +276,53 @@ final class BrowserState {
             alertMessage = String(localized: "Bitte ein Archiv auswählen (zip, tar.gz, 7z, rar …).")
             return
         }
-        let target = toOtherPane ? otherPane.currentURL : activePane.currentURL
+        extractArchives(archives, toOtherPane: toOtherPane)
+    }
+
+    func extractArchives(_ archives: [URL], toOtherPane: Bool) {
         for archive in archives {
+            // „Hier“ = neben dem Archiv, auch in einem aufgeklappten Unterordner
+            let target = toOtherPane ? otherPane.currentURL : archive.deletingLastPathComponent()
+            var password: String?
+            if ArchiveService.isEncryptedZip(archive) {
+                guard let entered = Self.askArchivePassword(for: archive) else { continue }
+                password = entered
+            }
             let folder = FileService.uniqueURL(for: ArchiveService.baseName(of: archive), in: target)
+            let archivePassword = password
             operations.enqueue(title: String(localized: "Entpacken: \(archive.lastPathComponent)")) { _ in
-                try ArchiveService.extract(archive, to: folder)
+                try ArchiveService.extract(archive, to: folder, password: archivePassword)
             }
         }
     }
 
+    /// Passwort für eine verschlüsselte ZIP-Datei; nil = abgebrochen
+    static func askArchivePassword(for archive: URL) -> String? {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Passwort für „\(archive.lastPathComponent)“")
+        alert.informativeText = String(localized: "Das Archiv ist mit einem Passwort geschützt.")
+        let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        alert.accessoryView = field
+        alert.addButton(withTitle: String(localized: "Entpacken"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn, !field.stringValue.isEmpty else { return nil }
+        return field.stringValue
+    }
+
     /// „Archiv wie Ordner öffnen“: entpackt eine temporäre Kopie und zeigt sie an.
     func browseArchive(_ archive: URL, in pane: PaneState) {
+        var password: String?
+        if ArchiveService.isEncryptedZip(archive) {
+            guard let entered = Self.askArchivePassword(for: archive) else { return }
+            password = entered
+        }
         let folder = ArchiveService.browseFolder(for: archive)
+        let archivePassword = password
         operations.enqueue(title: String(localized: "Öffne Archiv: \(archive.lastPathComponent)"), onSuccess: {
             pane.navigate(to: folder)
         }) { _ in
-            try ArchiveService.extract(archive, to: folder)
+            try ArchiveService.extract(archive, to: folder, password: archivePassword)
         }
     }
 

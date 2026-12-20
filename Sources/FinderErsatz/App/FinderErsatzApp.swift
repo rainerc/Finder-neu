@@ -256,8 +256,10 @@ struct BrowserCommands: Commands {
             Divider()
             item(.trash) { browser.trashOrPutBack() }
             item(.deleteImmediately) { browser.deleteSelectionImmediately() }
-            item(.putBack) { browser.putBackSelection() }
-            item(.emptyTrash) { browser.emptyTrash() }
+            if !Distribution.isAppStore {   // Store: kein Papierkorb in der App (siehe SidebarView)
+                item(.putBack) { browser.putBackSelection() }
+                item(.emptyTrash) { browser.emptyTrash() }
+            }
         }
         // Werkzeuge: untersuchen, vergleichen, abgleichen
         CommandMenu("Werkzeuge") {
@@ -272,7 +274,9 @@ struct BrowserCommands: Commands {
         }
         CommandMenu("Gehe zu") {
             item(.recents) { browser.showRecents() }
-            item(.showTrash) { browser.showTrash() }
+            if !Distribution.isAppStore {   // Store: kein Papierkorb in der App (siehe SidebarView)
+                item(.showTrash) { browser.showTrash() }
+            }
             item(.goToFolder) { browser.showGoToFolder() }
             item(.connectServer) {
                 NotificationCenter.default.post(name: .connectToServer, object: nil)

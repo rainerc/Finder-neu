@@ -19,7 +19,7 @@ Die Freigabe bleibt gespeichert, auch nach Neustarts und Updates.
 
 Jedes weitere Laufwerk braucht eine eigene Freigabe. Öffnest du einen Ort ohne Freigabe, zeigt das Fenster **Zugriff erlauben …** – damit das Laufwerk oder den Ordner wählen. Alle Freigaben stehen unter **Einstellungen → Zugriff** und lassen sich dort hinzufügen oder entfernen.
 
-> Geschützte Ordner wie Mail, Nachrichten oder der Papierkorb bleiben trotz Freigabe gesperrt, bis du TwinPanes unter Systemeinstellungen → Datenschutz & Sicherheit → **Festplattenvollzugriff** einschaltest.
+> Geschützte Ordner wie Mail oder Nachrichten bleiben trotz Freigabe gesperrt. Einen **Papierkorb** zeigt diese Ausgabe deshalb nicht an: Öffne ihn über das Papierkorb-Symbol im Dock und lege dort Objekte zurück oder leere ihn. In den Papierkorb legen ({{key:trash}}) geht wie gewohnt.
 
 ## Was fehlt in der App-Store-Version?
 

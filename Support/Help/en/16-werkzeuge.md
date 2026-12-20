@@ -9,11 +9,11 @@
 |---|---|
 | Quickly compress as ZIP | {{key:compress}} or context menu |
 | Pack with options | {{key:packArchive}}: ZIP (with password, too), 7z, tar.gz, tar.bz2, tar.xz, tar |
-| Extract here / to the other pane | {{key:extractHere}} / {{key:extractToOther}} |
-| Browse an archive like a folder | Double-click the archive |
+| Extract here / to the other pane | Double-click the archive, or {{key:extractHere}} / {{key:extractToOther}} |
+| Browse an archive like a folder | Context menu “Browse Archive as Folder” |
 | List contents without extracting | {{key:listArchive}} |
 
-TwinPanes can extract ZIP, tar variants, 7z, RAR and more.
+TwinPanes can extract ZIP (password-protected too; TwinPanes asks for the password), tar variants, 7z, RAR and more.
 
 ## Checksums
 

@@ -1650,3 +1650,9 @@ The password is saved in the keychain.";
 "Mitgelieferte Vorlagen" = "Built-in Templates";
 "Verlauf leeren" = "Clear History";
 "Zuletzt verwendete Muster, eigene und mitgelieferte Vorlagen" = "Recently used patterns, your own and built-in templates";
+
+/* Entpacken mit Passwort */
+"Passwort für „%@“" = "Password for “%@”";
+"Das Archiv ist mit einem Passwort geschützt." = "The archive is password-protected.";
+"Entpacken" = "Extract";
+"Archiv wie Ordner durchsehen" = "Browse Archive as Folder";

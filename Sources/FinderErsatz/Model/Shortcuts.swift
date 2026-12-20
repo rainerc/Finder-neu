@@ -292,3 +292,14 @@ struct Shortcut: Codable, Hashable {
         }
     }
 }
+
+extension ShortcutAction {
+    /// Gibt es den Befehl in dieser Ausgabe? Die Store-Version hat keine Befehlszeile; Lizenz und Updates regelt dort Apple;
+    /// einen Papierkorb zeigt sie nicht an (in den Papierkorb legen geht).
+    var isAvailable: Bool {
+        !Distribution.isAppStore || ![.commandLine, .license, .checkForUpdates, .showTrash, .putBack, .emptyTrash].contains(self)
+    }
+
+    /// Befehle dieser Ausgabe (Einstellungen → Tastenkürzel, Hilfe)
+    static var available: [ShortcutAction] { allCases.filter(\.isAvailable) }
+}

@@ -79,13 +79,38 @@ enum ArchiveService {
     }
 
     /// Entpackt in den (neu angelegten) Zielordner.
-    static func extract(_ archive: URL, to folder: URL) throws {
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        if archive.pathExtension.lowercased() == "zip" {
-            try ProcessRunner.run("/usr/bin/ditto", ["-x", "-k", archive.path, folder.path])
-        } else {
-            try ProcessRunner.run("/usr/bin/tar", ["-x", "-f", archive.path, "-C", folder.path])
+    /// Entpackt in `folder`. Verschlüsselte ZIPs (siehe `isEncryptedZip`) brauchen `password` und laufen über `unzip`,
+    /// weil `ditto` kein Passwort annimmt. Schlägt es fehl, wird ein dabei angelegter leerer Ordner wieder entfernt.
+    static func extract(_ archive: URL, to folder: URL, password: String? = nil) throws {
+        let fm = FileManager.default
+        let created = !fm.fileExists(atPath: folder.path)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        do {
+            if archive.pathExtension.lowercased() == "zip" {
+                if let password {
+                    try ProcessRunner.run("/usr/bin/unzip", ["-q", "-o", "-P", password, archive.path, "-d", folder.path])
+                } else {
+                    try ProcessRunner.run("/usr/bin/ditto", ["-x", "-k", archive.path, folder.path])
+                }
+            } else {
+                try ProcessRunner.run("/usr/bin/tar", ["-x", "-f", archive.path, "-C", folder.path])
+            }
+        } catch {
+            if created, (try? fm.contentsOfDirectory(atPath: folder.path))?.isEmpty == true {
+                try? fm.removeItem(at: folder)
+            }
+            throw error
         }
+    }
+
+    /// Ist der erste Eintrag einer ZIP-Datei verschlüsselt? (Lokaler Dateikopf „PK\u{3}\u{4}“, Bit 0 der Flags)
+    static func isEncryptedZip(_ archive: URL) -> Bool {
+        guard archive.pathExtension.lowercased() == "zip",
+              let handle = try? FileHandle(forReadingFrom: archive) else { return false }
+        defer { try? handle.close() }
+        guard let header = try? handle.read(upToCount: 8), header.count == 8,
+              header.starts(with: [0x50, 0x4B, 0x03, 0x04]) else { return false }
+        return header[header.startIndex + 6] & 0x01 != 0
     }
 
     /// Ordner für „Archiv wie Ordner öffnen“: entpackte Kopie im temporären Verzeichnis.

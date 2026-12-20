@@ -28,6 +28,47 @@ struct MainSplitView: NSViewControllerRepresentable {
     }
 }
 
+/// Liquid Glass (macOS 26+): Das neue Aussehen gilt nur, wenn die App auf macOS 26 oder neuer läuft **und** gegen
+/// SDK 26 oder neuer gebaut ist. Die direkte Version (`swift build`, SDK 14) läuft auch unter macOS 26 im alten
+/// Aussehen, die Store-Version (Xcode, aktuelles SDK) im neuen. Gelesen wird die SDK-Version aus dem
+/// `LC_BUILD_VERSION`-Eintrag des eigenen Programms.
+enum LiquidGlass {
+    static let isActive: Bool = {
+        guard #available(macOS 26, *) else { return false }
+        return programSDKMajor >= 26
+    }()
+
+    private static var programSDKMajor: UInt32 {
+        guard let header = _dyld_get_image_header(0) else { return 0 }
+        var pointer = UnsafeRawPointer(header).advanced(by: MemoryLayout<mach_header_64>.size)
+        for _ in 0..<header.pointee.ncmds {
+            let command = pointer.load(as: load_command.self)
+            if command.cmd == UInt32(LC_BUILD_VERSION) {
+                let sdk = pointer.load(as: build_version_command.self).sdk   // xxxx.yy.zz
+                return sdk >> 16
+            }
+            pointer = pointer.advanced(by: Int(command.cmdsize))
+        }
+        return 0
+    }
+}
+
+extension View {
+    /// Unter Liquid Glass legt `NSSplitViewController` eigene Titelleisten-Hintergründe (`NSTitlebarBackgroundView`,
+    /// so hoch wie die Symbolleiste) oben in seine Split-View, weil er annimmt, bis unter die Symbolleiste zu reichen.
+    /// Setzt SwiftUI die Split-View wegen der Safe Area erst unter die Symbolleiste, verdecken diese Hintergründe
+    /// deckend Knopfleiste und Ordnernamen. Deshalb dann bis an den oberen Fensterrand; die Abstände zur Symbolleiste
+    /// übernehmen die Split-View-Elemente (Safe Area der Hosting-Views). Im alten Aussehen unverändert.
+    @ViewBuilder
+    func extendsUnderToolbarWithLiquidGlass() -> some View {
+        if LiquidGlass.isActive {
+            ignoresSafeArea(.container, edges: .top)
+        } else {
+            self
+        }
+    }
+}
+
 @MainActor
 final class MainSplitViewController: NSSplitViewController {
     /// Das zuletzt erzeugte Layout (für Menübefehl „Seitenleiste ein-/ausblenden“ und die Diagnose)

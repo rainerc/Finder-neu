@@ -205,19 +205,28 @@ enum RemoteFiles {
 
     /// sftp im Stapelbetrieb; Fehler bei Befehlen brechen ab (sftp -b)
     private static func sftp(_ connection: RemoteConnection, password: String?, commands: [String]) async throws -> String {
-        var arguments = ["-b", "-", "-P", String(connection.port),
-                         "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=15"]
+        let hasPassword = password?.isEmpty == false
+        // „-b“ schaltet BatchMode ein, und ssh nimmt die erste Angabe: Ohne „BatchMode=no“ davor fragt ssh nie nach dem Passwort
+        var arguments = hasPassword ? ["-o", "BatchMode=no"] : []
+        arguments += ["-b", "-", "-P", String(connection.port),
+                      "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=15"]
+        if let knownHosts = sandboxKnownHosts() { arguments += ["-o", "UserKnownHostsFile=\"\(knownHosts.path)\""] }
         var environment = ProcessInfo.processInfo.environment
         var askpass: URL?
-        if let password, !password.isEmpty {
-            let script = FileManager.default.temporaryDirectory.appending(path: "fe-askpass-\(UUID().uuidString).sh")
-            try "#!/bin/sh\nprintf '%s\\n' \"$FE_REMOTE_PASSWORD\"\n".write(to: script, atomically: true, encoding: .utf8)
-            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
-            environment["SSH_ASKPASS"] = script.path
+        if let password, hasPassword {
+            if Distribution.isSandboxed, let bundled = Bundle.main.url(forResource: "sftp-askpass", withExtension: "sh") {
+                // In der Sandbox stehen selbst geschriebene Dateien unter Quarantäne und starten nicht → Skript aus dem Bundle
+                environment["SSH_ASKPASS"] = bundled.path
+            } else {
+                let script = FileManager.default.temporaryDirectory.appending(path: "fe-askpass-\(UUID().uuidString).sh")
+                try "#!/bin/sh\nprintf '%s\\n' \"$FE_REMOTE_PASSWORD\"\n".write(to: script, atomically: true, encoding: .utf8)
+                try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
+                environment["SSH_ASKPASS"] = script.path
+                askpass = script
+            }
             environment["SSH_ASKPASS_REQUIRE"] = "force"
             environment["DISPLAY"] = environment["DISPLAY"] ?? ":0"
             environment["FE_REMOTE_PASSWORD"] = password
-            askpass = script
         } else {
             arguments += ["-o", "BatchMode=yes"]
         }
@@ -226,6 +235,22 @@ enum RemoteFiles {
         let output = try await run("/usr/bin/sftp", arguments, input: commands.joined(separator: "\n") + "\n", environment: environment)
         // sftp wiederholt die Befehle mit „sftp> “ – herausfiltern
         return output.components(separatedBy: .newlines).filter { !$0.hasPrefix("sftp>") }.joined(separator: "\n")
+    }
+
+    /// Store-Version ohne Zugriff auf ~/.ssh (nichts oder nur einzelne Ordner freigegeben): bekannte Server im
+    /// Container merken, sonst würde jeder Serverschlüssel bei jeder Verbindung ungeprüft angenommen.
+    /// ssh selbst nimmt auch in der Sandbox den echten Benutzerordner (getpwuid, nicht HOME).
+    private static func sandboxKnownHosts() -> URL? {
+        guard Distribution.isSandboxed else { return nil }
+        let fm = FileManager.default
+        let ssh = UserHome.folder(".ssh")
+        let file = ssh.appending(path: "known_hosts")
+        if fm.isReadableFile(atPath: file.path), fm.isWritableFile(atPath: file.path) { return nil }
+        if !fm.fileExists(atPath: file.path), fm.isWritableFile(atPath: ssh.path) { return nil }
+        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        let folder = support.appending(path: "TwinPanes")
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appending(path: "known_hosts")
     }
 
     /// curl mit Zugangsdaten aus einer temporären .netrc (nicht in der Befehlszeile sichtbar)
@@ -298,8 +323,9 @@ enum RemoteFiles {
 
     // MARK: Verzeichnisliste
 
+    /// Die Linkanzahl ist bei manchen Servern „?“ (z. B. SFTP auf einem Mac), deshalb nicht nur Ziffern.
     private static let listingPattern = try! NSRegularExpression(
-        pattern: #"^([\-dlbcps])\S*\s+\d+\s+\S+\s+\S+\s+(\d+)\s+(\w{3}\s+\d{1,2}\s+(?:\d{1,2}:\d{2}|\d{4}))\s(.+)$"#)
+        pattern: #"^([\-dlbcps])\S*\s+(?:\d+|\?)\s+\S+\s+\S+\s+(\d+)\s+(\w{3}\s+\d{1,2}\s+(?:\d{1,2}:\d{2}|\d{4}))\s(.+)$"#)
 
     /// Unix-„ls -l“-Format (sftp und die meisten FTP-Server)
     static func parseListing(_ text: String) -> [RemoteEntry] {

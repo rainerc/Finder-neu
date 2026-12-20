@@ -69,6 +69,8 @@ targets:
       - path: Support/Help
         type: folder
         buildPhase: resources
+      - path: Support/AppStore/sftp-askpass.sh   # SFTP-Passwort in der Sandbox (RemoteFiles.sftp)
+        buildPhase: resources
       - path: Support/PrivacyInfo.xcprivacy   # Datenschutz-Manifest (Required-Reason-APIs)
         buildPhase: resources
     settings:

@@ -32,7 +32,7 @@ struct HelpTopic: Identifiable, Hashable {
             case .heading(_, let text), .paragraph(let text), .note(let text): parts.append(text)
             case .bullets(let items), .numbered(let items): parts.append(contentsOf: items)
             case .table(let rows): parts.append(contentsOf: rows.flatMap { $0 })
-            case .shortcutList: parts.append(contentsOf: ShortcutAction.allCases.map(\.title))
+            case .shortcutList: parts.append(contentsOf: ShortcutAction.available.map(\.title))
             }
         }
         return HelpCenter.plain(parts.joined(separator: "\n"))
@@ -177,7 +177,7 @@ final class HelpCenter {
             case .paragraph(let text), .note(let text), .heading(_, let text): lines.append(text)
             case .bullets(let items), .numbered(let items): lines.append(contentsOf: items)
             case .table(let rows): lines.append(contentsOf: rows.map { $0.joined(separator: " – ") })
-            case .shortcutList: lines.append(contentsOf: ShortcutAction.allCases.map(\.title))
+            case .shortcutList: lines.append(contentsOf: ShortcutAction.available.map(\.title))
             }
         }
         let line = lines.first { plain($0).contains(word) } ?? lines.first ?? ""
@@ -232,8 +232,8 @@ final class HelpCenter {
             // „03-navigation.md“ → id „navigation“ (gleiche ids in allen Sprachen, damit Links passen)
             var id = url.deletingPathExtension().lastPathComponent
             if let dash = id.firstIndex(of: "-"), id[..<dash].allSatisfy(\.isNumber) { id = String(id[id.index(after: dash)...]) }
-            // Store-Version: Befehlszeile gibt es dort nicht
-            if Distribution.isAppStore, id == "befehlszeile" { return nil }
+            // Store-Version: Befehlszeile und eigene Lizenz gibt es dort nicht
+            if Distribution.isAppStore, ["befehlszeile", "lizenz"].contains(id) { return nil }
             return parse(text, id: id)
         }
     }
@@ -359,12 +359,12 @@ final class HelpCenter {
     /// Alle Befehle, auch solche, die (noch) keiner Gruppe zugeordnet sind
     static var groupedShortcutActions: [ShortcutGroup] {
         var groups = shortcutGroups.map { group in
-            // Store-Version: Befehlszeile ausblenden
+            // Store-Version: Befehlszeile, Lizenz und Updates ausblenden
             ShortcutGroup(title: String(localized: group.title),
-                          actions: group.actions.filter { !Distribution.isAppStore || $0 != .commandLine })
+                          actions: group.actions.filter(\.isAvailable))
         }
         let listed = Set(shortcutGroups.flatMap { $0.actions })
-        let rest = ShortcutAction.allCases.filter { !listed.contains($0) }
+        let rest = ShortcutAction.available.filter { !listed.contains($0) }
         if !rest.isEmpty { groups.append(ShortcutGroup(title: String(localized: "Sonstige"), actions: rest)) }
         return groups
     }

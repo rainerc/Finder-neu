@@ -233,16 +233,19 @@ struct SidebarView: View {
                             }
                         }
                 }
-                // Papierkorb (volles/leeres Symbol wie im Dock)
-                Label("Papierkorb", systemImage: TrashMonitor.shared.count > 0 ? "trash.fill" : "trash")
-                    .tag(TrashService.userTrash)
-                    .contextMenu {
-                        Button("Im anderen Fenster öffnen") {
-                            browser.showTrash(side: browser.activeSide == .left ? .right : .left)
+                // Papierkorb (volles/leeres Symbol wie im Dock). Nicht in der Store-Version: ~/.Trash braucht dort
+                // Festplattenvollzugriff, und den Finder kann eine Sandbox-App nicht auf den Papierkorb lenken
+                if !Distribution.isAppStore {
+                    Label("Papierkorb", systemImage: TrashMonitor.shared.count > 0 ? "trash.fill" : "trash")
+                        .tag(TrashService.userTrash)
+                        .contextMenu {
+                            Button("Im anderen Fenster öffnen") {
+                                browser.showTrash(side: browser.activeSide == .left ? .right : .left)
+                            }
+                            Divider()
+                            Button("Papierkorb entleeren …") { browser.emptyTrash() }
                         }
-                        Divider()
-                        Button("Papierkorb entleeren …") { browser.emptyTrash() }
-                    }
+                }
             }
         }
         .listStyle(.sidebar)

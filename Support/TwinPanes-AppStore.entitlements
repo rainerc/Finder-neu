@@ -8,6 +8,10 @@
 	<!-- Ordner/Volumes, die der Nutzer im Öffnen-Dialog freigibt (VolumeAccess) -->
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
+	<!-- Ohne diese Berechtigung bekommt jede Datei, die TwinPanes kopiert, entpackt oder anlegt, ein
+	     Quarantäne-Kennzeichen (Programme und Skripte starten dann evtl. nicht mehr) -->
+	<key>com.apple.security.files.user-selected.executable</key>
+	<true/>
 	<!-- Freigaben über Neustarts behalten (Security-Scoped Bookmarks) -->
 	<key>com.apple.security.files.bookmarks.app-scope</key>
 	<true/>

@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import os
 
 /// Welche Ausgabe läuft: die direkt verteilte Vollversion (Developer ID) oder die Mac-App-Store-Version.
 /// Die Store-Version wird vom Xcode-Ziel „TwinPanesAppStore“ mit dem Kompilierschalter `APPSTORE` gebaut
@@ -72,6 +73,8 @@ final class VolumeAccess {
     /// Begrüßungsdialog zeigen
     var showWelcome = false
 
+    private static let log = Logger(subsystem: "de.clodius.twinfold", category: "VolumeAccess")
+
     private init() {}
 
     /// Beim Start aufrufen (vor dem ersten Laden eines Ordners): gespeicherte Freigaben öffnen.
@@ -94,7 +97,10 @@ final class VolumeAccess {
             }
         }
         UserDefaults.standard.set(refreshed, forKey: Self.key)
-        showWelcome = grantedURLs.isEmpty && !UserDefaults.standard.bool(forKey: Self.skippedKey)
+        let skipped = UserDefaults.standard.bool(forKey: Self.skippedKey)
+        showWelcome = grantedURLs.isEmpty && !skipped
+        // Diagnose (Konsole, Kategorie VolumeAccess): nur Anzahlen, keine Pfade
+        Self.log.notice("Freigaben: \(self.grantedURLs.count, privacy: .public) von \(stored.count, privacy: .public) gespeicherten, „Später“: \(skipped, privacy: .public), Begrüßung: \(self.showWelcome, privacy: .public)")
     }
 
     /// Ist der Ort durch eine Freigabe abgedeckt? (In der direkten Version immer.)

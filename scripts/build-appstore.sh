@@ -33,7 +33,10 @@ echo "▶︎ Xcode-Projekt erzeugen (xcodegen)"
 xcodegen generate --quiet || fail "xcodegen generate"
 
 COMMON=(-project FinderErsatz.xcodeproj -scheme "$SCHEME" -derivedDataPath "$DERIVED"
-        DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" -allowProvisioningUpdates)
+        DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD_NUMBER")
+# Nur für den Store: Xcode darf im Entwicklerkonto Zertifikate, App-ID und Profile anlegen. Der Testbau darf das
+# nicht (er braucht kein Profil und soll im Konto nichts verändern).
+if [ "$MODE" != test ]; then COMMON+=(-allowProvisioningUpdates); fi
 
 case "$MODE" in
   test)

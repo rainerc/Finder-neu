@@ -24,7 +24,7 @@ xcodegen            # erzeugt FinderErsatz.xcodeproj aus project.yml
 open FinderErsatz.xcodeproj
 ```
 In Xcode unter *Signing & Capabilities* das eigene Team wählen (oder `DEVELOPMENT_TEAM` in `project.yml` eintragen).
-Die App-Sandbox ist bewusst aus, weil ein Dateimanager freien Zugriff braucht. Verteilt wird später per Developer ID + Notarisierung, nicht über den App Store.
+TwinPanes gibt es in zwei Ausgaben aus demselben Quellcode: Die **direkte Version** läuft ohne App-Sandbox, weil ein Dateimanager freien Zugriff braucht, und wird per Developer ID + Notarisierung verteilt. Die **App-Store-Version** (Ziel `TwinPanesAppStore`, in Vorbereitung) läuft in der Sandbox, bittet um Freigabe der Laufwerke und lässt einige Funktionen weg, siehe [docs/APPSTORE.md](docs/APPSTORE.md).
 Beim ersten Zugriff auf Schreibtisch, Dokumente usw. fragt macOS nach Erlaubnis. Für alles andere ggf. *Systemeinstellungen → Datenschutz → Festplattenvollzugriff*.
 
 **Empfehlung:** TwinPanes unter Systemeinstellungen → Datenschutz & Sicherheit → **Festplattenvollzugriff** einschalten. Das deckt Netzwerkvolumes, externe Laufwerke und geschützte Ordner ab und bleibt nach Neubauten erhalten (gleiches Signaturzertifikat).
