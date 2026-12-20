@@ -103,7 +103,9 @@ kein „(Beta)“, Ordner/Kopieren/Suche/FTP gehen. **Offen:** TestFlight instal
 direkte Version schon „TwinPanes.app“ heißt – wer beide hat, bekommt zwei ähnliche Namen (Hookmark-Skript, Dock). TestFlight-Testinformationen (de) eingetragen: Beta-Beschreibung, Feedback support@twinpanes.com, Datenschutz-URL
 https://twinpanes.com/datenschutz.html (Abschnitt 6 beschreibt die App), keine Marketing-URL (Website wirbt mit dem
 Kauf der direkten Version), Prüfkontakt Rainer, keine Anmeldung, Prüfanmerkungen (englisch) zur Sandbox-Freigabe.
-Build 318 enthält die Prüfpunkte. Offen: Support-URL für den Store-Eintrag,
+Build 318 enthält die Prüfpunkte. Externe Gruppe „Beta“ (noch ohne Tester) angelegt, Build 318 am 20.12.2026 zur
+Beta-App-Prüfung eingereicht („Warten auf Prüfung“, Testhinweis: Freigabe der Startfestplatte, Laufwerke/Netzwerk,
+große Ordner, FTP/SFTP). Offen: Support-URL für den Store-Eintrag,
 Beschreibung, Screenshots; für den Verkauf in der EU zusätzlich der **Händlerstatus** (Gesetz über digitale Dienste),
 App Store Connect weist darauf hin.
 
