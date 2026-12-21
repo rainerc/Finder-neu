@@ -168,3 +168,4 @@ Kommunikation mit Rainer auf **Deutsch**. Diese Datei ist der Übergabepunkt zwi
 - Total-Commander-Liste abgeschlossen (Runde 1–4). Offen nur noch GitHub online (Repos durchblättern) – Rainer wollte zuerst nur lokalen Git-Status
 - **Path-Finder-Abgleich** (cocoatech.io): Drop Stack, P2 Größen-Browser, P3 Arbeitsbereiche, P4 Papierkorb gebaut und bestätigt; P5 Eigentümer/Gruppe gebaut; weitere Punkte wählt Rainer aus der P-Liste – laut Rainer (27.11.) als Nächstes nach Mehrsprachigkeit Runde 1, Runden 2–4 der Übersetzung danach
 - Priorität laut Rainer: Zwei-Fenster-Komfort zuerst
+- **Setapp** (21.12.2026, Rainers Wahl): erst nach 1.0 prüfen, etwa Sommer 2027 mit ersten Verkaufszahlen. Wäre eine dritte Ausgabe (eigene Bundle-ID, Setapp-Framework statt Paddle/Sparkle = externe Abhängigkeit); ForkLift ist dort schon vertreten, Bewerbung bräuchte klare Abgrenzung. Bedingungen vorher aktuell nachschlagen
