@@ -6,7 +6,7 @@ in der Seitenleiste).
 
 | Nr. | Motiv | Überschrift de | Überschrift en |
 | --- | --- | --- | --- |
-| 1 | Zwei Fenster, links `Projekte/Fotos 2026`, rechts Backup-Platte, Vorschau-Spalte an | Beide Seiten im Blick. | Keep both sides in view. |
+| 1 | Zwei Fenster, links `Projekte/Fotos 2026`, rechts Backup-Platte, je Seite eigene Tabs, Vorschau-Spalte an | Beide Seiten im Blick. | Keep both sides in view. |
 | 2 | Ordner vergleichen (⇧⌘D), Unterschiede in beide Richtungen | Sieh, was fehlt und was neuer ist. | See what is missing and what is newer. |
 | 3 | Mehrere umbenennen, Regex-Werkstatt mit farbigen Gruppen | Umbenennen in Serie, gut erklärt. | Batch renaming, clearly explained. |
 | 4 | Sammelablage mit Dateien aus drei Ordnern | Einsammeln und gemeinsam ablegen. | Collect first, drop together. |
@@ -35,3 +35,6 @@ anderen TwinPanes-Fassungen bleiben unberührt.
 4. `… montieren 1 de <aufnahme.png>` setzt die Überschrift darüber (Vorlage `screenshot-vorlage.html`) und legt
    `build/store-bilder/de/1.png` ab, 2880 × 1800 ohne Alphakanal.
 5. Am Ende `… ende`.
+
+Stand 21.12.2026: alle zwölf Bilder (de und en) fertig in `build/store-bilder/`, die Aufnahmen in `aufnahmen/`; noch nicht in
+App Store Connect.
