@@ -26,7 +26,7 @@ ORTE = {
                album="Export/Album.pdf"),
 }
 HINWEIS = {
-    1: "Direkt aufnehmen.",
+    1: "Im linken Fenster das Bild …_0412.heic anklicken, dann aufnehmen.",
     2: "⇧⌘D drücken und warten, bis der Vergleich fertig ist. Dann aufnehmen.",
     3: "⌘A, dann F2 (evtl. mit fn), „Regex“ wählen und die Werkstatt öffnen. Dann aufnehmen.",
     4: "Direkt aufnehmen (Sammelablage unten).",
@@ -85,7 +85,7 @@ def zeigen(motiv, sprache):
         "AppleLanguages": f"({sprache})", "AppleLocale": "de_DE" if sprache == "de" else "en_US",
         "lastSession": daten(sitzung), "sidebarFavorites": daten(favoriten),
         "dropStack": "(" + ",".join(json.dumps(str(p), ensure_ascii=False) for p in ablage) + ")",
-        "recentFolders": "()", "appearance": "light", "restoreLastSession": ja, "showDropStack": ja if motiv == 4 else nein,
+        "recentFolders": "()", "ApplePersistenceIgnoreState": ja, "appearance": "light", "restoreLastSession": ja, "showDropStack": ja if motiv == 4 else nein,
         "showButtonBar": nein, "showActionBar": nein, "menuBar.enabled": nein, "dropShelf.enabled": nein,
         "sidebar.favorites": ja, "sidebar.tags": ja,
         **{f"sidebar.{x}": nein for x in ("places", "cloud", "network", "remote", "smart", "workspaces")},
@@ -101,8 +101,8 @@ def zeigen(motiv, sprache):
             werte["NSWindow Frame " + name] = rahmen
     args = [x for k, v in werte.items() for x in ("-" + k, v)]
     beenden()
-    datei = [str(fotos / o["bild"])] if motiv in (1, 4) else []
-    subprocess.run(["open", "-n", "-a", str(APP), *datei, "--args", *args], check=True)
+    # Keine Datei mitgeben: Die App öffnet dafür ein zweites Fenster (als Tab)
+    subprocess.run(["open", "-n", "-a", str(APP), "--args", *args], check=True)
     print(f"Motiv {motiv} ({sprache}): {HINWEIS[motiv]}")
 
 
