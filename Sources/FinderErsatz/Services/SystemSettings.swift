@@ -5,6 +5,8 @@ enum SystemSettings {
     enum Pane: String {
         case fullDiskAccess = "Privacy_AllFiles"
         case filesAndFolders = "Privacy_FilesAndFolders"
+        /// „App-Verwaltung“: andere Apps ändern oder löschen
+        case appManagement = "Privacy_AppBundles"
     }
 
     static func open(_ pane: Pane) {

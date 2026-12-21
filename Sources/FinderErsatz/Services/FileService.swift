@@ -123,6 +123,17 @@ enum FileService {
         return false
     }
 
+    /// Eine App, die dem Benutzer selbst gehört: Scheitert das Löschen, fehlt TwinPanes die Erlaubnis
+    /// „App-Verwaltung“ (Datenschutz & Sicherheit), kein Administrator-Passwort. Apps aus dem App Store
+    /// gehören root, dort hilft die Erlaubnis nicht. Geschützte (gesperrte) Apps zählen nicht dazu.
+    static func needsAppManagement(_ url: URL) -> Bool {
+        guard url.pathExtension.lowercased() == "app" else { return false }
+        var info = stat()
+        guard lstat(url.path, &info) == 0, info.st_uid == getuid(),
+              info.st_flags & UInt32(UF_IMMUTABLE | SF_IMMUTABLE) == 0 else { return false }
+        return access(url.deletingLastPathComponent().path, W_OK) == 0
+    }
+
     /// Farbnummern der Finder-Tags im gespeicherten Format „Name\nNummer“
     private static let tagColorNumbers: [FinderTag: Int] = [
         .gray: 1, .green: 2, .purple: 3, .blue: 4, .yellow: 5, .red: 6, .orange: 7,

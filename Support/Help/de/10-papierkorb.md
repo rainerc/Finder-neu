@@ -11,6 +11,7 @@
 @ende
 @nur store
 - Gehört ein Objekt dem System (z. B. viele Apps aus dem App Store) und lässt es sich nicht direkt löschen, bietet TwinPanes „Im Finder zeigen“ an: dort ⌘⌫ drücken und das Administrator-Passwort eingeben.
+- Darf TwinPanes eine selbst installierte App nicht löschen, öffnet „App-Verwaltung öffnen“ die passende Systemeinstellung: TwinPanes dort einschalten und die App noch einmal löschen.
 @ende
 - {{key:deleteImmediately}} löscht **sofort und endgültig** – nach einer Rückfrage, nicht widerrufbar.
 

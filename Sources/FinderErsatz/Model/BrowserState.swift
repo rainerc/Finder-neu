@@ -569,7 +569,13 @@ final class BrowserState {
     /// Administrator-Passwort in den Papierkorb – über den Finder selbst. Nicht widerrufbar in der App,
     /// „Zurücklegen“ im Finder geht.
     private func trashProtected(_ urls: [URL]) {
-        if Distribution.isAppStore { offerFinderForProtected(urls); return }
+        if Distribution.isAppStore {
+            let ownApps = urls.filter(FileService.needsAppManagement)
+            let others = urls.filter { !ownApps.contains($0) }
+            if !ownApps.isEmpty { offerAppManagement(ownApps) }
+            if !others.isEmpty { offerFinderForProtected(others) }
+            return
+        }
         let result = FileService.trashViaFinder(urls)
         if let message = result.message {
             alertMessage = message
@@ -583,6 +589,23 @@ final class BrowserState {
                   : String(localized: "\(urls.count) Objekte über den Finder in den Papierkorb gelegt"))
         }
         reloadAll()
+    }
+
+    /// Store-Version: eigene Apps darf TwinPanes selbst löschen, sobald „App-Verwaltung“ eingeschaltet ist.
+    private func offerAppManagement(_ urls: [URL]) {
+        let alert = NSAlert()
+        alert.messageText = urls.count == 1
+            ? String(localized: "TwinPanes darf „\(urls[0].lastPathComponent)“ nicht löschen")
+            : String(localized: "TwinPanes darf \(urls.count) Apps nicht löschen")
+        alert.informativeText = String(localized: "macOS schützt Apps vor Änderungen durch andere Apps. Schalte TwinPanes unter Datenschutz & Sicherheit → App-Verwaltung ein und lösche dann noch einmal. Oder lösche im Finder.")
+        alert.addButton(withTitle: String(localized: "App-Verwaltung öffnen"))
+        alert.addButton(withTitle: String(localized: "Im Finder zeigen"))
+        alert.addButton(withTitle: String(localized: "Abbrechen"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: SystemSettings.open(.appManagement)
+        case .alertSecondButtonReturn: NSWorkspace.shared.activateFileViewerSelecting(urls)
+        default: break
+        }
     }
 
     /// Store-Version: Die Sandbox darf den Finder nicht steuern, und `NSWorkspace.recycle` fragt dort nicht

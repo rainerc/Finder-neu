@@ -11,6 +11,7 @@
 @ende
 @nur store
 - If an item belongs to the system (such as many App Store apps) and cannot be deleted directly, TwinPanes offers “Show in Finder”: press ⌘⌫ there and enter the administrator password.
+- If TwinPanes is not allowed to delete an app you installed yourself, “Open App Management” opens the matching system setting: turn on TwinPanes there and delete the app again.
 @ende
 - {{key:deleteImmediately}} deletes **immediately and permanently** – after asking, cannot be undone.
 
