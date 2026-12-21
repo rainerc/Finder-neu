@@ -54,7 +54,7 @@ struct CompareSheet: View {
             actions
         }
         .padding(16)
-        .frame(minWidth: 820, idealWidth: 960, minHeight: 480, idealHeight: 620)
+        .frame(minWidth: 960, idealWidth: 1040, minHeight: 480, idealHeight: 620)
         .task(id: TaskKey(options: options, token: runToken)) { await run() }
         .sheet(item: $fileCompare) { request in FileCompareSheet(request: request) }
         .confirmationDialog(pendingCopy?.title ?? "", isPresented: Binding(
@@ -133,7 +133,7 @@ struct CompareSheet: View {
                     Image(systemName: entry.isDirectory ? "folder" : "doc")
                 }
             }
-            .width(min: 200, ideal: 320)
+            .width(min: 200, ideal: 280)
             TableColumn("Status") { entry in
                 Text(entry.status.title).foregroundStyle(color(for: entry.status))
             }

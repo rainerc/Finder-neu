@@ -24,10 +24,12 @@ struct SearchBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
+            // Mit Chips bekommt das Suchfeld eine eigene Zeile über den Knöpfen. AnyLayout statt if/else,
+            // damit das Textfeld dabei dasselbe bleibt und den Fokus behält.
+            fieldRowLayout {
                 // Suchfeld mit Bedingungen als „Chips“ wie in Apple Mail: Text eintippen, Vorschlag anklicken,
                 // weitere Begriffe eintippen – alle Chips zusammen schränken die Suche ein.
-                HStack(spacing: 4) {
+                TokenFieldLayout(spacing: 4) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                     ForEach($query.criteria) { $criterion in
                         if criterion.isComplete {
@@ -49,57 +51,60 @@ struct SearchBar: View {
                 .padding(.vertical, 3)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .textBackgroundColor)))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.secondary.opacity(0.35)))
-                Picker("Modus", selection: $query.mode) {
-                    ForEach(SearchQuery.Mode.allCases) { Text($0.title).tag($0) }
-                }
-                .labelsHidden()
-                .fixedSize()
-                if query.mode == .regex {
-                    Menu {
-                        Button("Assistent: Was suchst du? …", systemImage: "wand.and.stars") { regexHelperTab = .wizard }
-                        Button("Werkstatt (Muster bauen und testen) …", systemImage: "hammer") { regexHelperTab = .workshop }
-                        Button("Anleitung & Beispiele …", systemImage: "book") { regexHelperTab = .guide }
-                    } label: {
-                        Label("Regex-Hilfe", systemImage: "wand.and.stars")
+                HStack(spacing: 6) {
+                    Picker("Modus", selection: $query.mode) {
+                        ForEach(SearchQuery.Mode.allCases) { Text($0.title).tag($0) }
                     }
+                    .labelsHidden()
                     .fixedSize()
-                    .help("Regex-Hilfe: Assistent, Werkstatt mit Live-Test, Anleitung")
-                }
-                Toggle("Aa", isOn: $query.caseSensitive)
-                    .toggleStyle(.button)
-                    .help("Groß-/Kleinschreibung beachten")
-                    .disabled(query.mode == .spotlight)
-                if pane.isSearchRunning {
-                    Button("Stopp") { pane.cancelSearchTask() }
-                } else {
-                    Button("Suchen", action: start)
-                        .keyboardShortcut(.defaultAction)
+                    if query.mode == .regex {
+                        Menu {
+                            Button("Assistent: Was suchst du? …", systemImage: "wand.and.stars") { regexHelperTab = .wizard }
+                            Button("Werkstatt (Muster bauen und testen) …", systemImage: "hammer") { regexHelperTab = .workshop }
+                            Button("Anleitung & Beispiele …", systemImage: "book") { regexHelperTab = .guide }
+                        } label: {
+                            Label("Regex-Hilfe", systemImage: "wand.and.stars")
+                        }
+                        .fixedSize()
+                        .help("Regex-Hilfe: Assistent, Werkstatt mit Live-Test, Anleitung")
+                    }
+                    Toggle("Aa", isOn: $query.caseSensitive)
+                        .toggleStyle(.button)
+                        .help("Groß-/Kleinschreibung beachten")
+                        .disabled(query.mode == .spotlight)
+                    if pane.isSearchRunning {
+                        Button("Stopp") { pane.cancelSearchTask() }
+                    } else {
+                        Button("Suchen", action: start)
+                            .keyboardShortcut(.defaultAction)
+                            .disabled(query.isEmpty)
+                    }
+                    if let editing = pane.editingSmartFolder {
+                        Button("Änderungen sichern") {
+                            browser.smartFolders.update(editing, query: query)
+                            start()
+                            browser.flash(String(localized: "Intelligenter Ordner aktualisiert"))
+                        }
                         .disabled(query.isEmpty)
-                }
-                if let editing = pane.editingSmartFolder {
-                    Button("Änderungen sichern") {
-                        browser.smartFolders.update(editing, query: query)
-                        start()
-                        browser.flash(String(localized: "Intelligenter Ordner aktualisiert"))
+                        .help("Geänderte Kriterien im intelligenten Ordner speichern")
+                    }
+                    Button(pane.editingSmartFolder == nil ? String(localized: "Sichern …") : String(localized: "Als neuen sichern …"),
+                           systemImage: "folder.badge.gearshape") {
+                        var saved = query
+                        if pane.editingSmartFolder == nil { saved.root = pane.currentURL }
+                        saved.title = nil
+                        browser.saveSearchQuery = saved
+                        browser.saveSearchName = suggestedName
                     }
                     .disabled(query.isEmpty)
-                    .help("Geänderte Kriterien im intelligenten Ordner speichern")
+                    .help("Suche als intelligenten Ordner in der Seitenleiste sichern – er zeigt bei jedem Öffnen die aktuellen Treffer")
+                    Button("Schließen", systemImage: "xmark.circle.fill") { pane.closeSearch() }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .keyboardShortcut(.cancelAction)
+                        .help("Suche schließen (Esc)")
                 }
-                Button(pane.editingSmartFolder == nil ? String(localized: "Sichern …") : String(localized: "Als neuen sichern …"),
-                       systemImage: "folder.badge.gearshape") {
-                    var saved = query
-                    if pane.editingSmartFolder == nil { saved.root = pane.currentURL }
-                    saved.title = nil
-                    browser.saveSearchQuery = saved
-                    browser.saveSearchName = suggestedName
-                }
-                .disabled(query.isEmpty)
-                .help("Suche als intelligenten Ordner in der Seitenleiste sichern – er zeigt bei jedem Öffnen die aktuellen Treffer")
-                Button("Schließen", systemImage: "xmark.circle.fill") { pane.closeSearch() }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .keyboardShortcut(.cancelAction)
-                    .help("Suche schließen (Esc)")
+                .layoutPriority(1)   // erst die Knöpfe, das Suchfeld nimmt den Rest
             }
             if !suggestions.isEmpty {
                 FlowLayout(spacing: 6) {
@@ -111,7 +116,7 @@ struct SearchBar: View {
                     }
                 }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 5) {
                 Text("Suchen in:").foregroundStyle(.secondary)
                 Picker("Suchen in", selection: $query.scope) {
                     Text("Dieser Mac").tag(SearchQuery.Scope.thisMac)
@@ -128,7 +133,7 @@ struct SearchBar: View {
                     .labelsHidden()
                     .fixedSize()
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Toggle(isOn: $showConditions) {
                     Label("Bedingungen", systemImage: "line.3.horizontal.decrease.circle")
                 }
@@ -171,6 +176,9 @@ struct SearchBar: View {
         .controlSize(.small)
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
+        // Nie breiter als das Fenster werden: Sonst verschiebt die Suchleiste die ganze Seite unter die Seitenleiste
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+        .clipped()
         .background(.bar)
         .onAppear { termFocused = true }
         .task(id: query.criteria) {
@@ -199,6 +207,12 @@ struct SearchBar: View {
         }
         var seen = Set<String>()
         return names.filter { seen.insert($0).inserted }
+    }
+
+    private var fieldRowLayout: AnyLayout {
+        query.criteria.contains(where: \.isComplete)
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(spacing: 6))
     }
 
     private func start() {
@@ -502,5 +516,50 @@ struct SearchToken: View {
             }
             .pickerStyle(.inline)
         }
+    }
+}
+
+/// Suchfeld mit Chips: bricht um, wenn der Platz nicht reicht; das letzte Element (Textfeld) füllt den Rest seiner Zeile.
+struct TokenFieldLayout: Layout {
+    var spacing: CGFloat = 4
+    /// Weniger Platz bekommt das Textfeld nicht, sonst rutscht es in die nächste Zeile
+    var minFieldWidth: CGFloat = 90
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = max(proposal.replacingUnspecifiedDimensions(by: CGSize(width: 320, height: 0)).width, minFieldWidth + 24)
+        let height = frames(width: width, subviews: subviews).map(\.maxY).max() ?? 0
+        return CGSize(width: width.isFinite ? width : 320, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, frame) in zip(subviews, frames(width: bounds.width, subviews: subviews)) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                          proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func frames(width: CGFloat, subviews: Subviews) -> [CGRect] {
+        var result: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, rowStart = 0
+        /// Elemente einer Zeile senkrecht mittig ausrichten
+        func finishRow() {
+            for index in rowStart..<result.count { result[index].origin.y = y + (rowHeight - result[index].height) / 2 }
+        }
+        for index in subviews.indices {
+            let isField = index == subviews.count - 1
+            var size = subviews[index].sizeThatFits(.unspecified)
+            size.width = isField ? min(minFieldWidth, width) : min(size.width, width)
+            if x > 0, x + size.width > width {
+                finishRow()
+                y += rowHeight + spacing
+                (x, rowHeight, rowStart) = (0, 0, result.count)
+            }
+            if isField, width.isFinite { size.width = max(width - x, 0) }
+            result.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        finishRow()
+        return result
     }
 }

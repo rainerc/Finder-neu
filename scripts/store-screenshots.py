@@ -11,12 +11,12 @@ Die Demo-App hat die Bundle-ID de.clodius.twinfold.demo und damit einen eigenen 
 und der Store-Version bleiben unberührt. Alles, was ein Motiv braucht, kommt als Startparameter (UserDefaults liest sie
 vorrangig), nichts wird in fremde Einstellungen geschrieben.
 """
-import base64, html, json, pathlib, subprocess, sys, time, uuid
+import base64, html, json, pathlib, plistlib, subprocess, sys, time, uuid
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 BAU = REPO / "build/appstore/DemoData"
 APP = BAU / "Build/Products/Debug/TwinPanes.app"
-GROESSE = (1200, 700)   # Fenster in Punkten → 2400 × 1400 Pixel
+GROESSE = (1440, 840)   # Fenster in Punkten → 2880 × 1680 Pixel, in der Vorlage auf 1200 × 700 verkleinert
 ORTE = {
     "de": dict(wurzel="TwinPanes-Demo", projekte="Projekte", backup="Backup-Platte", fotos="Fotos 2026", umbenennen="Umbenennen",
                bild="Hochzeit_0412.heic", auswahl="Auswahl.pdf", texte="Texte/Angebot_v2.txt", logo="Website/assets/logo.png",
@@ -28,9 +28,9 @@ ORTE = {
 HINWEIS = {
     1: "Im linken Fenster das Bild …_0412.heic anklicken, dann aufnehmen.",
     2: "⇧⌘D drücken und warten, bis der Vergleich fertig ist. Dann aufnehmen.",
-    3: "⌘A, dann F2 (evtl. mit fn), „Regex“ wählen und die Werkstatt öffnen. Dann aufnehmen.",
+    3: r"⌘A, F2, „Regex“, Muster ^(\d{4})-(\d{2})-(\d{2})_(.+)$ und Ersetzung $4 $3.$2.$1, dann „Werkstatt …“.",
     4: "Direkt aufnehmen (Sammelablage unten).",
-    6: "⌘F drücken, Suchbegriff und Bedingungen eingeben. Dann aufnehmen.",
+    6: "⌘F, „Hochzeit“ tippen → „Name enthält“, dann „2026“ → „Geändert im Jahr 2026“. Dann aufnehmen.",
 }
 
 
@@ -62,12 +62,31 @@ def daten(objekt):
     return "<data>" + base64.b64encode(json.dumps(objekt).encode()).decode() + "</data>"
 
 
+def spalten(name_breite):
+    """Spalten der Liste (Name, Datum, Größe) in dem Format, in dem NSTableView sie sichert (NSKeyedArchiver)."""
+    breiten = [("name", name_breite, False), ("modified", 140, False), ("size", 80, False), ("kind", 120, True), ("created", 140, True),
+               ("accessed", 140, True), ("extension", 70, True), ("tags", 100, True), ("permissions", 130, True), ("owner", 90, True)]
+    U, objekte = plistlib.UID, ["$null"]
+
+    def neu(x):
+        objekte.append(x)
+        return U(len(objekte) - 1)
+
+    k_dict = neu({"$classname": "NSDictionary", "$classes": ["NSDictionary", "NSObject"]})
+    k_array = neu({"$classname": "NSArray", "$classes": ["NSArray", "NSObject"]})
+    schluessel = [neu(x) for x in ("Identifier", "Width", "Hidden")]
+    eintraege = [neu({"$class": k_dict, "NS.keys": schluessel, "NS.objects": [neu(i), neu(float(b)), neu(v)]}) for i, b, v in breiten]
+    wurzel = neu({"$class": k_array, "NS.objects": eintraege})
+    archiv = {"$version": 100000, "$archiver": "NSKeyedArchiver", "$top": {"Array": wurzel}, "$objects": objekte}
+    return "<data>" + base64.b64encode(plistlib.dumps(archiv, fmt=plistlib.FMT_BINARY)).decode() + "</data>"
+
+
 def zeigen(motiv, sprache):
     o = ORTE[sprache]
     wurzel = pathlib.Path("/Users/Shared") / o["wurzel"]
     projekte = wurzel / o["projekte"]
     fotos, backup = projekte / o["fotos"], wurzel / o["backup"] / o["fotos"]
-    links = projekte / o["umbenennen"] if motiv == 3 else fotos
+    links = {3: projekte / o["umbenennen"], 6: projekte}.get(motiv, fotos)
     for p in (links, backup):
         if not p.is_dir():
             sys.exit(f"Demo-Ordner fehlt: {p}")
@@ -85,11 +104,12 @@ def zeigen(motiv, sprache):
         "AppleLanguages": f"({sprache})", "AppleLocale": "de_DE" if sprache == "de" else "en_US",
         "lastSession": daten(sitzung), "sidebarFavorites": daten(favoriten),
         "dropStack": "(" + ",".join(json.dumps(str(p), ensure_ascii=False) for p in ablage) + ")",
-        "recentFolders": "()", "ApplePersistenceIgnoreState": ja, "appearance": "light", "restoreLastSession": ja, "showDropStack": ja if motiv == 4 else nein,
+        "recentFolders": "()", "ApplePersistenceIgnoreState": ja, "AppleShowScrollBars": "WhenScrolling", "appearance": "light", "restoreLastSession": ja, "showDropStack": ja if motiv == 4 else nein,
         "showButtonBar": nein, "showActionBar": nein, "menuBar.enabled": nein, "dropShelf.enabled": nein,
         "sidebar.favorites": ja, "sidebar.tags": ja,
         **{f"sidebar.{x}": nein for x in ("places", "cloud", "network", "remote", "smart", "workspaces")},
     }
+    werte["NSTableView Columns v3 FileListColumns"] = spalten(195 if motiv == 1 else 345)
     kern = "SwiftUI.ModifiedContent<FinderErsatz.ContentView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<FinderErsatz.BrowserState>>>"
     b, h = GROESSE
     rahmen = f"400 400 {b} {h} 0 0 2560 1409 "

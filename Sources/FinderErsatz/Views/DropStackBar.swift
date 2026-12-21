@@ -13,10 +13,10 @@ struct DropStackBar: View {
             VStack(spacing: 2) {
                 Image(systemName: "tray.full")
                     .font(.title3)
-                Text("Sammelablage").font(.caption2)
+                Text("Sammelablage").font(.caption2).fixedSize()
             }
             .foregroundStyle(.secondary)
-            .frame(width: 64)
+            .frame(minWidth: 64)
             .help("Dateien hier sammeln: hineinziehen oder auswählen und ⌃⌘J")
 
             if stack.items.isEmpty {

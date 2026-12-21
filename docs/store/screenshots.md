@@ -15,8 +15,9 @@ in der Seitenleiste).
 
 ## Aufbau
 
-Heller Hintergrund wie auf der Website, Überschrift oben, darunter das App-Fenster. Fenster mit **1200 × 700 pt**
-aufnehmen (ergibt 2400 × 1400 Pixel), dann bleibt oben Platz für eine Zeile. Zusammengesetzt wird es aus einer HTML-Vorlage mit
+Heller Hintergrund wie auf der Website, Überschrift oben, darunter das App-Fenster. Fenster mit **1440 × 840 pt**
+aufnehmen (ergibt 2880 × 1680 Pixel, bei 1200 pt waren Spalten und Knöpfe gekürzt); die Vorlage verkleinert es auf 1200 × 700 pt,
+dann bleibt oben Platz für eine Zeile. Zusammengesetzt wird es aus einer HTML-Vorlage mit
 `docs/design/signatur/render-banner.swift`, wie beim Signatur-Banner.
 
 ## Aufnehmen
