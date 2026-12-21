@@ -3,7 +3,17 @@
 @section: Einstellungen und Hilfe
 @keywords: Version, Versionshinweise, Neuigkeiten, neu, Änderungen, Build, Beta, Update, Verlauf, Changelog
 
+@nur direkt
 Welche Fassung du hast, zeigt **TwinPanes → Über TwinPanes**. Neue Fassungen holst du mit **TwinPanes → Nach Updates suchen …**.
+@ende
+@nur store
+Welche Fassung du hast, zeigt **TwinPanes → Über TwinPanes**. Neue Fassungen kommen über den App Store.
+
+## 1.0
+
+Die erste Fassung von TwinPanes im Mac App Store. Einen Überblick gibt [Erste Schritte](help:erste-schritte).
+@ende
+@nur direkt
 
 ## 1.0 Beta 2 – Build 327 (21. Dezember 2026)
 
@@ -71,3 +81,4 @@ Erste Fassung für Tester – Universal (Apple Silicon und Intel), ab macOS 14, 
 - Suche mit Bedingungen, intelligente Ordner, Regex-Werkstatt
 - Ordner und Dateien vergleichen, Duplikate, Größen-Browser, Prüfsummen
 - Sammelablage, Archive, FTP/SFTP, Befehlszeile, Knopfleiste, Arbeitsbereiche
+@ende

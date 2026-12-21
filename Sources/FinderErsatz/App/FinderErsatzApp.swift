@@ -385,10 +385,8 @@ struct BrowserCommands: Commands {
             Button("Tastenkürzel-Übersicht") { openHelp(topic: "tastenkuerzel") }
             Button("Erste Schritte") { openHelp(topic: "erste-schritte") }
             Button("Probleme lösen") { openHelp(topic: "probleme") }
-            // Store-Version: Der Verlauf beschreibt die Betas der direkten Version (Thema dort ausgeblendet)
-            if !Distribution.isAppStore {
-                Button("Versionsverlauf") { openHelp(topic: "versionsverlauf") }
-            }
+            // Beide Ausgaben; die Store-Version zeigt nur ihre eigenen Einträge (`@nur store` im Hilfethema)
+            Button("Versionsverlauf") { openHelp(topic: "versionsverlauf") }
             Divider()
             item(.feedback) { Feedback.compose() }
             item(.problemReport) { ProblemReportWindowController.shared.show() }

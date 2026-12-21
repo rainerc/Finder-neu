@@ -137,5 +137,7 @@ am 21.12.2026 hochgeladen und live geprüft (Version 421ed0b6). Am 21.12.2026 sa
 - Werkzeuge, die die App startet, müssen mitgeliefert sein oder zum System gehören; zur Laufzeit geschriebene Skripte
   starten in der Sandbox nicht. `/usr/bin/git` und andere xcrun-Platzhalter gehen dort ebenfalls nicht.
 - Neue Befehle, die es im Store nicht gibt, in `ShortcutAction.isAvailable` eintragen.
+- Versionsverlauf (`24-versionsverlauf.md`): Beta-Einträge und Hinweise auf „Nach Updates suchen“ nur in `@nur direkt`;
+  Einträge ab 1.0 gelten für beide Ausgaben.
 - Neue „Required Reason“-APIs (z. B. freier Speicher, Startzeit) in `Support/PrivacyInfo.xcprivacy` eintragen.
 - Updates nur über den Store: eine künftige eigene Update-Prüfung (Sparkle o. ä.) in der Store-Version abschalten.
