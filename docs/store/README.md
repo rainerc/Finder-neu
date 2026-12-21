@@ -50,3 +50,9 @@ Längen prüfen: `python3 -I docs/store/pruefen.py`
   umgerechnet (z. B. USA 25 $); erhältlich in 174 Ländern, ohne Festlandchina (ICP-Registrierung)
 - DAC7 abgeschlossen (21.12.2026, keine „personal services“)
 - Small Business Program beantragt (21.12.2026), Zusage per Mail steht aus
+
+## Zeitplan (Rainers Wahl, 21.12.2026)
+
+- Anfang Januar 2027: Probe-Einreichung mit Build 343 (rainerc/twinpanes-issues#36), vorher TestFlight-Test und DSA-Bestätigung
+- Februar: endgültiger Build mit Beta-Feedback, erneut zur Prüfung
+- 01.03.2027: Veröffentlichung von Hand, zusammen mit 1.0 der direkten Version
