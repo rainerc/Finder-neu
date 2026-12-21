@@ -1,5 +1,7 @@
 TwinPanes is a dual-pane file manager. No account or sign-in is needed.
 
+TwinPanes is free to download. On first launch it shows a purchase window instead of its file panes: "Try Free for 30 Days" starts a free 30-day trial (the non-consumable in-app purchase "30-Day Trial", price 0). After the trial the app opens only the purchase window until "Unlock TwinPanes" (one-time non-consumable purchase) is bought. "Restore Purchase" is in the same window, and TwinPanes > "Buy TwinPanes …" opens it during the trial. To review all features, please start the free trial.
+
 On first launch a welcome window asks for access to the startup disk. Please click "Grant Disk Access …", keep "Macintosh HD" selected in the open panel and click "Allow Access". This stores a security-scoped bookmark so that the user can browse their own folders. Other drives and network shares are granted the same way when they are opened ("Allow Access …" in the pane).
 
 To try the main features: select a file in the left pane and press F5 (hold fn if needed) to copy it to the folder in the right pane; press Shift-Command-D to compare both folders; select several files and press F2 to rename them.

@@ -39,6 +39,8 @@ EVERYTHING STAYS ON YOUR MAC
 TwinPanes collects no data and needs no account. It only connects to servers you open yourself.
 
 GOOD TO KNOW
+You can try TwinPanes free and without limits for 30 days. After that, a one-time purchase unlocks the app for good, with no subscription.
+
 When you first open it, TwinPanes asks for access to your startup disk. macOS requires this for apps from the App Store. You grant access to other drives one by one, when you open them.
 
 TwinPanes is written for the Mac, runs on Apple silicon and Intel, and speaks English and German. A searchable help is built in.

@@ -46,8 +46,12 @@ Längen prüfen: `python3 -I docs/store/pruefen.py`
 
 - Erledigt am 21.12.2026: Vertrag für bezahlte Apps, Bank und Steuer aktiv; Händlerstatus (DSA) eingereicht,
   in Prüfung (Anschrift, Telefon und support@twinpanes.com werden in der EU angezeigt)
-- Preis gesetzt (21.12.2026, Rainers Wahl): 29,00 € mit Basisland Deutschland, übrige Länder von Apple
-  umgerechnet (z. B. USA 25 $); erhältlich in 174 Ländern, ohne Festlandchina (ICP-Registrierung)
+- Preis (21.12.2026, Rainers Wahl, rainerc/twinpanes-issues#37): App kostenlos, freigeschaltet per In-App-Kauf
+  „Freischalten“ (`de.clodius.twinfold.store.unlock`, Apple-ID 6850408856) für 29,00 € mit Basisland Deutschland,
+  übrige Länder von Apple umgerechnet (z. B. USA 25 $); Test per kostenlosem In-App-Kauf „Test 30 Tage“
+  (`de.clodius.twinfold.store.trial`, Apple-ID 6850408841). Beide nicht verbrauchbar, de + en, 174 Länder wie die App
+  (ohne Festlandchina, ICP-Registrierung), Familienfreigabe aus. Beide als Entwurf; beim Einreichen fehlt noch je ein
+  Prüf-Bildschirmfoto des Kauffensters, und sie müssen zusammen mit einer App-Version („Zur Prüfung hinzufügen“) eingereicht werden
 - DAC7 abgeschlossen (21.12.2026, keine „personal services“)
 - Small Business Program beantragt (21.12.2026), Zusage per Mail steht aus
 

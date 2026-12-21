@@ -39,6 +39,8 @@ ALLES BLEIBT AUF DEINEM MAC
 TwinPanes sammelt keine Daten und braucht kein Konto. Netzverbindungen gibt es nur zu Servern, die du selbst öffnest.
 
 GUT ZU WISSEN
+Du kannst TwinPanes 30 Tage lang kostenlos und ohne Einschränkung testen. Danach schaltest du die App mit einem einmaligen Kauf dauerhaft frei, ohne Abo.
+
 Beim ersten Start bittet TwinPanes um Zugriff auf deine Startfestplatte. macOS verlangt das bei Apps aus dem App Store. Weitere Laufwerke gibst du einzeln frei, sobald du sie öffnest.
 
 TwinPanes ist für den Mac geschrieben, läuft auf Apple Silicon und Intel und spricht Deutsch und Englisch. Eine durchsuchbare Hilfe ist eingebaut.
