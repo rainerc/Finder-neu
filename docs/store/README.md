@@ -44,7 +44,8 @@ Längen prüfen: `python3 -I docs/store/pruefen.py`
 
 ## Muss Rainer selbst erledigen
 
-- Preis festlegen
-- Händlerstatus nach dem EU-Gesetz über digitale Dienste (App Store Connect → Unternehmen); als Händler werden
-  Anschrift, Telefonnummer und E-Mail im Store angezeigt
-- Vertrag für bezahlte Apps, Bankverbindung und Steuerangaben
+- Erledigt am 21.12.2026: Vertrag für bezahlte Apps, Bank und Steuer aktiv; Händlerstatus (DSA) eingereicht,
+  in Prüfung (Anschrift, Telefon und support@twinpanes.com werden in der EU angezeigt)
+- Preis gesetzt (21.12.2026, Rainers Wahl): 29,00 € mit Basisland Deutschland, übrige Länder von Apple
+  umgerechnet (z. B. USA 25 $); erhältlich in 174 Ländern, ohne Festlandchina (ICP-Registrierung)
+- Offen: DAC7-Angaben (App Store Connect → Unternehmen → Compliance), Small Business Program beantragen
