@@ -302,6 +302,12 @@ extension ShortcutAction {
         !Distribution.isAppStore || ![.commandLine, .license, .checkForUpdates, .showTrash, .putBack, .emptyTrash, .website, .blog].contains(self)
     }
 
+    /// Bleibt der Befehl benutzbar, solange die Store-Version auf Test oder Kauf wartet (StorePurchase.isLocked)?
+    /// Nur Hilfe und Rückmeldung, nichts, was Dateien oder Fenster anfasst.
+    var worksWhileLocked: Bool {
+        [.help, .feedback, .problemReport, .forum, .website, .blog].contains(self)
+    }
+
     /// Befehle dieser Ausgabe (Einstellungen → Tastenkürzel, Hilfe)
     static var available: [ShortcutAction] { allCases.filter(\.isAvailable) }
 }

@@ -3,6 +3,26 @@
 @section: Einstellungen und Hilfe
 @keywords: Beta, Lizenz, Lizenzschlüssel, Schlüssel, kaufen, Kauf, Testzeitraum, Test, 30 Tage, Paddle, Rückerstattung, anderer Mac
 
+@nur store
+TwinPanes kannst du 30 Tage lang kostenlos und ohne Einschränkung testen. Danach schaltest du die App mit einem einmaligen Kauf im App Store dauerhaft frei.
+
+## Test starten
+
+Beim ersten Start zeigt TwinPanes statt der Fenster das Kauffenster. **30 Tage kostenlos testen** startet den Test. Der Test kostet nichts und endet von selbst, es entsteht kein Abo.
+
+## Während des Tests
+
+Wie viele Tage noch übrig sind, zeigt **TwinPanes → TwinPanes kaufen …**. In den letzten 5 Tagen erinnert TwinPanes beim Start einmal am Tag an das Ende des Tests.
+
+## Nach dem Test
+
+Ohne Kauf startet TwinPanes nur noch mit dem Kauffenster. Deine Einstellungen, Favoriten und Arbeitsbereiche bleiben erhalten; nach dem Kauf geht es genau dort weiter.
+
+## Kaufen und wiederherstellen
+
+**Kaufen** im Kauffenster schaltet TwinPanes dauerhaft frei, auf allen Macs mit deiner Apple-ID. Auf einem weiteren Mac oder nach einer Neuinstallation holt **Kauf wiederherstellen** den Kauf zurück. Rechnungen und Erstattungen laufen über Apple.
+@ende
+@nur direkt
 Diese Seite betrifft die Version von der Website twinpanes.com. Die App-Store-Version braucht keinen Lizenzschlüssel.
 
 ## Beta-Version
@@ -46,3 +66,4 @@ Eine Lizenz gilt für eine Person und alle ihre eigenen Macs. Auf einem weiteren
 | „nach einer Rückerstattung gesperrt“ | Der Kauf wurde erstattet. Bei einem Irrtum an support@twinpanes.com schreiben. |
 
 Schlüssel verloren? Schreib an support@twinpanes.com, mit der E-Mail-Adresse, die du beim Kauf angegeben hast.
+@ende

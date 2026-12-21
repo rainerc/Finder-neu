@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
             let handled = MainActor.assumeIsolated { () -> Bool in
                 guard let browser = self?.browser, NSApp.keyWindow?.attachedSheet == nil,
+                      !StorePurchase.shared.isLocked,
                       // Im Hilfefenster schließt ⌘W das Fenster (normales Verhalten)
                       NSApp.keyWindow == nil || NSApp.keyWindow !== HelpCenter.shared.window else { return false }
                 if flags == .command, event.charactersIgnoringModifiers?.lowercased() == "w" {
@@ -76,6 +77,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MenuBarController.shared.apply()
         // Updates (Sparkle): startet nur in der direkten Version mit Schlüssel und Feed im Info.plist
         AppUpdater.shared.start()
+        // App-Store-Version: Testzeitraum und Kauf über StoreKit statt Paddle-Lizenz (StorePurchase)
+        if Distribution.isAppStore {
+            StorePurchase.shared.start()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { StorePurchase.shared.remindIfNeeded() }
+            NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { StorePurchase.shared.remindIfNeeded() }
+            }
+            return
+        }
         if Beta.isBeta {
             // Beta: keine Lizenzprüfung (LicenseManager wird gar nicht erst angelegt, sonst begänne die Testzeit),
             // aber feste Laufzeit – nach dem letzten Tag Hinweis und Beenden
@@ -163,15 +173,20 @@ struct BrowserCommands: Commands {
         NSApp.keyWindow?.firstResponder is NSText
     }
 
+    /// Store-Version ohne Test/Kauf: Dateibefehle gesperrt (die Fenster zeigen dann nur das Kauffenster)
+    private var locked: Bool { StorePurchase.shared.isLocked }
+
     private func item(_ action: ShortcutAction, _ perform: @escaping () -> Void) -> some View {
         Button(action.title, action: perform)
             .keyboardShortcut(settings.keyboardShortcut(for: action))
+            .disabled(locked && !action.worksWhileLocked)
     }
 
     /// Ein-/Aus-Befehl mit Häkchen im Menü.
     private func toggle(_ action: ShortcutAction, isOn: Binding<Bool>) -> some View {
         Toggle(action.title, isOn: isOn)
             .keyboardShortcut(settings.keyboardShortcut(for: action))
+            .disabled(locked)
     }
 
     var body: some Commands {
@@ -372,6 +387,10 @@ struct BrowserCommands: Commands {
         CommandGroup(after: .appInfo) {
             if !Distribution.isAppStore && !Beta.isBeta {
                 item(.license) { LicenseWindowController.shared.show() }
+            }
+            // App-Store-Version: Test und Kauf (StoreKit); nach dem Kauf nicht mehr nötig
+            if StorePurchase.applies && !StorePurchase.shared.isPurchased {
+                Button("TwinPanes kaufen …") { StorePurchaseWindowController.shared.show() }
             }
             // Updates über Sparkle (nur direkte Version, nur mit Schlüssel im Info.plist)
             if AppUpdater.shared.isAvailable {

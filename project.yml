@@ -56,7 +56,9 @@ targets:
   TwinPanesAppStore:
     type: application
     platform: macOS
-    scheme: {}
+    scheme:
+      # Käufe und Testzeitraum beim Start aus Xcode lokal durchspielen (StorePurchase, rainerc/twinpanes-issues#37)
+      storeKitConfiguration: Support/AppStore/TwinPanes.storekit
     sources:
       - Sources/FinderErsatz
       - path: Support/FinderErsatz.sdef

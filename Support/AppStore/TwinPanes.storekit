@@ -1,0 +1,55 @@
+{
+  "identifier": "6C1E8B0A-2F43-4C55-9C1B-7E4B5A2D9F10",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "29.0",
+      "familyShareable": false,
+      "internalID": "6849990001",
+      "localizations": [
+        {
+          "description": "Schaltet TwinPanes dauerhaft frei.",
+          "displayName": "TwinPanes freischalten",
+          "locale": "de"
+        },
+        {
+          "description": "Unlocks TwinPanes for good.",
+          "displayName": "Unlock TwinPanes",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "de.clodius.twinfold.store.unlock",
+      "referenceName": "Freischalten",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.0",
+      "familyShareable": false,
+      "internalID": "6849990002",
+      "localizations": [
+        {
+          "description": "30 Tage kostenlos testen, danach Kauf nötig.",
+          "displayName": "30-Tage-Test",
+          "locale": "de"
+        },
+        {
+          "description": "Try free for 30 days, then purchase required.",
+          "displayName": "30-Day Trial",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "de.clodius.twinfold.store.trial",
+      "referenceName": "Test 30 Tage",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "de",
+    "_storefront": "DEU"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

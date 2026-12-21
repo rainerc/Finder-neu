@@ -6,6 +6,20 @@ struct ContentView: View {
     @Environment(BrowserState.self) private var browser
 
     var body: some View {
+        // App-Store-Version vor dem Test oder nach dem Test ohne Kauf: nur das Kauffenster (StorePurchase)
+        if StorePurchase.shared.isLocked {
+            StorePurchaseView(inWindow: false)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .preferredColorScheme(browser.settings.appearance.colorScheme)
+                .navigationTitle("TwinPanes")
+        } else {
+            browserBody
+        }
+    }
+
+    @ViewBuilder
+    private var browserBody: some View {
         @Bindable var browser = browser
 
         // Seitenleiste | zwei Fenster | Vorschau-Spalte als AppKit-Split-View (siehe MainSplitView):

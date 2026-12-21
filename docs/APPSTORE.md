@@ -141,3 +141,22 @@ am 21.12.2026 hochgeladen und live geprüft (Version 421ed0b6). Am 21.12.2026 sa
   Einträge ab 1.0 gelten für beide Ausgaben.
 - Neue „Required Reason“-APIs (z. B. freier Speicher, Startzeit) in `Support/PrivacyInfo.xcprivacy` eintragen.
 - Updates nur über den Store: eine künftige eigene Update-Prüfung (Sparkle o. ä.) in der Store-Version abschalten.
+
+## Testzeitraum und Kauf (StoreKit, rainerc/twinpanes-issues#37)
+
+Die Store-Version ist kostenlos zu laden und wird per In-App-Kauf freigeschaltet (Rainers Wahl, 21.12.2026):
+
+- `de.clodius.twinfold.store.unlock` – Nicht verbrauchbar, 29 €, schaltet dauerhaft frei
+- `de.clodius.twinfold.store.trial` – Nicht verbrauchbar, kostenlos, startet den Test (30 Tage ab Kaufdatum der Transaktion)
+
+Code: `Model/StorePurchase.swift` (StoreKit 2, Zustand, Erinnerung in den letzten 5 Tagen),
+`Views/StorePurchaseView.swift` (Kauffenster; ohne Test/Kauf ersetzt es in `ContentView` die Dateifenster,
+Menübefehle und Tastenkürzel sind dann gesperrt außer Hilfe/Feedback/Forum, `ShortcutAction.worksWhileLocked`).
+Nach Ablauf startet die App nur mit dem Kauffenster; die direkte Version läuft nach dem Test weiter.
+Die Demo-App für die Store-Bilder (`.demo`) ist ausgenommen.
+
+Testen:
+- Debug-Bau mit `-storeSimulate notStarted|trial|ending|expired|purchased` zeigt den Zustand ohne App Store
+- Aus Xcode (Schema TwinPanesAppStore) gilt `Support/AppStore/TwinPanes.storekit`: Kauf und Test lokal
+- TestFlight kauft in der Sandbox (kostenlos); dafür müssen die Käufe in App Store Connect angelegt sein
+- Testbauten per xcodebuild mit `DEVELOPMENT_TEAM=$(cat .team-id)` bauen, sonst hängt die App beim Sandbox-Start

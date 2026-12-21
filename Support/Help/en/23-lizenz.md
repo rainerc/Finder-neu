@@ -3,6 +3,26 @@
 @section: Settings and Help
 @keywords: beta, license, license key, key, buy, purchase, trial, test, 30 days, Paddle, refund, another Mac
 
+@nur store
+You can try TwinPanes free of charge and without limits for 30 days. After that, a one-time purchase in the App Store unlocks the app for good.
+
+## Starting the trial
+
+On first launch TwinPanes shows the purchase window instead of its panes. **Try Free for 30 Days** starts the trial. The trial costs nothing and ends by itself; there is no subscription.
+
+## During the trial
+
+**TwinPanes → Buy TwinPanes …** shows how many days are left. During the last 5 days TwinPanes reminds you once a day at launch that the trial is ending.
+
+## After the trial
+
+Without a purchase, TwinPanes only opens the purchase window. Your settings, favourites and workspaces are kept; after buying you continue right where you left off.
+
+## Buying and restoring
+
+**Buy** in the purchase window unlocks TwinPanes permanently, on every Mac with your Apple ID. On another Mac or after reinstalling, **Restore Purchase** brings the purchase back. Receipts and refunds are handled by Apple.
+@ende
+@nur direkt
 This page applies to the version from the twinpanes.com website. The App Store version needs no license key.
 
 ## Beta version
@@ -46,3 +66,4 @@ A license is valid for one person and all of their own Macs. On another Mac, ent
 | “revoked after a refund” | The purchase was refunded. If this is a mistake, write to support@twinpanes.com. |
 
 Lost your key? Write to support@twinpanes.com from the email address you used for the purchase.
+@ende

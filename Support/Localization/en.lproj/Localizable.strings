@@ -1680,3 +1680,26 @@ The password is saved in the keychain.";
 "Nicht in den Papierkorb gelegt: Passwortabfrage abgebrochen" = "Not moved to the Trash: password prompt cancelled";
 "„%@“ über den Finder in den Papierkorb gelegt" = "“%@” moved to the Trash via the Finder";
 "%lld Objekte über den Finder in den Papierkorb gelegt" = "%lld items moved to the Trash via the Finder";
+
+/* App-Store-Version: Testzeitraum und Kauf (StorePurchase, StorePurchaseView) */
+"Der App Store ist gerade nicht erreichbar. Bitte versuch es später noch einmal." = "The App Store can’t be reached right now. Please try again later.";
+"Der Kauf konnte nicht bestätigt werden." = "The purchase could not be verified.";
+"Der Kauf wartet noch auf eine Bestätigung (zum Beispiel durch die Familienfreigabe)." = "The purchase is waiting for approval (for example through Family Sharing).";
+"Für diese Apple-ID wurde kein Kauf von TwinPanes gefunden." = "No purchase of TwinPanes was found for this Apple ID.";
+"Dein Testzeitraum endet morgen" = "Your trial ends tomorrow";
+"Dein Testzeitraum endet in %lld Tagen" = "Your trial ends in %lld days";
+"Danach startet TwinPanes nur noch mit dem Kauffenster. Mit einem einmaligen Kauf schaltest du die App dauerhaft frei; deine Einstellungen bleiben erhalten." = "After that, TwinPanes only opens the purchase window. A one-time purchase unlocks the app for good; your settings are kept.";
+"Jetzt kaufen …" = "Buy Now …";
+"TwinPanes kaufen" = "Buy TwinPanes";
+"TwinPanes kaufen …" = "Buy TwinPanes …";
+"Kauf wird geprüft …" = "Checking purchase …";
+"30 Tage kostenlos testen" = "Try free for 30 days";
+"Freigeschaltet" = "Unlocked";
+"Teste TwinPanes %lld Tage lang kostenlos und ohne Einschränkung. Der Test kostet nichts und endet von selbst. Danach schaltest du die App mit einem einmaligen Kauf dauerhaft frei; ohne Kauf startet TwinPanes nur noch mit diesem Fenster." = "Try TwinPanes free of charge and without limits for %lld days. The trial costs nothing and ends by itself. After that, a one-time purchase unlocks the app for good; without a purchase, TwinPanes only opens this window.";
+"Mit einem einmaligen Kauf schaltest du TwinPanes dauerhaft frei. Ohne Kauf startet die App nach dem Testzeitraum nur noch mit diesem Fenster; deine Einstellungen bleiben erhalten." = "A one-time purchase unlocks TwinPanes for good. Without a purchase, the app only opens this window once the trial is over; your settings are kept.";
+"Mit einem einmaligen Kauf schaltest du TwinPanes dauerhaft frei. Deine Einstellungen, Favoriten und Arbeitsbereiche bleiben erhalten." = "A one-time purchase unlocks TwinPanes for good. Your settings, favourites and workspaces are kept.";
+"Danke! TwinPanes ist auf allen Macs mit deiner Apple-ID dauerhaft freigeschaltet." = "Thank you! TwinPanes is unlocked for good on every Mac with your Apple ID.";
+"Kaufen (%@)" = "Buy (%@)";
+"Kaufen" = "Buy";
+"Kauf wiederherstellen" = "Restore Purchase";
+"%lld Tage kostenlos testen" = "Try Free for %lld Days";

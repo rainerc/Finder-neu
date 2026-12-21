@@ -232,8 +232,8 @@ final class HelpCenter {
             // „03-navigation.md“ → id „navigation“ (gleiche ids in allen Sprachen, damit Links passen)
             var id = url.deletingPathExtension().lastPathComponent
             if let dash = id.firstIndex(of: "-"), id[..<dash].allSatisfy(\.isNumber) { id = String(id[id.index(after: dash)...]) }
-            // Store-Version: Befehlszeile und eigene Lizenz gibt es dort nicht (der Versionsverlauf filtert per `@nur`)
-            if Distribution.isAppStore, ["befehlszeile", "lizenz"].contains(id) { return nil }
+            // Store-Version: keine Befehlszeile (Lizenz und Versionsverlauf filtern per `@nur`)
+            if Distribution.isAppStore, id == "befehlszeile" { return nil }
             return parse(editionFiltered(text), id: id)
         }
     }
