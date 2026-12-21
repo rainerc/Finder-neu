@@ -1,8 +1,9 @@
 # Store-Eintrag für App Store Connect
 
 Texte zum Einfügen, je Feld eine Datei. **Am 21.12.2026 in App Store Connect als Entwurf
-eingetragen** (de und en, mit Bildern, Kategorien, Prüfhinweisen und Build 343), nicht zur Prüfung eingereicht. Offen: Prüfkontakt,
-Datenschutzangaben, Altersfreigabe, Inhaltsrechte und die Punkte unten für Rainer. Nach Textänderungen dort nachziehen.
+eingetragen** (de und en, mit Bildern, Kategorien, Prüfhinweisen und Build 343), nicht zur Prüfung eingereicht. Datenschutz („Keine Daten erfasst“,
+veröffentlicht), Inhaltsrechte (keine Inhalte Dritter) und Altersfreigabe (4+) sind angegeben. Offen: Prüfkontakt, Art der
+Veröffentlichung (steht auf automatisch) und die Punkte unten für Rainer. Nach Textänderungen dort nachziehen.
 Merke: Eine neue Sprache erst sichern, dann Bilder hochladen, vorher gehen sie verloren.
 
 | Feld in App Store Connect | Dateien | Grenze |
