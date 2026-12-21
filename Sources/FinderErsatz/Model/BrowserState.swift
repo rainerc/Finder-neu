@@ -547,6 +547,7 @@ final class BrowserState {
         // Volumes ohne Papierkorb (SMB-Freigaben wie FRITZ.NAS, manche USB-Sticks): wie der Finder
         // anschließend fragen, ob sofort gelöscht werden soll.
         var withoutTrash: [URL] = []
+        var protected: [URL] = []
         run {
             var pairs: [(original: URL, inTrash: URL)] = []
             defer { if !pairs.isEmpty { recordUndo(.trashed(pairs)) } }
@@ -555,10 +556,32 @@ final class BrowserState {
                     if let inTrash = try FileService.trash(url) { pairs.append((original: url, inTrash: inTrash)) }
                 } catch let error where FileService.isNoTrashError(error, for: url) {
                     withoutTrash.append(url)
+                } catch let error where FileService.isPermissionError(error) {
+                    protected.append(url)
                 }
             }
         }
+        if !protected.isEmpty { trashProtected(protected) }
         if !withoutTrash.isEmpty { offerImmediateDelete(withoutTrash) }
+    }
+
+    /// Objekte ohne Schreibrecht (z. B. App-Store-Apps, die root gehören) wie im Finder mit
+    /// Administrator-Passwort in den Papierkorb – über den Finder selbst. Nicht widerrufbar in der App,
+    /// „Zurücklegen“ im Finder geht.
+    private func trashProtected(_ urls: [URL]) {
+        let result = FileService.trashViaFinder(urls)
+        if let message = result.message {
+            alertMessage = message
+            ActionLog.shared.add("Fehler", details: urls.map(\.path) + [message], isError: true)
+        } else if result.cancelled {
+            flash(String(localized: "Nicht in den Papierkorb gelegt: Passwortabfrage abgebrochen"))
+        } else {
+            ActionLog.shared.add("In den Papierkorb (über den Finder, mit Administrator-Rechten)", details: urls.map(\.path))
+            flash(urls.count == 1
+                  ? String(localized: "„\(urls[0].lastPathComponent)“ über den Finder in den Papierkorb gelegt")
+                  : String(localized: "\(urls.count) Objekte über den Finder in den Papierkorb gelegt"))
+        }
+        reloadAll()
     }
 
     /// Schnellvergleich wie im Total Commander: in beiden Fenstern alles auswählen, was sich unterscheidet

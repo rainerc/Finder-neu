@@ -62,6 +62,32 @@ enum FileService {
         return !isLocal && FileManager.default.fileExists(atPath: url.path)
     }
 
+    /// Geschützte Objekte über den Finder in den Papierkorb legen. Der Finder fragt dabei selbst nach
+    /// dem Administrator-Passwort und merkt sich den Ursprungsort für „Zurücklegen“.
+    /// Rückgabe: Fehlermeldung oder nil; `cancelled` bei abgebrochener Passwortabfrage.
+    static func trashViaFinder(_ urls: [URL]) -> (message: String?, cancelled: Bool) {
+        guard !Distribution.isAppStore else {
+            return (String(localized: "Dafür sind Administrator-Rechte nötig. Bitte das Objekt im Finder in den Papierkorb legen."), false)
+        }
+        guard !urls.isEmpty else { return (nil, false) }
+        func quote(_ text: String) -> String {
+            "\"" + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        }
+        let items = urls.map { "(POSIX file \(quote($0.path)) as alias)" }.joined(separator: ", ")
+        let source = """
+        set theItems to {\(items)}
+        with timeout of 600 seconds
+            tell application "Finder" to delete theItems
+        end timeout
+        """
+        var error: NSDictionary?
+        _ = NSAppleScript(source: source)?.executeAndReturnError(&error)
+        guard let error else { return (nil, false) }
+        if (error[NSAppleScript.errorNumber] as? Int) == -128 { return (nil, true) }
+        return (error[NSAppleScript.errorMessage] as? String
+                ?? String(localized: "Der Finder konnte die Objekte nicht in den Papierkorb legen."), false)
+    }
+
     /// Wie der Finder: „Name Kopie.ext“, „Name Kopie 2.ext“ …
     static func duplicate(_ url: URL) throws -> URL {
         let ext = url.pathExtension

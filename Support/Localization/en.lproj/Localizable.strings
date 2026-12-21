@@ -1667,3 +1667,10 @@ The password is saved in the keychain.";
 "„%@“ entfernen?" = "Remove “%@”?";
 "Die gespeicherte Verbindung und ihr Passwort im Schlüsselbund werden gelöscht. Dateien auf dem Server bleiben unberührt." = "The saved connection and its password in the keychain will be deleted. Files on the server are not affected.";
 "Server „%@“ entfernt" = "Server “%@” removed";
+
+/* Papierkorb für geschützte Objekte über den Finder */
+"Dafür sind Administrator-Rechte nötig. Bitte das Objekt im Finder in den Papierkorb legen." = "This needs administrator rights. Please move the item to the Trash in the Finder.";
+"Der Finder konnte die Objekte nicht in den Papierkorb legen." = "The Finder could not move the items to the Trash.";
+"Nicht in den Papierkorb gelegt: Passwortabfrage abgebrochen" = "Not moved to the Trash: password prompt cancelled";
+"„%@“ über den Finder in den Papierkorb gelegt" = "“%@” moved to the Trash via the Finder";
+"%lld Objekte über den Finder in den Papierkorb gelegt" = "%lld items moved to the Trash via the Finder";
