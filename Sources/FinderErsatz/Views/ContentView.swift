@@ -200,6 +200,8 @@ extension ContentView {
     /// Pfad des aktiven Fensters (mit ~ für den Benutzerordner); bei Treffern einer Suche deren Ort.
     var windowSubtitle: String {
         let pane = browser.activePane
+        // Auf einem Server dessen Pfad, nicht den lokalen Ordner dahinter
+        if let remote = pane.remote { return remote.path }
         let path = pane.activeSearch.map { $0.searchesEverywhere ? String(localized: "Alle Volumes") : $0.root.path } ?? pane.currentURL.path
         return UserHome.abbreviate(path)
     }

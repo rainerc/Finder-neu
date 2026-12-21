@@ -30,6 +30,7 @@ HINWEIS = {
     2: "⇧⌘D drücken und warten, bis der Vergleich fertig ist. Dann aufnehmen.",
     3: r"⌘A, F2, „Regex“, Muster ^(\d{4})-(\d{2})-(\d{2})_(.+)$ und Ersetzung $4 $3.$2.$1, dann „Werkstatt …“.",
     4: "Direkt aufnehmen (Sammelablage unten).",
+    5: "Vorher scripts/store-demo-ftp.py starten. Server links in der Seitenleiste anklicken, warten, aufnehmen.",
     6: "⌘F, „Hochzeit“ tippen → „Name enthält“, dann „2026“ → „Geändert im Jahr 2026“. Dann aufnehmen.",
 }
 
@@ -86,7 +87,7 @@ def zeigen(motiv, sprache):
     wurzel = pathlib.Path("/Users/Shared") / o["wurzel"]
     projekte = wurzel / o["projekte"]
     fotos, backup = projekte / o["fotos"], wurzel / o["backup"] / o["fotos"]
-    links = {3: projekte / o["umbenennen"], 6: projekte}.get(motiv, fotos)
+    links = {3: projekte / o["umbenennen"], 5: projekte / "Website", 6: projekte}.get(motiv, fotos)
     for p in (links, backup):
         if not p.is_dir():
             sys.exit(f"Demo-Ordner fehlt: {p}")
@@ -95,7 +96,7 @@ def zeigen(motiv, sprache):
         return {"selected": 0, "tabs": [{"path": str(pfad), "viewMode": "list", "showHidden": False, "sortKey": "name", "sortAscending": True}]}
 
     sitzung = {"id": str(uuid.uuid4()).upper(), "name": "lastSession", "left": seite(links), "right": seite(backup),
-               "activeIsLeft": True, "showInspector": motiv == 1, "showPanePreview": False, "saved": 0}
+               "activeIsLeft": motiv != 5, "showInspector": motiv == 1, "showPanePreview": False, "saved": 0}
     favoriten = [{"id": str(uuid.uuid4()).upper(), "name": p.name, "url": p.as_uri() + "/"}
                  for p in (projekte, fotos, wurzel / o["backup"])]
     ablage = [fotos / o["bild"], fotos / o["album"], projekte / o["texte"], projekte / o["logo"]] if motiv == 4 else []
@@ -109,6 +110,11 @@ def zeigen(motiv, sprache):
         "sidebar.favorites": ja, "sidebar.tags": ja,
         **{f"sidebar.{x}": nein for x in ("places", "cloud", "network", "remote", "smart", "workspaces")},
     }
+    if motiv == 5:
+        werte["sidebar.remote"] = ja
+        werte["sidebar.tags"] = nein
+        werte["remoteConnections"] = daten([{"id": str(uuid.uuid4()).upper(), "name": "Webserver" if sprache == "de" else "Web server",
+                                             "kind": "ftp", "host": "127.0.0.1", "port": 2121, "user": "demo", "path": "/website"}])
     werte["NSTableView Columns v3 FileListColumns"] = spalten(195 if motiv == 1 else 345)
     kern = "SwiftUI.ModifiedContent<FinderErsatz.ContentView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<FinderErsatz.BrowserState>>>"
     b, h = GROESSE

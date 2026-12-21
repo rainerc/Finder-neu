@@ -10,7 +10,7 @@ in der Seitenleiste).
 | 2 | Ordner vergleichen (⇧⌘D), Unterschiede in beide Richtungen | Sieh, was fehlt und was neuer ist. | See what is missing and what is newer. |
 | 3 | Mehrere umbenennen, Regex-Werkstatt mit farbigen Gruppen | Umbenennen in Serie, gut erklärt. | Batch renaming, clearly explained. |
 | 4 | Sammelablage mit Dateien aus drei Ordnern | Einsammeln und gemeinsam ablegen. | Collect first, drop together. |
-| 5 | Links Mac, rechts SFTP-Server | Dein Server als ganz normaler Ordner. | Your server, just like a folder. |
+| 5 | Links Mac, rechts Server (FTP) | Dein Server als ganz normaler Ordner. | Your server, just like a folder. |
 | 6 | Suche mit Bedingungen als Chips | Finden, was du meinst. | Find what you mean. |
 
 ## Aufbau
@@ -29,8 +29,8 @@ anderen TwinPanes-Fassungen bleiben unberührt.
 1. `python3 -I scripts/store-screenshots.py bauen`, dann `… 1 de` (Motiv, Sprache). Beim ersten Start gibt Rainer die
    Festplatte frei.
 2. Demo-Daten liegen in `/Users/Shared/TwinPanes-Demo` (deutsch) und `/Users/Shared/TwinPanes-Demo-EN` (englische Namen).
-   Keine echten Dateien, Servernamen oder Favoriten im Bild; für Motiv 5 einen lokalen Testserver mit neutralem Namen
-   nehmen (im Skript noch nicht enthalten).
+   Keine echten Dateien, Servernamen oder Favoriten im Bild; für Motiv 5 vorher
+   `python3 -I scripts/store-demo-ftp.py de` starten (FTP, nur 127.0.0.1, erfundene Dateiliste).
 3. Rainer nimmt auf: ⌘⇧4, Leertaste, ⌥-Klick aufs Fenster (ohne Schatten).
 4. `… montieren 1 de <aufnahme.png>` setzt die Überschrift darüber (Vorlage `screenshot-vorlage.html`) und legt
    `build/store-bilder/de/1.png` ab, 2880 × 1800 ohne Alphakanal.
