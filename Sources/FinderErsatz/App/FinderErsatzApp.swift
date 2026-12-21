@@ -27,7 +27,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = LicenseWindowController.handle(url: url)
     }
 
+    /// Ordner/Dateien bei laufender App („Öffnen mit“, Dock-Symbol) selbst annehmen: SwiftUI ruft zwar
+    /// `application(_:open:)` auf, öffnet dazu aber jedes Mal ein weiteres Fenster. Beim Start (vor
+    /// `applicationDidFinishLaunching`) läuft es weiter über `application(_:open:)`.
+    @objc func handleOpenDocuments(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
+        guard let list = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.coerce(toDescriptorType: DescType(typeAEList)),
+              list.numberOfItems > 0 else { return }
+        let urls = (1...list.numberOfItems).compactMap { list.atIndex($0)?.fileURLValue }
+        application(NSApp, open: urls)
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleOpenDocuments(_:withReply:)),
+                                                     forEventClass: AEEventClass(kCoreEventClass),
+                                                     andEventID: AEEventID(kAEOpenDocuments))
         MenuOrder.install()
         // ⌘W abfangen, bevor das Standardmenü „Fenster schließen“ greift:
         // schließt nur den aktiven Tab; beim letzten Tab passiert nichts (Beenden mit ⌘Q).
