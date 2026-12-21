@@ -63,9 +63,9 @@ def daten(objekt):
     return "<data>" + base64.b64encode(json.dumps(objekt).encode()).decode() + "</data>"
 
 
-def spalten(name_breite):
+def spalten(name_breite, datum=140, groesse=80):
     """Spalten der Liste (Name, Datum, Größe) in dem Format, in dem NSTableView sie sichert (NSKeyedArchiver)."""
-    breiten = [("name", name_breite, False), ("modified", 140, False), ("size", 80, False), ("kind", 120, True), ("created", 140, True),
+    breiten = [("name", name_breite, False), ("modified", datum, False), ("size", groesse, False), ("kind", 120, True), ("created", 140, True),
                ("accessed", 140, True), ("extension", 70, True), ("tags", 100, True), ("permissions", 130, True), ("owner", 90, True)]
     U, objekte = plistlib.UID, ["$null"]
 
@@ -115,7 +115,9 @@ def zeigen(motiv, sprache):
         werte["sidebar.tags"] = nein
         werte["remoteConnections"] = daten([{"id": str(uuid.uuid4()).upper(), "name": "Webserver" if sprache == "de" else "Web server",
                                              "kind": "ftp", "host": "127.0.0.1", "port": 2121, "user": "demo", "path": "/website"}])
-    werte["NSTableView Columns v3 FileListColumns"] = spalten(195 if motiv == 1 else 345)
+    werte["NSTableView Columns v3 FileListColumns"] = (
+        spalten(195 if motiv == 1 else 345) if sprache == "de"  # englische Daten sind länger
+        else spalten(180 if motiv == 1 else 325, 167, 68))
     kern = "SwiftUI.ModifiedContent<FinderErsatz.ContentView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<FinderErsatz.BrowserState>>>"
     b, h = GROESSE
     rahmen = f"400 400 {b} {h} 0 0 2560 1409 "
