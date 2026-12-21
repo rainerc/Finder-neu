@@ -106,7 +106,7 @@ Kauf der direkten Version), Prüfkontakt Rainer, keine Anmeldung, Prüfanmerkung
 Build 318 enthält die Prüfpunkte. Externe Gruppe „Beta“ (noch ohne Tester) angelegt, Build 318 am 20.12.2026 zur
 Beta-App-Prüfung eingereicht („Warten auf Prüfung“, Testhinweis: Freigabe der Startfestplatte, Laufwerke/Netzwerk,
 große Ordner, FTP/SFTP). Build 343 am 21.12.2026 hochgeladen (Korrekturen aus den Store-Aufnahmen, kein zweites
-Fenster beim Öffnen einer Datei); nur intern, nicht zur Beta-Prüfung eingereicht. Store-Eintrag, Händlerstatus und Preis: siehe unten bzw. `docs/store/README.md`.
+Fenster beim Öffnen einer Datei); nur intern, nicht zur Beta-Prüfung eingereicht. Build 358 am 21.12.2026 hochgeladen (Versionsverlauf in der Hilfe). Build 318 hat Apples Beta-App-Prüfung bestanden („Genehmigt“, Gruppe „Beta“). Store-Eintrag, Händlerstatus und Preis: siehe unten bzw. `docs/store/README.md`.
 
 **Store-Eintrag (Entwurf 21.12.2026):** Texte de/en, Prüfhinweise und Screenshot-Plan in `docs/store/` (README dort zuerst
 lesen). Support-Seiten `website/public/support.html` und `de/support.html`, bewusst ohne Links auf Startseite und Kauf –
