@@ -36,5 +36,4 @@ anderen TwinPanes-Fassungen bleiben unberührt.
    `build/store-bilder/de/1.png` ab, 2880 × 1800 ohne Alphakanal.
 5. Am Ende `… ende`.
 
-Stand 21.12.2026: alle zwölf Bilder (de und en) fertig in `build/store-bilder/`, die Aufnahmen in `aufnahmen/`; noch nicht in
-App Store Connect.
+Stand 21.12.2026: alle zwölf Bilder (de und en) fertig in `build/store-bilder/`, die Aufnahmen in `aufnahmen/`; alle zwölf in App Store Connect hochgeladen.
