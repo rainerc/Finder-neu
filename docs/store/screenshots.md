@@ -21,7 +21,16 @@ aufnehmen (ergibt 2400 × 1400 Pixel), dann bleibt oben Platz für eine Zeile. Z
 
 ## Aufnehmen
 
-1. Demo-Daten liegen in `/Users/Shared/TwinPanes-Demo`. Keine echten Dateien, Servernamen oder Favoriten im Bild;
-   für Motiv 5 einen lokalen Testserver mit neutralem Namen nehmen.
-2. App auf Deutsch, danach alles noch einmal auf Englisch (Einstellungen → Darstellung → Sprache).
-3. Rainer nimmt auf: ⌘⇧4, Leertaste, ⌥-Klick aufs Fenster (ohne Schatten). Claude darf keine Fenster aufnehmen.
+`scripts/store-screenshots.py` baut eine eigene Demo-App (Store-Version mit der Bundle-ID `de.clodius.twinfold.demo`, eigener
+Container) und startet sie je Motiv mit passenden Ordnern, Fenstergröße und neutraler Seitenleiste. Die Einstellungen der
+anderen TwinPanes-Fassungen bleiben unberührt.
+
+1. `python3 -I scripts/store-screenshots.py bauen`, dann `… 1 de` (Motiv, Sprache). Beim ersten Start gibt Rainer die
+   Festplatte frei.
+2. Demo-Daten liegen in `/Users/Shared/TwinPanes-Demo` (deutsch) und `/Users/Shared/TwinPanes-Demo-EN` (englische Namen).
+   Keine echten Dateien, Servernamen oder Favoriten im Bild; für Motiv 5 einen lokalen Testserver mit neutralem Namen
+   nehmen (im Skript noch nicht enthalten).
+3. Rainer nimmt auf: ⌘⇧4, Leertaste, ⌥-Klick aufs Fenster (ohne Schatten).
+4. `… montieren 1 de <aufnahme.png>` setzt die Überschrift darüber (Vorlage `screenshot-vorlage.html`) und legt
+   `build/store-bilder/de/1.png` ab, 2880 × 1800 ohne Alphakanal.
+5. Am Ende `… ende`.

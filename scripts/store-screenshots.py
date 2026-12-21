@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Startet die Demo-App für die Store-Screenshots (docs/store/screenshots.md).
+
+  python3 -I scripts/store-screenshots.py bauen      Demo-App bauen (Store-Version, eigene Kennung)
+  python3 -I scripts/store-screenshots.py 1 de       Motiv 1 auf Deutsch zeigen
+  python3 -I scripts/store-screenshots.py ende       Demo-App beenden
+  python3 -I scripts/store-screenshots.py montieren 1 de aufnahme.png
+                                                     Aufnahme mit Überschrift auf 2880 × 1800 setzen (build/store-bilder/de/1.png)
+
+Die Demo-App hat die Bundle-ID de.clodius.twinfold.demo und damit einen eigenen Container: Einstellungen der direkten
+und der Store-Version bleiben unberührt. Alles, was ein Motiv braucht, kommt als Startparameter (UserDefaults liest sie
+vorrangig), nichts wird in fremde Einstellungen geschrieben.
+"""
+import base64, html, json, pathlib, subprocess, sys, time, uuid
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+BAU = REPO / "build/appstore/DemoData"
+APP = BAU / "Build/Products/Debug/TwinPanes.app"
+GROESSE = (1200, 700)   # Fenster in Punkten → 2400 × 1400 Pixel
+ORTE = {
+    "de": dict(wurzel="TwinPanes-Demo", projekte="Projekte", backup="Backup-Platte", fotos="Fotos 2026", umbenennen="Umbenennen",
+               bild="Hochzeit_0412.heic", auswahl="Auswahl.pdf", texte="Texte/Angebot_v2.txt", logo="Website/assets/logo.png",
+               album="Export/Album.pdf"),
+    "en": dict(wurzel="TwinPanes-Demo-EN", projekte="Projects", backup="Backup Drive", fotos="Photos 2026", umbenennen="Rename",
+               bild="Wedding_0412.heic", auswahl="Selection.pdf", texte="Documents/Quote_v2.txt", logo="Website/assets/logo.png",
+               album="Export/Album.pdf"),
+}
+HINWEIS = {
+    1: "Direkt aufnehmen.",
+    2: "⇧⌘D drücken und warten, bis der Vergleich fertig ist. Dann aufnehmen.",
+    3: "⌘A, dann F2 (evtl. mit fn), „Regex“ wählen und die Werkstatt öffnen. Dann aufnehmen.",
+    4: "Direkt aufnehmen (Sammelablage unten).",
+    6: "⌘F drücken, Suchbegriff und Bedingungen eingeben. Dann aufnehmen.",
+}
+
+
+TITEL = {
+    1: {"de": "Beide Seiten im Blick.", "en": "Keep both sides in view."},
+    2: {"de": "Sieh, was fehlt und was neuer ist.", "en": "See what is missing and what is newer."},
+    3: {"de": "Umbenennen in Serie, gut erklärt.", "en": "Batch renaming, clearly explained."},
+    4: {"de": "Einsammeln und gemeinsam ablegen.", "en": "Collect first, drop together."},
+    5: {"de": "Dein Server als ganz normaler Ordner.", "en": "Your server, just like a folder."},
+    6: {"de": "Finden, was du meinst.", "en": "Find what you mean."},
+}
+
+
+def beenden():
+    subprocess.run(["pkill", "-f", str(APP / "Contents/MacOS/TwinPanes")])
+    time.sleep(1)
+
+
+def bauen():
+    subprocess.run(["xcodegen", "generate", "--quiet"], cwd=REPO, check=True)
+    nummer = subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["xcodebuild", "-quiet", "-project", "FinderErsatz.xcodeproj", "-scheme", "TwinPanesAppStore",
+                    "-derivedDataPath", str(BAU), "-configuration", "Debug", f"DEVELOPMENT_TEAM={(REPO / '.team-id').read_text().strip()}",
+                    f"CURRENT_PROJECT_VERSION={nummer}", "PRODUCT_BUNDLE_IDENTIFIER=de.clodius.twinfold.demo", "build"],
+                   cwd=REPO, check=True)
+
+
+def daten(objekt):
+    return "<data>" + base64.b64encode(json.dumps(objekt).encode()).decode() + "</data>"
+
+
+def zeigen(motiv, sprache):
+    o = ORTE[sprache]
+    wurzel = pathlib.Path("/Users/Shared") / o["wurzel"]
+    projekte = wurzel / o["projekte"]
+    fotos, backup = projekte / o["fotos"], wurzel / o["backup"] / o["fotos"]
+    links = projekte / o["umbenennen"] if motiv == 3 else fotos
+    for p in (links, backup):
+        if not p.is_dir():
+            sys.exit(f"Demo-Ordner fehlt: {p}")
+
+    def seite(pfad):
+        return {"selected": 0, "tabs": [{"path": str(pfad), "viewMode": "list", "showHidden": False, "sortKey": "name", "sortAscending": True}]}
+
+    sitzung = {"id": str(uuid.uuid4()).upper(), "name": "lastSession", "left": seite(links), "right": seite(backup),
+               "activeIsLeft": True, "showInspector": motiv == 1, "showPanePreview": False, "saved": 0}
+    favoriten = [{"id": str(uuid.uuid4()).upper(), "name": p.name, "url": p.as_uri() + "/"}
+                 for p in (projekte, fotos, wurzel / o["backup"])]
+    ablage = [fotos / o["bild"], fotos / o["album"], projekte / o["texte"], projekte / o["logo"]] if motiv == 4 else []
+    ja, nein = "<true/>", "<false/>"
+    werte = {
+        "AppleLanguages": f"({sprache})", "AppleLocale": "de_DE" if sprache == "de" else "en_US",
+        "lastSession": daten(sitzung), "sidebarFavorites": daten(favoriten),
+        "dropStack": "(" + ",".join(json.dumps(str(p), ensure_ascii=False) for p in ablage) + ")",
+        "recentFolders": "()", "appearance": "light", "restoreLastSession": ja, "showDropStack": ja if motiv == 4 else nein,
+        "showButtonBar": nein, "showActionBar": nein, "menuBar.enabled": nein, "dropShelf.enabled": nein,
+        "sidebar.favorites": ja, "sidebar.tags": ja,
+        **{f"sidebar.{x}": nein for x in ("places", "cloud", "network", "remote", "smart", "workspaces")},
+    }
+    kern = "SwiftUI.ModifiedContent<FinderErsatz.ContentView, SwiftUI._EnvironmentKeyWritingModifier<Swift.Optional<FinderErsatz.BrowserState>>>"
+    b, h = GROESSE
+    rahmen = f"400 400 {b} {h} 0 0 2560 1409 "
+    for modul in ("FinderErsatz", "TwinPanes", "TwinPanesAppStore"):
+        k = kern.replace("FinderErsatz.", modul + ".")
+        for name in (f"SwiftUI.ModifiedContent<{k}, SwiftUI._AppearanceActionModifier>-1-AppWindow-1",
+                     f"SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<{k}, SwiftUI._AppearanceActionModifier>, SwiftUI._FlexFrameLayout>-1-AppWindow-1",
+                     f"SwiftUI.WindowGroup<SwiftUI.ModifiedContent<{k}, SwiftUI._AppearanceActionModifier>>-1-AppWindow-1"):
+            werte["NSWindow Frame " + name] = rahmen
+    args = [x for k, v in werte.items() for x in ("-" + k, v)]
+    beenden()
+    datei = [str(fotos / o["bild"])] if motiv in (1, 4) else []
+    subprocess.run(["open", "-n", "-a", str(APP), *datei, "--args", *args], check=True)
+    print(f"Motiv {motiv} ({sprache}): {HINWEIS[motiv]}")
+
+
+def montieren(motiv, sprache, aufnahme):
+    quelle = pathlib.Path(aufnahme).expanduser().resolve()
+    if not quelle.is_file():
+        sys.exit(f"Aufnahme fehlt: {quelle}")
+    masse = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(quelle)], capture_output=True, text=True).stdout.split()
+    masse = (int(masse[masse.index("pixelWidth:") + 1]), int(masse[masse.index("pixelHeight:") + 1]))
+    if masse != (GROESSE[0] * 2, GROESSE[1] * 2):
+        print(f"Achtung: Aufnahme hat {masse[0]} × {masse[1]} statt {GROESSE[0] * 2} × {GROESSE[1] * 2} Pixel (Fenstergröße oder Schatten?)")
+    ordner = REPO / "build/store-bilder" / sprache
+    ordner.mkdir(parents=True, exist_ok=True)
+    seite, roh, ziel = ordner / f"{motiv}.html", ordner / f"{motiv}-roh.png", ordner / f"{motiv}.png"
+    vorlage = (REPO / "docs/store/screenshot-vorlage.html").read_text()
+    seite.write_text(vorlage.replace("{{sprache}}", sprache).replace("{{titel}}", html.escape(TITEL[motiv][sprache]))
+                     .replace("{{repo}}", REPO.as_uri()).replace("{{bild}}", quelle.as_uri()))
+    subprocess.run(["swift", str(REPO / "docs/design/signatur/render-banner.swift"), str(seite), str(roh), "1440", "900"], check=True)
+    # App Store Connect nimmt keine Bilder mit Alphakanal
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(roh), "-pix_fmt", "rgb24", str(ziel)], check=True)
+    roh.unlink()
+    print(ziel)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a == ["bauen"]:
+        bauen()
+    elif a == ["ende"]:
+        beenden()
+    elif len(a) == 2 and a[0].isdigit() and int(a[0]) in HINWEIS and a[1] in ORTE:
+        zeigen(int(a[0]), a[1])
+    elif len(a) == 4 and a[0] == "montieren" and a[1].isdigit() and int(a[1]) in TITEL and a[2] in ORTE:
+        montieren(int(a[1]), a[2], a[3])
+    else:
+        sys.exit(__doc__)
