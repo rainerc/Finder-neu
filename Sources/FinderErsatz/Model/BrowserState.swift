@@ -569,7 +569,7 @@ final class BrowserState {
     /// Administrator-Passwort in den Papierkorb – über den Finder selbst. Nicht widerrufbar in der App,
     /// „Zurücklegen“ im Finder geht.
     private func trashProtected(_ urls: [URL]) {
-        if Distribution.isAppStore { recycleProtected(urls); return }
+        if Distribution.isAppStore { offerFinderForProtected(urls); return }
         let result = FileService.trashViaFinder(urls)
         if let message = result.message {
             alertMessage = message
@@ -585,41 +585,18 @@ final class BrowserState {
         reloadAll()
     }
 
-    /// Store-Version: erst Apples eigener Aufruf (darf laut AppKit eigene Fenster zeigen), und was danach
-    /// noch da ist, im Finder zeigen – dort fragt macOS nach dem Administrator-Passwort.
-    private func recycleProtected(_ urls: [URL]) {
-        NSWorkspace.shared.recycle(urls) { [weak self] _, error in
-            let nsError = error as NSError?
-            let cancelled = nsError?.domain == NSCocoaErrorDomain && nsError?.code == NSUserCancelledError
-            let reason = nsError.map { "\($0.domain) \($0.code): \($0.localizedDescription)" }
-            Task { @MainActor [weak self] in
-                self?.finishRecycle(urls, cancelled: cancelled, reason: reason)
-            }
-        }
-    }
-
-    private func finishRecycle(_ urls: [URL], cancelled: Bool, reason: String?) {
-        reloadAll()
-        let remaining = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
-        let moved = urls.filter { !remaining.contains($0) }
-        if !moved.isEmpty {
-            ActionLog.shared.add("In den Papierkorb (über macOS)", details: moved.map(\.path))
-        }
-        guard !remaining.isEmpty else { return }
-        if cancelled {
-            flash(String(localized: "Nicht in den Papierkorb gelegt: Passwortabfrage abgebrochen"))
-            return
-        }
-        ActionLog.shared.add("Fehler", details: remaining.map(\.path) + [reason ?? "recycle ohne Fehlermeldung"], isError: true)
+    /// Store-Version: Die Sandbox darf den Finder nicht steuern, und `NSWorkspace.recycle` fragt dort nicht
+    /// nach dem Passwort (getestet 21.12.2026). Deshalb die Objekte nur im Finder zeigen.
+    private func offerFinderForProtected(_ urls: [URL]) {
         let alert = NSAlert()
-        alert.messageText = remaining.count == 1
-            ? String(localized: "„\(remaining[0].lastPathComponent)“ ist geschützt")
-            : String(localized: "\(remaining.count) Objekte sind geschützt")
+        alert.messageText = urls.count == 1
+            ? String(localized: "„\(urls[0].lastPathComponent)“ ist geschützt")
+            : String(localized: "\(urls.count) Objekte sind geschützt")
         alert.informativeText = String(localized: "Zum Löschen ist ein Administrator-Passwort nötig, das nur der Finder abfragen kann. Dort ist die Auswahl schon markiert: ⌘⌫ drücken und das Passwort eingeben.")
         alert.addButton(withTitle: String(localized: "Im Finder zeigen"))
         alert.addButton(withTitle: String(localized: "Abbrechen"))
         if alert.runModal() == .alertFirstButtonReturn {
-            NSWorkspace.shared.activateFileViewerSelecting(remaining)
+            NSWorkspace.shared.activateFileViewerSelecting(urls)
         }
     }
 

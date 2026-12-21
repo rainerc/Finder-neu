@@ -64,7 +64,7 @@ enum FileService {
 
     /// Geschützte Objekte über den Finder in den Papierkorb legen. Der Finder fragt dabei selbst nach
     /// dem Administrator-Passwort und merkt sich den Ursprungsort für „Zurücklegen“.
-    /// Nur direkte Version: Die Sandbox darf den Finder nicht steuern (siehe `BrowserState.recycleProtected`).
+    /// Nur direkte Version: Die Sandbox darf den Finder nicht steuern (siehe `BrowserState.offerFinderForProtected`).
     /// Rückgabe: Fehlermeldung oder nil; `cancelled` bei abgebrochener Passwortabfrage.
     static func trashViaFinder(_ urls: [URL]) -> (message: String?, cancelled: Bool) {
         guard !urls.isEmpty else { return (nil, false) }
