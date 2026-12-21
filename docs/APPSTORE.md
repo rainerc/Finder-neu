@@ -111,7 +111,7 @@ App Store Connect weist darauf hin.
 
 **Store-Eintrag (Entwurf 21.12.2026):** Texte de/en, Prüfhinweise und Screenshot-Plan in `docs/store/` (README dort zuerst
 lesen). Support-Seiten `website/public/support.html` und `de/support.html`, bewusst ohne Links auf Startseite und Kauf –
-noch nicht hochgeladen, in App Store Connect noch nichts eingetragen.
+am 21.12.2026 hochgeladen und live geprüft (Version 421ed0b6). In App Store Connect noch nichts eingetragen, Screenshots fehlen.
 
 1. developer.apple.com → Certificates, IDs & Profiles → Identifiers: App-ID `de.clodius.twinfold.store` anlegen.
    (Zertifikate „Apple Distribution“ und „Mac Installer Distribution“ legt Xcode bei `-allowProvisioningUpdates`
