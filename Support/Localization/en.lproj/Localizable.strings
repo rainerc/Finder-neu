@@ -1669,7 +1669,9 @@ The password is saved in the keychain.";
 "Server „%@“ entfernt" = "Server “%@” removed";
 
 /* Papierkorb für geschützte Objekte über den Finder */
-"Dafür sind Administrator-Rechte nötig. Bitte das Objekt im Finder in den Papierkorb legen." = "This needs administrator rights. Please move the item to the Trash in the Finder.";
+"„%@“ ist geschützt" = "“%@” is protected";
+"%lld Objekte sind geschützt" = "%lld items are protected";
+"Zum Löschen ist ein Administrator-Passwort nötig, das nur der Finder abfragen kann. Dort ist die Auswahl schon markiert: ⌘⌫ drücken und das Passwort eingeben." = "Deleting requires an administrator password, which only the Finder can ask for. The items will already be selected there: press ⌘⌫ and enter the password.";
 "Der Finder konnte die Objekte nicht in den Papierkorb legen." = "The Finder could not move the items to the Trash.";
 "Nicht in den Papierkorb gelegt: Passwortabfrage abgebrochen" = "Not moved to the Trash: password prompt cancelled";
 "„%@“ über den Finder in den Papierkorb gelegt" = "“%@” moved to the Trash via the Finder";

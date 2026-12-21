@@ -6,6 +6,12 @@
 ## Löschen
 
 - {{key:trash}} legt die Auswahl in den Papierkorb (widerrufbar).
+@nur direkt
+- Gehört ein Objekt dem System (z. B. viele Apps aus dem App Store), fragt der Finder nach dem Administrator-Passwort. Das lässt sich nicht in TwinPanes widerrufen, „Zurücklegen“ geht im Finder.
+@ende
+@nur store
+- Gehört ein Objekt dem System (z. B. viele Apps aus dem App Store) und lässt es sich nicht direkt löschen, bietet TwinPanes „Im Finder zeigen“ an: dort ⌘⌫ drücken und das Administrator-Passwort eingeben.
+@ende
 - {{key:deleteImmediately}} löscht **sofort und endgültig** – nach einer Rückfrage, nicht widerrufbar.
 
 ## Im Papierkorb

@@ -6,6 +6,12 @@
 ## Deleting
 
 - {{key:trash}} moves the selection to the Trash (can be undone).
+@nur direkt
+- If an item belongs to the system (such as many App Store apps), the Finder asks for the administrator password. This cannot be undone in TwinPanes; use “Put Back” in the Finder.
+@ende
+@nur store
+- If an item belongs to the system (such as many App Store apps) and cannot be deleted directly, TwinPanes offers “Show in Finder”: press ⌘⌫ there and enter the administrator password.
+@ende
 - {{key:deleteImmediately}} deletes **immediately and permanently** – after asking, cannot be undone.
 
 ## In the Trash
