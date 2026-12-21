@@ -92,10 +92,18 @@ def zeigen(motiv, sprache):
         if not p.is_dir():
             sys.exit(f"Demo-Ordner fehlt: {p}")
 
-    def seite(pfad):
-        return {"selected": 0, "tabs": [{"path": str(pfad), "viewMode": "list", "showHidden": False, "sortKey": "name", "sortAscending": True}]}
+    def seite(*pfade):
+        return {"selected": 0, "tabs": [{"path": str(p), "viewMode": "list", "showHidden": False, "sortKey": "name", "sortAscending": True}
+                                        for p in pfade]}
 
-    sitzung = {"id": str(uuid.uuid4()).upper(), "name": "lastSession", "left": seite(links), "right": seite(backup),
+    # Motiv 1 zeigt eigene Tabs je Seite
+    mehr_links = [projekte / ("Texte" if sprache == "de" else "Documents"), projekte / "Website"] if motiv == 1 else []
+    mehr_rechts = [backup / "Export"] if motiv == 1 else []
+    for p in mehr_links + mehr_rechts:
+        if not p.is_dir():
+            sys.exit(f"Demo-Ordner fehlt: {p}")
+
+    sitzung = {"id": str(uuid.uuid4()).upper(), "name": "lastSession", "left": seite(links, *mehr_links), "right": seite(backup, *mehr_rechts),
                "activeIsLeft": motiv != 5, "showInspector": motiv == 1, "showPanePreview": False, "saved": 0}
     favoriten = [{"id": str(uuid.uuid4()).upper(), "name": p.name, "url": p.as_uri() + "/"}
                  for p in (projekte, fotos, wurzel / o["backup"])]

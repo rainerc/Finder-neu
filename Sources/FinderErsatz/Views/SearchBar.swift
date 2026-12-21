@@ -430,7 +430,8 @@ struct SearchCriterionRow: View {
         case .kind: return String(localized: "Art: \(criterion.kind.title)")
         case .fileExtension: return String(localized: "Endung .\(criterion.text.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))")
         case .name, .contents, .tag:
-            return "\(criterion.attribute.title) \(criterion.textOperator.title) „\(criterion.text)“"
+            let quoted = AppLanguage.running == .english ? "“\(criterion.text)”" : "„\(criterion.text)“"
+            return "\(criterion.attribute.title) \(criterion.textOperator.title) \(quoted)"
         case .modified, .created, .lastOpened:
             let when: String = switch criterion.dateOperator {
             case .withinLast: String(localized: "letzte \(criterion.amount) \(criterion.dateUnit.title)")
