@@ -6,3 +6,6 @@ DerivedData/
 build/
 .signing-identity
 .team-id
+__pycache__/
+# Lokale Claude-Einstellungen (Rechte, Vorschau-Server mit Pfaden dieses Macs)
+.claude/
