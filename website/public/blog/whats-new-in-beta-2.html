@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What’s new in Beta 2 · TwinPanes</title>
+<meta name="description" content="Build 327 brings drag and drop in every view, templates for regex patterns, simpler extracting and more reliable SFTP.">
+<link rel="canonical" href="https://twinpanes.com/blog/whats-new-in-beta-2">
+<link rel="alternate" hreflang="en" href="https://twinpanes.com/blog/whats-new-in-beta-2">
+<link rel="alternate" hreflang="de" href="https://twinpanes.com/blog/neu-in-beta-2">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TwinPanes">
+<meta property="og:title" content="What’s new in Beta 2">
+<meta property="og:description" content="Build 327 brings drag and drop in every view, templates for regex patterns, simpler extracting and more reliable SFTP.">
+<meta property="og:url" content="https://twinpanes.com/blog/whats-new-in-beta-2">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://twinpanes.com/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "What’s new in Beta 2", "description": "Build 327 brings drag and drop in every view, templates for regex patterns, simpler extracting and more reliable SFTP.", "datePublished": "2026-12-21", "inLanguage": "en", "url": "https://twinpanes.com/blog/whats-new-in-beta-2", "mainEntityOfPage": "https://twinpanes.com/blog/whats-new-in-beta-2", "image": "https://twinpanes.com/brand/og-image.png", "keywords": ["Beta", "Versions"], "author": {"@type": "Person", "@id": "https://clodius.de/#rainer", "name": "Rainer Clodius", "url": "https://clodius.de/", "sameAs": ["https://mastodon.social/@rainerc"]}, "publisher": {"@type": "Person", "@id": "https://clodius.de/#rainer", "name": "Rainer Clodius", "url": "https://clodius.de/", "sameAs": ["https://mastodon.social/@rainerc"]}, "isPartOf": {"@type": "Blog", "name": "TwinPanes Blog", "url": "https://twinpanes.com/blog/"}, "about": {"@type": "SoftwareApplication", "name": "TwinPanes", "url": "https://twinpanes.com/", "operatingSystem": "macOS"}, "translationOfWork": {"@type": "BlogPosting", "url": "https://twinpanes.com/blog/neu-in-beta-2", "inLanguage": "de"}}</script>
+
+<link rel="alternate" type="application/rss+xml" title="TwinPanes Blog" href="../blog/feed.xml">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link rel="icon" type="image/png" href="../icon.png?v=d">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#0b1f24);--ink:light-dark(#10282e,#efe9dc);--mute:light-dark(#4b6066,#a7bab7);--amb:#f2a922;--line:light-dark(#ddd6c6,#23393e)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-decoration-color:var(--amb);text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.other{font-weight:600;font-size:15px;display:inline-flex;align-items:center}
+.home{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.home img{width:36px;height:36px}.home span{color:var(--mute);font-weight:500}
+h1{font-weight:700;letter-spacing:-.03em;font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 16px}
+h2{font-size:22px;margin:36px 0 8px;letter-spacing:-.01em}h3{font-size:18px;margin:28px 0 6px}
+ul,ol{padding-left:22px}li{margin:6px 0}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+blockquote{margin:20px 0;padding-left:16px;border-left:3px solid var(--amb);color:var(--mute)}
+code{font:.9em 'JetBrains Mono',ui-monospace,Menlo,monospace;background:light-dark(#ece5d6,#14313a);padding:1px 5px;border-radius:5px}
+pre{padding:14px 16px;background:light-dark(#fffdf8,#0f282e);border:1px solid var(--line);border-radius:10px;overflow-x:auto}pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.meta{color:var(--mute);font-size:15px;margin:0 0 28px}
+.lead{font-size:19px;color:var(--mute);margin:0 0 32px}
+.posts{list-style:none;padding:0;margin:0}.posts li{margin:0;padding:22px 0;border-top:1px solid var(--line)}
+.posts h3{margin:4px 0 6px;font-size:21px}.posts h3 a{text-decoration:none}.posts h3 a:hover{text-decoration:underline}
+.posts p{margin:0;color:var(--mute)}.posts .chips{margin-top:8px}
+.month{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:36px 0 0}
+.crumb{margin:0 0 20px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-block;font-size:13px;line-height:1.6;border:1px solid var(--line);border-radius:999px;padding:0 10px;text-decoration:none;color:var(--mute)}
+a.chip:hover{border-color:var(--amb);color:var(--ink)}.chip.on{border-color:var(--amb);color:var(--ink);font-weight:600}.chip small{opacity:.7;margin-left:4px}
+.filters{margin:0 0 8px;font-size:15px}.filters .chips{margin:0 0 10px}.filters b{color:var(--mute);font-weight:600;margin-right:4px;font-size:14px}
+article .chips{margin:-18px 0 28px}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.note{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:16px;margin-top:48px}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="../"><img src="../icon.png?v=d" alt="">TwinPanes <span>Blog</span></a><a title="Deutsch" aria-label="Deutsch" class="other" href="neu-in-beta-2.html" hreflang="de" lang="de"><svg viewBox="0 0 5 3" style="display:block;height:18px;width:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)" aria-hidden="true"><rect width="5" height="1"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></a></nav>
+<p class="crumb"><a href="../blog/">← All posts</a></p>
+<article>
+<h1>What’s new in Beta 2</h1>
+<p class="meta"><time datetime="2026-12-21">21 December 2026</time></p>
+<p class="chips"><a class="chip" href="../blog/tag/beta.html">Beta</a><a class="chip" href="../blog/tag/versions.html">Versions</a></p>
+<p>Beta 2 went online today, build 327. If you already have TwinPanes installed, you’ll get it via <strong>Check for Updates …</strong> in the TwinPanes menu. Many of the changes go back to your feedback, thank you! Here are four highlights.</p>
+<h3>Drag and drop in every view</h3>
+<p>Until now you could only drop items onto a folder in the list. Now it works in the icon, thumbnail, gallery and column views too, with all selected items at once. The pointer tells you what will happen: with a plus sign the items are copied, without one they are moved. As in the Finder, ⌥ copies and ⌘ moves.</p>
+<h3>Regex patterns you don’t have to type twice</h3>
+<p>If you rename files with regular expressions, you often need the same patterns again. The <strong>Rename</strong> dialog now has a <strong>Templates</strong> menu in the “Regex” tab: it remembers your last 15 patterns, stores your own named templates and comes with a few examples. The dialog also opens in the mode you used last.</p>
+<h3>Archives as in the Finder</h3>
+<p>Double-clicking an archive now extracts it next to the archive, just as you know it from the Finder. If you’d rather look inside without extracting, you’ll find <strong>Browse Archive as Folder</strong> in the context menu. Password-protected ZIP files can be extracted as well: TwinPanes asks for the password.</p>
+<h3>FTP and SFTP: fewer headaches</h3>
+<p>Quite a lot has changed here. Signing in to SFTP with a password works, and the file list no longer stays empty on Mac servers. TwinPanes no longer asks for the password every time you switch servers. You can now upload selected files to a saved server straight from the context menu, and right-clicking a server in the sidebar removes it together with its saved password.</p>
+<p>One note: for older connections macOS asks the first time whether TwinPanes may access the keychain. Choose <strong>Always Allow</strong> and it won’t ask again.</p>
+<h3>All changes since build 269</h3>
+<ul><li><strong>Drag and drop</strong> onto folders in the icon, thumbnail, gallery and column views too, several items together; a plus sign at the pointer means copy.</li><li><strong>Renaming with regex:</strong> a “Templates” menu with your last 15 patterns, your own templates and examples; the dialog opens in the mode you used last.</li><li><strong>Archives:</strong> a double-click extracts next to the archive; browse it from the context menu.</li><li><strong>Password-protected ZIPs</strong> can be extracted.</li><li><strong>Upload to a server</strong> straight from the context menu of selected files.</li><li><strong>Remove a server</strong> by right-clicking it in the sidebar, including its password in the keychain.</li><li><strong>Deleting protected items:</strong> if an item belongs to the system, such as many App Store apps, the Finder asks for the administrator password and moves it to the Trash.</li></ul>
+<p>Fixed:</p>
+<ul><li>SFTP: signing in with a password; empty file list on Mac servers.</li><li>FTP/SFTP: password prompt on every server switch; cut-off buttons in the connection dialog.</li><li>Compressing and extracting in expanded subfolders puts the result next to the items, no longer in the pane’s folder.</li></ul>
+<p>The list is also in the app under <strong>Help → Version History</strong>.</p>
+<p>I’m happy to hear from you via <strong>Help → Send Feedback …</strong> or in the <a href="https://forum.twinpanes.com/" rel="noopener">forum</a>.</p>
+</article>
+<p class="note"><a href="neu-in-beta-2.html" hreflang="de">This post is also available in German</a> · <a href="../blog/">All posts</a> · <a href="feed.xml">RSS feed</a></p>
+</main>
+</body>
+</html>
