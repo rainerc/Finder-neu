@@ -28,7 +28,7 @@ ORTE = {
 HINWEIS = {
     1: "Im linken Fenster das Bild …_0412.heic anklicken, dann aufnehmen.",
     2: "⇧⌘D drücken und warten, bis der Vergleich fertig ist. Dann aufnehmen.",
-    3: r"⌘A, F2, „Regex“, Muster ^(\d{4})-(\d{2})-(\d{2})_(.+)$ und Ersetzung $4 $3.$2.$1, dann „Werkstatt …“.",
+    3: r"⌘A, F2, „Regex“, Muster ^(\d{4})-(\d{2})-(\d{2})_(.+)$ und Ersetzung $4 $3.$2.$1 (englisch $4 $2-$3-$1), dann „Werkstatt …“.",
     4: "Direkt aufnehmen (Sammelablage unten).",
     5: "Vorher scripts/store-demo-ftp.py starten. Server links in der Seitenleiste anklicken, warten, aufnehmen.",
     6: "⌘F, „Hochzeit“ tippen → „Name enthält“, dann „2026“ → „Geändert im Jahr 2026“. Dann aufnehmen.",

@@ -60,6 +60,13 @@ struct RegexHelperSheet: View {
         return nil
     }
 
+    /// Beispiele der Kurzreferenz: übersetzt; reine Beispielnamen ohne eigenen Eintrag bekommen englische Anführungszeichen
+    private static func localizedExample(_ text: String) -> String {
+        let shown = Bundle.main.localizedString(forKey: text, value: nil, table: nil)
+        guard AppLanguage.running == .english, shown.contains("„") else { return shown }
+        return shown.replacingOccurrences(of: "“", with: "”").replacingOccurrences(of: "„", with: "“")
+    }
+
     var body: some View {
         let results = evaluate()
         VStack(spacing: 0) {
@@ -255,7 +262,7 @@ struct RegexHelperSheet: View {
                                     Text("Treffer \(index + 1): „\(match.text)“  Pos. \(match.range.location)–\(match.range.location + match.range.length)")
                                         .font(.caption.monospaced())
                                     ForEach(Array(match.groups.enumerated()), id: \.offset) { groupIndex, group in
-                                        Text("   $\(groupIndex + 1) = " + (group.map { "„\($0)“" } ?? String(localized: "(leer)")))
+                                        Text("   $\(groupIndex + 1) = " + (group.map { AppLanguage.running == .english ? "“\($0)”" : "„\($0)“" } ?? String(localized: "(leer)")))
                                             .font(.caption.monospaced())
                                             .foregroundStyle(RegexSyntax.groupColor(groupIndex + 1))
                                     }
@@ -316,7 +323,7 @@ struct RegexHelperSheet: View {
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(block.title + " – " + block.explanation).font(.callout)
                                             if let sample = RegexBuildingBlock.examples[block.snippet] {
-                                                Text(verbatim: "✓ \(Bundle.main.localizedString(forKey: sample.match, value: nil, table: nil))   ✗ \(Bundle.main.localizedString(forKey: sample.noMatch, value: nil, table: nil))")
+                                                Text(verbatim: "✓ \(Self.localizedExample(sample.match))   ✗ \(Self.localizedExample(sample.noMatch))")
                                                     .font(.caption.monospaced())
                                                     .foregroundStyle(.secondary)
                                             }
