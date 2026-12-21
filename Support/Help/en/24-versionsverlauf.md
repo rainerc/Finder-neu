@@ -5,6 +5,23 @@
 
 **TwinPanes → About TwinPanes** shows which version you have. Get new versions with **TwinPanes → Check for Updates …**.
 
+## 1.0 Beta 2 – build 327 (21 December 2026)
+
+- **Drag and drop:** items can now be dropped onto folders in the icon, thumbnail, gallery and column views too, several selected ones together. A plus sign at the pointer means they will be copied.
+- **Renaming with regex:** the “Templates” menu remembers your last 15 patterns, stores your own templates and includes examples. “Rename Multiple” opens in the mode you used last.
+- **Archives:** a double-click now extracts next to the archive, just like in the Finder. You can still browse it from the context menu (“Browse Archive as Folder”).
+- **Password-protected ZIPs** can be extracted; TwinPanes asks for the password.
+- **Upload to a server** straight from the context menu of selected files.
+- **Remove a server:** right-click a server in the sidebar to delete the saved connection and its password in the keychain.
+- **Deleting protected items:** if an item belongs to the system (such as many App Store apps), the Finder asks for the administrator password and moves it to the Trash.
+
+Fixed:
+
+- SFTP: signing in with a password now works, and the file list no longer stays empty on Mac servers.
+- FTP/SFTP: TwinPanes no longer asks for the password every time you switch servers. For older entries macOS asks once about the keychain: choose “Always Allow”.
+- FTP/SFTP: the buttons in the connection dialog are fully readable again.
+- Compressing and extracting in expanded subfolders puts the result next to the items, no longer in the pane’s folder.
+
 ## 1.0 Beta 1 – build 269 (15 December 2026)
 
 - **English:** TwinPanes is now fully available in English. Choose the language in Settings → Appearance → Language.

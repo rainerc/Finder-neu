@@ -166,10 +166,12 @@ if [[ -f build/.last-dr && "$(cat build/.last-dr)" != "$DR" ]]; then
 fi
 echo "$DR" > build/.last-dr
 
-# Laufende App beenden, bevor sie ersetzt wird.
-pkill -x FinderErsatz 2>/dev/null || true
-pkill -f '\.build/.*/FinderErsatz' 2>/dev/null || true   # auch Test-Builds (swift run / .build/debug)
-sleep 0.5
+# Laufende App beenden, bevor sie ersetzt wird (nicht bei --no-install, z. B. aus release.sh).
+if [[ $INSTALL == 1 ]]; then
+  pkill -x FinderErsatz 2>/dev/null || true
+  pkill -f '\.build/.*/FinderErsatz' 2>/dev/null || true   # auch Test-Builds (swift run / .build/debug)
+  sleep 0.5
+fi
 
 TARGET="$APP"
 if [[ $INSTALL == 1 ]]; then

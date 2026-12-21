@@ -5,6 +5,23 @@
 
 Welche Fassung du hast, zeigt **TwinPanes → Über TwinPanes**. Neue Fassungen holst du mit **TwinPanes → Nach Updates suchen …**.
 
+## 1.0 Beta 2 – Build 327 (21. Dezember 2026)
+
+- **Ziehen und Ablegen:** Objekte lassen sich jetzt auch in den Symbol-, Miniatur-, Galerie- und Spaltenansichten auf Ordner ziehen, mehrere ausgewählte zusammen. Ein Plus am Mauszeiger heißt: Es wird kopiert.
+- **Umbenennen mit Regex:** Das Menü „Vorlagen“ merkt sich deine letzten 15 Muster, nimmt eigene Vorlagen auf und bringt Beispiele mit. „Mehrere umbenennen“ öffnet sich mit der zuletzt benutzten Art.
+- **Archive:** Ein Doppelklick entpackt jetzt wie im Finder neben das Archiv. Durchsehen geht weiter über das Kontextmenü („Archiv wie Ordner durchsehen“).
+- **ZIP mit Passwort** lässt sich entpacken, TwinPanes fragt nach dem Passwort.
+- **Hochladen auf einen Server** direkt aus dem Kontextmenü markierter Dateien.
+- **Server entfernen:** Ein Rechtsklick auf einen Server in der Seitenleiste löscht die gespeicherte Verbindung samt Passwort im Schlüsselbund.
+- **Geschützte Objekte löschen:** Gehört ein Objekt dem System (z. B. viele Apps aus dem App Store), fragt der Finder nach dem Administrator-Passwort und legt es in den Papierkorb.
+
+Behoben:
+
+- SFTP: Die Anmeldung mit Passwort funktioniert jetzt, und die Dateiliste bleibt bei Mac-Servern nicht mehr leer.
+- FTP/SFTP: TwinPanes fragt das Passwort nicht mehr bei jedem Serverwechsel ab. Bei älteren Einträgen fragt macOS einmal nach dem Schlüsselbund: „Immer erlauben“ wählen.
+- FTP/SFTP: Die Knöpfe im Verbindungsdialog sind wieder ganz lesbar.
+- Komprimieren und Entpacken in aufgeklappten Unterordnern legen das Ergebnis neben die Objekte, nicht mehr in den Ordner des Fensters.
+
 ## 1.0 Beta 1 – Build 269 (15. Dezember 2026)
 
 - **Englisch:** TwinPanes gibt es jetzt komplett auf Englisch. Die Sprache lässt sich unter Einstellungen → Darstellung → Sprache wählen.
