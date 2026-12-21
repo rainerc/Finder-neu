@@ -48,4 +48,5 @@ Längen prüfen: `python3 -I docs/store/pruefen.py`
   in Prüfung (Anschrift, Telefon und support@twinpanes.com werden in der EU angezeigt)
 - Preis gesetzt (21.12.2026, Rainers Wahl): 29,00 € mit Basisland Deutschland, übrige Länder von Apple
   umgerechnet (z. B. USA 25 $); erhältlich in 174 Ländern, ohne Festlandchina (ICP-Registrierung)
-- Offen: DAC7-Angaben (App Store Connect → Unternehmen → Compliance), Small Business Program beantragen
+- DAC7 abgeschlossen (21.12.2026, keine „personal services“)
+- Offen: Small Business Program beantragen
