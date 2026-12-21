@@ -1,0 +1,44 @@
+TwinPanes zeigt zwei Ordner nebeneinander. Du siehst Quelle und Ziel gleichzeitig, kopierst mit F5 und verschiebst mit F6. Dazu kommt, was du vom Finder kennst: Quick Look, Tags, intelligente Ordner, Spalten und Galerie.
+
+ZWEI FENSTER, VIELE ANSICHTEN
+• Jedes Fenster hat eigene Tabs
+• Sechs Ansichten: Liste, Symbole, Miniaturen, Spalten, Galerie und Ordnerbaum
+• Kopieren und Verschieben laufen im Hintergrund, mit Fortschritt und Warteschlange
+• Bei gleichen Namen zeigt ein Dialog beide Dateien mit Vorschaubild, Größe und Datum
+• Arbeitsbereiche sichern beide Seiten samt Tabs
+
+UMBENENNEN IN SERIE
+• Suchen und ersetzen, nummerieren, Datum einfügen, mit Live-Vorschau
+• Reguläre Ausdrücke, die dir erklärt werden: Werkstatt mit Bausteinen, Assistent für häufige Aufgaben und eine Anleitung in acht Kapiteln
+• Eigene Vorlagen und die zuletzt benutzten Muster
+
+VERGLEICHEN UND AUFRÄUMEN
+• Ordner vergleichen und angleichen, nach Datum und Größe oder nach Inhalt
+• Textdateien nebeneinander mit farbig markierten Unterschieden
+• Doppelte Dateien finden
+• Größen-Browser: Was belegt den Platz?
+
+SAMMELABLAGE
+• Dateien aus verschiedenen Ordnern einsammeln und gemeinsam ablegen
+• Auf Wunsch schwebt die Ablage über allen Apps: Schüttle eine gezogene Datei, und sie erscheint
+
+SERVER UND NETZWERK
+• SFTP, FTP und FTPS direkt im Dateifenster
+• Passwörter liegen im macOS-Schlüsselbund
+• Freigaben im lokalen Netz mit einem Klick öffnen
+
+WERKZEUGE FÜR JEDEN TAG
+• Suche mit Spotlight und Bedingungen, sicherbar als intelligenter Ordner
+• Archive packen und entpacken, ZIP auch mit Passwort
+• Vorlagen für neue Dateien und ganze Ordnerstrukturen
+• Schnellfilter, Zweigansicht, Prüfsummen, Text- und Hex-Betrachter
+• Git-Status in der Dateiliste (braucht die Entwicklerwerkzeuge von Apple oder ein eigenes git)
+• Jedes Tastenkürzel lässt sich ändern, und jede Funktion steht auch im Menü
+
+ALLES BLEIBT AUF DEINEM MAC
+TwinPanes sammelt keine Daten und braucht kein Konto. Netzverbindungen gibt es nur zu Servern, die du selbst öffnest.
+
+GUT ZU WISSEN
+Beim ersten Start bittet TwinPanes um Zugriff auf deine Startfestplatte. macOS verlangt das bei Apps aus dem App Store. Weitere Laufwerke gibst du einzeln frei, sobald du sie öffnest.
+
+TwinPanes ist für den Mac geschrieben, läuft auf Apple Silicon und Intel und spricht Deutsch und Englisch. Eine durchsuchbare Hilfe ist eingebaut.

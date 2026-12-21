@@ -1,0 +1,44 @@
+TwinPanes shows two folders side by side. You see source and destination at the same time, copy with F5 and move with F6. It also has what you know from the Finder: Quick Look, tags, smart folders, columns and gallery.
+
+TWO PANES, MANY VIEWS
+• Each pane has its own tabs
+• Six views: list, icons, thumbnails, columns, gallery and folder tree
+• Copying and moving run in the background, with progress and a queue
+• When names clash, a dialog shows both files with thumbnail, size and date
+• Workspaces save both sides with all their tabs
+
+BATCH RENAMING
+• Find and replace, number, insert dates, with a live preview
+• Regular expressions that are explained to you: a workshop with building blocks, an assistant for common tasks and a guide in eight chapters
+• Your own templates and your most recent patterns
+
+COMPARE AND TIDY UP
+• Compare and sync folders, by date and size or by content
+• Text files side by side with highlighted differences
+• Find duplicate files
+• Size browser: what is taking up the space?
+
+STASH
+• Collect files from different folders and drop them all at once
+• If you like, the stash floats above all apps: shake a dragged file and it appears
+
+SERVERS AND NETWORK
+• SFTP, FTP and FTPS right in a file pane
+• Passwords are kept in the macOS keychain
+• Open shares on your local network with one click
+
+TOOLS FOR EVERY DAY
+• Search with Spotlight and conditions, saveable as a smart folder
+• Create and extract archives, including password-protected ZIPs
+• Templates for new files and whole folder structures
+• Quick filter, branch view, checksums, text and hex viewer
+• Git status in the file list (requires Apple’s developer tools or your own git)
+• Every keyboard shortcut can be changed, and every feature is in the menus too
+
+EVERYTHING STAYS ON YOUR MAC
+TwinPanes collects no data and needs no account. It only connects to servers you open yourself.
+
+GOOD TO KNOW
+When you first open it, TwinPanes asks for access to your startup disk. macOS requires this for apps from the App Store. You grant access to other drives one by one, when you open them.
+
+TwinPanes is written for the Mac, runs on Apple silicon and Intel, and speaks English and German. A searchable help is built in.

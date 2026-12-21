@@ -1,0 +1,27 @@
+# Screenshot-Plan
+
+Format: **2880 × 1800** (16:10), PNG ohne Transparenz, 1 bis 10 Bilder je Sprache. Sechs reichen, die ersten drei zählen
+am meisten. Immer die **Store-Version** aufnehmen, sie sieht anders aus als die direkte (keine Befehlszeile, kein Papierkorb
+in der Seitenleiste).
+
+| Nr. | Motiv | Überschrift de | Überschrift en |
+| --- | --- | --- | --- |
+| 1 | Zwei Fenster, links `Projekte/Fotos 2026`, rechts Backup-Platte, Vorschau-Spalte an | Beide Seiten im Blick. | Keep both sides in view. |
+| 2 | Ordner vergleichen (⇧⌘D), Unterschiede in beide Richtungen | Sieh, was fehlt und was neuer ist. | See what is missing and what is newer. |
+| 3 | Mehrere umbenennen, Regex-Werkstatt mit farbigen Gruppen | Umbenennen in Serie, gut erklärt. | Batch renaming, clearly explained. |
+| 4 | Sammelablage mit Dateien aus drei Ordnern | Einsammeln und gemeinsam ablegen. | Collect first, drop together. |
+| 5 | Links Mac, rechts SFTP-Server | Dein Server als ganz normaler Ordner. | Your server, just like a folder. |
+| 6 | Suche mit Bedingungen als Chips | Finden, was du meinst. | Find what you mean. |
+
+## Aufbau
+
+Heller Hintergrund wie auf der Website, Überschrift oben, darunter das App-Fenster. Fenster mit **1200 × 700 pt**
+aufnehmen (ergibt 2400 × 1400 Pixel), dann bleibt oben Platz für eine Zeile. Zusammengesetzt wird es aus einer HTML-Vorlage mit
+`docs/design/signatur/render-banner.swift`, wie beim Signatur-Banner.
+
+## Aufnehmen
+
+1. Demo-Daten liegen in `/Users/Shared/TwinPanes-Demo`. Keine echten Dateien, Servernamen oder Favoriten im Bild;
+   für Motiv 5 einen lokalen Testserver mit neutralem Namen nehmen.
+2. App auf Deutsch, danach alles noch einmal auf Englisch (Einstellungen → Darstellung → Sprache).
+3. Rainer nimmt auf: ⌘⇧4, Leertaste, ⌥-Klick aufs Fenster (ohne Schatten). Claude darf keine Fenster aufnehmen.

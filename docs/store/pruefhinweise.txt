@@ -1,0 +1,7 @@
+TwinPanes is a dual-pane file manager. No account or sign-in is needed.
+
+On first launch a welcome window asks for access to the startup disk. Please click "Grant Disk Access …", keep "Macintosh HD" selected in the open panel and click "Allow Access". This stores a security-scoped bookmark so that the user can browse their own folders. Other drives and network shares are granted the same way when they are opened ("Allow Access …" in the pane).
+
+To try the main features: select a file in the left pane and press F5 (hold fn if needed) to copy it to the folder in the right pane; press Shift-Command-D to compare both folders; select several files and press F2 to rename them.
+
+SFTP and FTP connect only to servers the user enters. The app collects no data. "Send Feedback …" and "Create Problem Report …" in the Help menu open a draft in the user's mail app; nothing is sent automatically.

@@ -1,0 +1,1 @@
+dateimanager,umbenennen,regex,sftp,ftp,ordner,vergleichen,duplikate,sync,kopieren,zip,git,tabs

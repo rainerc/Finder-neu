@@ -1,0 +1,45 @@
+# Store-Eintrag für App Store Connect
+
+Texte zum Einfügen, je Feld eine Datei. **Entwurf vom 21.12.2026, noch nicht eingetragen.**
+
+| Feld in App Store Connect | Dateien | Grenze |
+| --- | --- | --- |
+| Untertitel | `de/untertitel.txt`, `en/untertitel.txt` | 30 Zeichen |
+| Werbetext (ohne Prüfung änderbar) | `*/werbetext.txt` | 170 Zeichen |
+| Beschreibung (nur reiner Text) | `*/beschreibung.txt` | 4000 Zeichen |
+| Keywords (Kommas ohne Leerzeichen) | `*/keywords.txt` | 100 Byte (Umlaute zählen doppelt) |
+
+Längen prüfen: `python3 -I docs/store/pruefen.py`
+
+## Übrige Felder
+
+| Feld | Vorschlag |
+| --- | --- |
+| Name | TwinPanes |
+| Primärsprache | Deutsch, dazu Englisch (USA) |
+| Kategorie | Produktivität (steht so in `project.yml`), zweite: Dienstprogramme |
+| Support-URL de / en | https://twinpanes.com/de/support · https://twinpanes.com/support |
+| Datenschutz-URL de / en | https://twinpanes.com/datenschutz · https://twinpanes.com/privacy |
+| Marketing-URL | leer (die Website wirbt mit dem Kauf der direkten Version) |
+| Datenschutzangaben | „Keine Daten erfasst“ |
+| Copyright | 2027 Rainer Clodius |
+| Altersfreigabe | alle Fragen „Nein/Keine“ |
+| Anmeldung für die Prüfung | nicht nötig |
+
+## Hinweise für die Prüfung (englisch einfügen)
+
+`pruefhinweise.txt` – erklärt die Freigabe der Startfestplatte.
+
+## Regeln für die Texte
+
+- Nur Funktionen nennen, die es in der **Store-Version** gibt: keine Befehlszeile, keine Shell-Knöpfe, kein Papierkorb
+  zum Durchsehen, kein Zurücklegen (`docs/APPSTORE.md`).
+- Kein Preis, kein Verweis auf Website, Beta oder direkte Version, keine fremden Produktnamen in den Keywords.
+- Screenshots: `screenshots.md`.
+
+## Muss Rainer selbst erledigen
+
+- Preis festlegen
+- Händlerstatus nach dem EU-Gesetz über digitale Dienste (App Store Connect → Unternehmen); als Händler werden
+  Anschrift, Telefonnummer und E-Mail im Store angezeigt
+- Vertrag für bezahlte Apps, Bankverbindung und Steuerangaben

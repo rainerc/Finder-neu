@@ -1,0 +1,1 @@
+files,folder,rename,regex,sftp,ftp,compare,sync,duplicates,copy,zip,archive,git,tabs,checksum

@@ -1,0 +1,1 @@
+Two folders side by side, plus comparing, batch renaming, SFTP and a stash for collecting files. As familiar as the Finder, with the tools you miss there.
