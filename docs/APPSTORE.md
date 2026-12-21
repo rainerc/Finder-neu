@@ -106,13 +106,11 @@ Kauf der direkten Version), Prüfkontakt Rainer, keine Anmeldung, Prüfanmerkung
 Build 318 enthält die Prüfpunkte. Externe Gruppe „Beta“ (noch ohne Tester) angelegt, Build 318 am 20.12.2026 zur
 Beta-App-Prüfung eingereicht („Warten auf Prüfung“, Testhinweis: Freigabe der Startfestplatte, Laufwerke/Netzwerk,
 große Ordner, FTP/SFTP). Build 343 am 21.12.2026 hochgeladen (Korrekturen aus den Store-Aufnahmen, kein zweites
-Fenster beim Öffnen einer Datei); nur intern, nicht zur Beta-Prüfung eingereicht. Offen: Support-URL für den Store-Eintrag,
-Beschreibung, Screenshots; für den Verkauf in der EU zusätzlich der **Händlerstatus** (Gesetz über digitale Dienste),
-App Store Connect weist darauf hin.
+Fenster beim Öffnen einer Datei); nur intern, nicht zur Beta-Prüfung eingereicht. Store-Eintrag, Händlerstatus und Preis: siehe unten bzw. `docs/store/README.md`.
 
 **Store-Eintrag (Entwurf 21.12.2026):** Texte de/en, Prüfhinweise und Screenshot-Plan in `docs/store/` (README dort zuerst
 lesen). Support-Seiten `website/public/support.html` und `de/support.html`, bewusst ohne Links auf Startseite und Kauf –
-am 21.12.2026 hochgeladen und live geprüft (Version 421ed0b6). In App Store Connect noch nichts eingetragen, Screenshots fehlen.
+am 21.12.2026 hochgeladen und live geprüft (Version 421ed0b6). Am 21.12.2026 samt Screenshots, Preis und Geschäftsangaben in App Store Connect eingetragen, Stand in `docs/store/README.md`.
 
 1. developer.apple.com → Certificates, IDs & Profiles → Identifiers: App-ID `de.clodius.twinfold.store` anlegen.
    (Zertifikate „Apple Distribution“ und „Mac Installer Distribution“ legt Xcode bei `-allowProvisioningUpdates`
