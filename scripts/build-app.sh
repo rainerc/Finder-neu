@@ -170,7 +170,7 @@ echo "$DR" > build/.last-dr
 if [[ $INSTALL == 1 ]]; then
   # Nur die direkte Version beenden: Die Store-Version aus TestFlight heißt ebenfalls FinderErsatz,
   # liegt aber als „TwinPanes Store.app“ daneben und läuft weiter.
-  pkill -f 'TwinPanes\.app/Contents/MacOS/FinderErsatz' 2>/dev/null || true
+  pkill -f 'TwinPanes\.app/Contents/MacOS/(FinderErsatz|TwinPanes)$' 2>/dev/null || true
   pkill -f '\.build/.*/FinderErsatz' 2>/dev/null || true   # auch Test-Builds (swift run / .build/debug)
   sleep 0.5
 fi
@@ -182,8 +182,10 @@ if [[ $INSTALL == 1 ]]; then
   # Nicht löschen, sondern beiseite legen, damit beide Ausgaben nebeneinander laufen.
   STORE_APP="/Applications/TwinPanes Store.app"
   if [[ -d "$TARGET" ]] && [[ "$(defaults read "$TARGET/Contents/Info" CFBundleIdentifier 2>/dev/null)" == *.store ]]; then
-    pkill -f 'TwinPanes\.app/Contents/MacOS/FinderErsatz' 2>/dev/null || true
-    sleep 0.5
+    # Store-Programm heißt TwinPanes; läuft es weiter, öffnet „open“ später nur diesen Prozess
+    osascript -e 'tell application id "de.clodius.twinfold.store" to quit' >/dev/null 2>&1 || true
+    sleep 1
+    pkill -f 'TwinPanes\.app/Contents/MacOS/TwinPanes$' 2>/dev/null || true
     rm -rf "$STORE_APP"
     mv "$TARGET" "$STORE_APP"
     echo "▸ Store-Version beiseite gelegt: $STORE_APP"
