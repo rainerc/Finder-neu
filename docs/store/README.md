@@ -52,7 +52,8 @@ Längen prüfen: `python3 -I docs/store/pruefen.py`
   (`de.clodius.twinfold.store.trial`, Apple-ID 6850408841). Beide nicht verbrauchbar, de + en, 174 Länder wie die App
   (ohne Festlandchina, ICP-Registrierung), Familienfreigabe aus. Beide als Entwurf mit Prüf-Bildschirmfoto des Kauffensters
   (22.12.2026, `build/store-bilder/kauf-pruefung.png`, 1280 × 800); in TestFlight (Build 361) Test gestartet und
-  freigeschaltet, von Rainer bestätigt. Sie müssen zusammen mit einer App-Version („Zur Prüfung hinzufügen“) eingereicht werden
+  „Freischalten“ gekauft (Status „Freigeschaltet“), von Rainer bestätigt. Der Knopf zeigt in TestFlight den Preis
+  des Testkontos ($25.00), Apples Kaufbestätigung 29,00 €. Sie müssen zusammen mit einer App-Version („Zur Prüfung hinzufügen“) eingereicht werden
 - DAC7 abgeschlossen (21.12.2026, keine „personal services“)
 - Small Business Program beantragt (21.12.2026), Zusage per Mail steht aus
 
