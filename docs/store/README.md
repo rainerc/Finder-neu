@@ -57,6 +57,6 @@ Längen prüfen: `python3 -I docs/store/pruefen.py`
 
 ## Zeitplan (Rainers Wahl, 21.12.2026)
 
-- Anfang Januar 2027: Probe-Einreichung mit dem neuesten Build (358, enthält den Versionsverlauf) (rainerc/twinpanes-issues#36), vorher TestFlight-Test und DSA-Bestätigung
+- Anfang Januar 2027: Probe-Einreichung mit dem neuesten Build (361, enthält Versionsverlauf, Testzeitraum und Kauf; zusammen mit beiden In-App-Käufen) (rainerc/twinpanes-issues#36), vorher TestFlight-Test und DSA-Bestätigung
 - Februar: endgültiger Build mit Beta-Feedback, erneut zur Prüfung
 - 01.03.2027: Veröffentlichung von Hand, zusammen mit 1.0 der direkten Version
